@@ -359,6 +359,10 @@ create policy "anyone can submit an event" on submissions for insert to anon, au
 
 -- change_log ไม่มี policy = ผู้ใช้ทั่วไปอ่าน/เขียนไม่ได้ (service role เท่านั้น)
 
+-- สิทธิ์ระดับตาราง (RLS ด้านบนกรองแถวอีกชั้น)
+grant usage on schema public to anon, authenticated;
+grant select on categories, venues, artists, events, event_times, event_artists, price_zones to anon, authenticated;
+grant insert on submissions to anon, authenticated;
 grant usage on schema extensions to anon, authenticated; -- ให้ใช้ฟังก์ชันแผนที่ (PostGIS) ได้
 grant select on public_events to anon, authenticated;
 grant execute on function events_near(double precision, double precision, integer, date) to anon, authenticated;
