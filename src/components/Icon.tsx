@@ -24,3 +24,6 @@ export const SearchIcon = ({ size = 24, color = '#000' }: P) => (
 export const LocateIcon = ({ size = 14, color = '#000' }: P) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}><Path d="M21 3 3 10.5l7.5 2.9L13.5 21z" /></Svg>
 );
+export const CrosshairIcon = ({ size = 20, color = '#000' }: P) => (
+  <Svg {...base(size, color)}><Circle cx={12} cy={12} r={7} /><Circle cx={12} cy={12} r={2.5} fill={color} /><Path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></Svg>
+);

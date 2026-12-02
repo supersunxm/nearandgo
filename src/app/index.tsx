@@ -5,7 +5,8 @@ import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EventRow } from '../components/EventRow';
 import { Hero } from '../components/Hero';
-import { LocateIcon } from '../components/Icon';
+import { Glass } from '../components/Glass';
+import { CrosshairIcon } from '../components/Icon';
 import { T } from '../components/T';
 import { EVENTS, GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
 import { distanceM, SIAM, type Point } from '../lib/geo';
@@ -119,23 +120,24 @@ export default function NearMe() {
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 120, gap: 18 }}
     >
-      <View style={{ paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <View>
-          <Pressable
-            onPress={useMyLocation}
-            disabled={locating}
-            accessibilityRole="button"
-            accessibilityHint={here.label === 'สยาม' ? 'ใช้ตำแหน่งปัจจุบันของคุณ' : 'กลับไปใช้ BTS สยาม'}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 32 }}
-          >
-            <LocateIcon color={C.accent} />
-            <T w={600} size={15} color={C.accent}>
-              {locating ? 'กำลังหาตำแหน่ง…' : here.label === 'สยาม' ? 'สยาม · ใช้ตำแหน่งฉัน' : 'ตำแหน่งฉัน · กลับไปสยาม'}
-            </T>
-          </Pressable>
+      <View style={{ paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <T w={800} size={34} accessibilityRole="header" style={{ letterSpacing: -0.5, lineHeight: 44 }}>ใกล้ฉัน</T>
+          <T w={500} size={14} color={C.sub} numberOfLines={1}>
+            {tick == null ? ' ' : `${now.label.replace(' · ', ' ')} · ${locating ? 'กำลังหาตำแหน่ง…' : here.label !== 'สยาม' ? 'รอบตัวคุณ' : 'รอบ BTS สยาม'}`}
+          </T>
         </View>
-        <T w={500} size={14} color={C.sub} style={{ paddingBottom: 8 }}>{tick == null ? ' ' : now.label}</T>
+        <Pressable
+          onPress={useMyLocation}
+          disabled={locating}
+          accessibilityRole="button"
+          accessibilityLabel={here.label !== 'สยาม' ? 'กลับไปใช้ BTS สยาม' : 'ใช้ตำแหน่งของฉัน'}
+          accessibilityState={{ selected: here.label !== 'สยาม' }}
+        >
+          <Glass style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', ...(here.label !== 'สยาม' ? { backgroundColor: C.accent } : null) }}>
+            <CrosshairIcon color={here.label !== 'สยาม' ? '#FFFFFF' : C.accent} />
+          </Glass>
+        </Pressable>
       </View>
 
       {!!locError && (
