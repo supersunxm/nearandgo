@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "nearandgo",
+    "name": "Near & GO",
     "slug": "nearandgo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nearandgo.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "ใช้ตำแหน่งเพื่อแสดงงานที่อยู่ใกล้คุณ (ไม่ส่งตำแหน่งขึ้นเซิร์ฟเวอร์)"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +20,22 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.nearandgo.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "static",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      "expo-font"
+    ],
+    "scheme": "nearandgo",
+    "experiments": {
+      "typedRoutes": false
     }
   }
 }
