@@ -1,0 +1,9 @@
+title,type,start_datetime,end_datetime,venue_name,is_free,price_from_thb,description_th,artist_names,cover_image_url,cover_image_source_page,source_url,ticket_url,status,fetched_at
+Christmas Market 2026,ตลาด,2026-12-10 11:00,2026-12-25 22:00,Siam Paragon,ฟรี,,ตลาดคริสต์มาสกลางห้าง มีของขวัญและขนมจากร้านดัง,,https://example.com/xmas.jpg,https://example.com/xmas,https://example.com/xmas,,ปกติ,2026-12-02 10:00
+มินิคอนเสิร์ตส่งท้ายปี,คอนเสิร์ต,2569-12-20 18:00,2569-12-20 21:00,centralworld,FALSE,"1,500",มินิคอนเสิร์ตลานหน้าห้าง,Scrubb; ศิลปินลึกลับ,https://example.com/c.jpg,https://example.com/c,https://example.com/c,https://www.eventpop.me/e/1,,2026-12-02
+งานไม่มีรูป,นิทรรศการ,2026-12-10,2026-12-20,BACC,ฟรี,,ทดสอบ,,,,https://example.com/a,,,2026-12-02
+งานห้างที่ไม่รู้จัก,ป๊อปอัป,2026-12-10,2026-12-20,ICONSIAM,,,ทดสอบ,,https://example.com/i.jpg,https://example.com/i,https://example.com/i,,,2026-12-02
+วันที่ผิด,ป๊อปอัป,10/12/2026,2026-12-20,MBK,,,ทดสอบ,,https://example.com/m.jpg,https://example.com/m,https://example.com/m,,,2026-12-02
+งานจบแล้ว,เวิร์กชอป,2026-11-01,2026-11-20,หอศิลปกรุงเทพฯ,,,ทดสอบ,,https://example.com/o.jpg,https://example.com/o,https://example.com/o,,,2026-12-02
+Christmas Market 2026,ตลาด,2026-12-10 11:00,2026-12-25 22:00,สยามพารากอน,ฟรี,,ซ้ำ,,https://example.com/xmas.jpg,https://example.com/xmas,https://example.com/xmas,,,2026-12-02
+งานวันจบก่อนวันเริ่ม,สัมมนา,2026-12-20,2026-12-10,Siam Center,,,ทดสอบ,,https://example.com/s.jpg,https://example.com/s,https://example.com/s,,ยกเลิก,2026-12-02
