@@ -31,7 +31,8 @@ export const generateMetadata: GenerateMetadataFunction = async (_req, params) =
     };
   }
   const venue = VENUE_TH[e.venueId] ?? e.venue;
-  const description = [whenShort(e), [e.zone, venue].filter(Boolean).join(' '), priceLabel(e).text].filter(Boolean).join(' · ');
+  const price = priceLabel(e).text;
+  const description = [whenShort(e), [e.zone, venue].filter(Boolean).join(' '), price === 'ไม่ระบุ' ? '' : price].filter(Boolean).join(' · ');
   return {
     title: `${e.name} · Near & GO`,
     description,
