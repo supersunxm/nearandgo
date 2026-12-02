@@ -40,7 +40,7 @@ create type ticket_status as enum ('available', 'low', 'sold_out');
 -- ---------------------------------------------------------------------------
 
 create or replace function set_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   new.updated_at = now();
   return new;
@@ -177,7 +177,7 @@ create index event_times_dates_idx on event_times (start_date, end_date);
 
 -- เก็บวันแรก/วันสุดท้ายไว้ที่ตาราง events ให้ค้นหาเร็ว
 create or replace function refresh_event_dates() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 declare
   eid uuid := coalesce(new.event_id, old.event_id);
 begin

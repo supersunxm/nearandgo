@@ -161,56 +161,74 @@ export function validate({ venueFiles, artistFiles, eventFiles, today = bangkokT
   const add = (level, file, line, title, msg) => issues.push({ level, file, line, title, msg });
 
   // --- สถานที่ ---
+  // แถวที่ชื่อตรงกับสถานที่ที่มีอยู่แล้ว (ชื่อไทย ชื่ออังกฤษ ชื่อเรียกอื่น) จะรวมเข้าแถวเดิม ใช้ id เดิม
+  // ช่องที่แถวใหม่เว้นว่าง (เช่น พิกัด) จะใช้ค่าเดิม
   const venues = new Map(); // id -> venue
   const venueByKey = new Map(); // ชื่อ -> id
+  const venueKeys = (v) => [v.id, ...nameKeys(v.name_th), ...nameKeys(v.name_en), ...v.aliases.flatMap(nameKeys)].map(norm);
   for (const f of venueFiles) {
     for (const { line, data: r } of f.rows) {
       const title = r.name_th || r.name_en;
       if (!title) { add('error', f.path, line, '', 'ไม่มีชื่อสถานที่ (name_th / name_en)'); continue; }
-      const lat = parseNumber(r.latitude), lng = parseNumber(r.longitude);
-      if (lat == null || lng == null || Number.isNaN(lat) || Number.isNaN(lng)) {
-        add('error', f.path, line, title, `พิกัดไม่ถูกต้อง (latitude="${r.latitude}", longitude="${r.longitude}")`);
-        continue;
+      let lat = parseNumber(r.latitude ?? ''), lng = parseNumber(r.longitude ?? '');
+      if (Number.isNaN(lat) || Number.isNaN(lng) || (lat == null) !== (lng == null)) {
+        add('warn', f.path, line, title, `พิกัดอ่านไม่ได้ (latitude="${r.latitude}", longitude="${r.longitude}")`);
+        lat = lng = null;
       }
-      if (!inBangkok(lat, lng)) add('warn', f.path, line, title, `พิกัด ${lat}, ${lng} อยู่นอกกรุงเทพ ตรวจว่าไม่ได้สลับละติจูด/ลองจิจูด`);
+      if (lat != null && !inBangkok(lat, lng)) add('warn', f.path, line, title, `พิกัด ${lat}, ${lng} อยู่นอกกรุงเทพ ตรวจว่าไม่ได้สลับละติจูด/ลองจิจูด`);
       let type = VENUE_TYPE_LOOKUP.get(norm(r.type));
       if (!type) {
-        type = 'other';
+        type = null;
         if (r.type) add('warn', f.path, line, title, `ไม่รู้จักประเภทสถานที่ "${r.type}" ใส่เป็น "อื่นๆ"`);
       }
-      const id = r.id || slug(r.name_en) || `v-${shortHash(norm(title))}`;
       const urlOrNull = (k) => {
         if (!r[k]) return null;
         if (isUrl(r[k])) return r[k];
         add('warn', f.path, line, title, `ลิงก์ ${k} ไม่ถูกต้อง ไม่นำเข้าช่องนี้`);
         return null;
       };
-      const v = {
-        id, name_th: r.name_th || r.name_en, name_en: r.name_en || null,
+      const row = {
+        name_th: r.name_th || null, name_en: r.name_en || null,
         aliases: (r.aliases || '').split(/[;|]/).map((s) => s.trim()).filter(Boolean),
         type, address: r.address || null, district: r.district || null, lat, lng,
         nearest_station: r.nearest_bts_mrt || null, opening_hours: r.opening_hours || null,
         website: urlOrNull('website'), cover_image_url: urlOrNull('cover_image_url'),
-        _file: f.path, _line: line,
       };
-      if (venues.has(id)) {
-        const old = venues.get(id);
-        add('warn', f.path, line, title, `สถานที่นี้ซ้ำกับแถว ${old._line} ของ ${old._file} ใช้ข้อมูลแถวล่าสุดแทน`);
-        // ชื่อเรียกอื่นจากแถวเก่ายังใช้จับคู่ได้
-        v.aliases = [...new Set([...old.aliases, ...v.aliases])];
+      // หาสถานที่เดิมที่ชื่อตรงกัน
+      const existingId = r.id && venues.has(r.id) ? r.id
+        : [...nameKeys(row.name_th), ...nameKeys(row.name_en), ...row.aliases.flatMap(nameKeys)]
+          .map((k) => venueByKey.get(k)).find(Boolean);
+      let v;
+      if (existingId) {
+        const old = venues.get(existingId);
+        v = { ...old };
+        for (const [k, val] of Object.entries(row)) {
+          if (k === 'aliases') continue;
+          if (val != null) v[k] = val;
+        }
+        if (lat == null) { v.lat = old.lat; v.lng = old.lng; }
+        // เก็บชื่อเดิมไว้เป็นชื่อเรียกอื่น จะได้ยังจับคู่ได้
+        const extra = [old.name_th, old.name_en, ...old.aliases, ...row.aliases]
+          .filter((n) => n && n !== v.name_th && n !== v.name_en);
+        v.aliases = [...new Set(extra)];
+        v._file = f.path; v._line = line;
+      } else {
+        const id = r.id || slug(r.name_en) || `v-${shortHash(norm(title))}`;
+        v = { id, ...row, name_th: row.name_th || row.name_en, type: type ?? 'other', _file: f.path, _line: line };
+        if (venues.has(id)) add('warn', f.path, line, title, `id "${id}" ซ้ำกับสถานที่อื่น ใช้ข้อมูลแถวล่าสุดแทน`);
       }
-      venues.set(id, v);
+      venues.set(v.id, v);
+      for (const key of venueKeys(v)) {
+        if (venueByKey.has(key) && venueByKey.get(key) !== v.id) {
+          add('warn', f.path, line, title, `ชื่อนี้ซ้ำกับสถานที่ ${venueByKey.get(key)} ตอนจับคู่จะใช้ ${venueByKey.get(key)}`);
+          continue;
+        }
+        venueByKey.set(key, v.id);
+      }
     }
   }
   for (const v of venues.values()) {
-    for (const k of [v.id, ...nameKeys(v.name_th), ...nameKeys(v.name_en), ...v.aliases.flatMap(nameKeys)]) {
-      const key = norm(k);
-      if (venueByKey.has(key) && venueByKey.get(key) !== v.id) {
-        add('warn', v._file, v._line, v.name_th, `ชื่อ "${k}" ซ้ำกับสถานที่ ${venueByKey.get(key)} ตอนจับคู่จะใช้ ${venueByKey.get(key)}`);
-        continue;
-      }
-      venueByKey.set(key, v.id);
-    }
+    if (v.lat == null) add('warn', v._file, v._line, v.name_th, 'ไม่มีพิกัด งานที่สถานที่นี้จะไม่ขึ้นในหน้า "ใกล้ฉัน" และแผนที่ จนกว่าจะเติมพิกัด');
   }
 
   // --- ศิลปิน ---
@@ -246,6 +264,7 @@ export function validate({ venueFiles, artistFiles, eventFiles, today = bangkokT
   // --- งาน ---
   const events = [];
   const seen = new Map();
+  const seenTitle = new Map(); // ชื่องาน+สถานที่ -> ไฟล์:แถว (กันงานเดียวกันจากคนละแหล่ง)
   const unknownArtists = new Map(); // ชื่อ -> จำนวนงาน
   const skipped = [];
   for (const f of eventFiles) {
@@ -366,6 +385,10 @@ export function validate({ venueFiles, artistFiles, eventFiles, today = bangkokT
         ? `ext:${r.external_id}`
         : `k:${shortHash(`${norm(title)}|${venueId}|${startDate}`)}`;
       if (!errs.length && seen.has(importKey)) errs.push(`ซ้ำกับแถว ${seen.get(importKey)} (ชื่องาน สถานที่ และวันเริ่มเหมือนกัน)`);
+      const titleKey = `${norm(title)}|${venueId}`;
+      if (!errs.length && !seen.has(importKey) && seenTitle.has(titleKey)) {
+        errs.push(`ซ้ำกับงานที่มีอยู่แล้ว (${seenTitle.get(titleKey)}) ใช้ข้อมูลเดิม`);
+      }
 
       if (errs.length) {
         for (const e of errs) add('error', f.path, line, title, e);
@@ -373,6 +396,7 @@ export function validate({ venueFiles, artistFiles, eventFiles, today = bangkokT
         continue;
       }
       seen.set(importKey, line);
+      seenTitle.set(titleKey, `${relative(ROOT, f.path)} แถว ${line}`);
 
       const times = specific.length
         ? specific.map((d) => ({ start_date: d, end_date: d, start_time: startTime, end_time: endTime }))
@@ -396,77 +420,24 @@ export function validate({ venueFiles, artistFiles, eventFiles, today = bangkokT
 }
 
 // ---------------------------------------------------------------------------
-// สร้าง SQL
+// สร้าง SQL: เรียกฟังก์ชัน import_batch() ในฐานข้อมูล (supabase/migrations/…_import_batch.sql)
 // ---------------------------------------------------------------------------
 
-const q = (v) => {
-  if (v == null) return 'null';
-  if (typeof v === 'number') return String(v);
-  if (typeof v === 'boolean') return v ? 'true' : 'false';
-  return `'${String(v).replace(/'/g, "''")}'`;
-};
-const arr = (a) => (a.length ? `array[${a.map(q).join(',')}]::text[]` : `'{}'::text[]`);
-const point = (lat, lng) => (lat == null ? 'null' : `st_point(${lng}, ${lat}, 4326)::geography`);
+export function buildPayload({ venues, artists, events }) {
+  const clean = (o) => Object.fromEntries(Object.entries(o)
+    .filter(([k, v]) => !k.startsWith('_') && v != null && !(Array.isArray(v) && v.length === 0)));
+  return {
+    venues: venues.map(clean),
+    artists: artists.map(clean),
+    events: events.map((e) => clean({ ...e, times: e.times.map(clean) })),
+  };
+}
 
-export function buildSql({ venues, artists, events }) {
-  const out = [
-    '-- สร้างโดย scripts/db/import.mjs — นำเข้าข้อมูล NearandGO',
-    'set search_path = public, extensions;',
-    'begin;',
-    '',
-  ];
-
-  for (const v of venues) {
-    out.push(`insert into venues (id, name_th, name_en, aliases, type, address, district, location, nearest_station, opening_hours, website, cover_image_url)
-values (${q(v.id)}, ${q(v.name_th)}, ${q(v.name_en)}, ${arr(v.aliases)}, ${q(v.type)}, ${q(v.address)}, ${q(v.district)}, ${point(v.lat, v.lng)}, ${q(v.nearest_station)}, ${q(v.opening_hours)}, ${q(v.website)}, ${q(v.cover_image_url)})
-on conflict (id) do update set name_th = excluded.name_th, name_en = excluded.name_en, aliases = excluded.aliases, type = excluded.type,
-  address = coalesce(excluded.address, venues.address), district = coalesce(excluded.district, venues.district), location = excluded.location,
-  nearest_station = coalesce(excluded.nearest_station, venues.nearest_station), opening_hours = coalesce(excluded.opening_hours, venues.opening_hours),
-  website = coalesce(excluded.website, venues.website), cover_image_url = coalesce(excluded.cover_image_url, venues.cover_image_url)
-where (venues.name_th, venues.name_en, venues.aliases, venues.type, venues.location::text) is distinct from (excluded.name_th, excluded.name_en, excluded.aliases, excluded.type, excluded.location::text)
-   or excluded.address is distinct from venues.address or excluded.website is distinct from venues.website;`);
-  }
-  if (venues.length) out.push('');
-
-  for (const a of artists) {
-    out.push(`insert into artists (id, name, aliases, genre, instagram_url, facebook_url, profile_image_url)
-values (${q(a.id)}, ${q(a.name)}, ${arr(a.aliases)}, ${q(a.genre)}, ${q(a.instagram_url)}, ${q(a.facebook_url)}, ${q(a.profile_image_url)})
-on conflict (id) do update set name = excluded.name, aliases = excluded.aliases, genre = coalesce(excluded.genre, artists.genre),
-  instagram_url = coalesce(excluded.instagram_url, artists.instagram_url), facebook_url = coalesce(excluded.facebook_url, artists.facebook_url),
-  profile_image_url = coalesce(excluded.profile_image_url, artists.profile_image_url);`);
-  }
-  if (artists.length) out.push('');
-
-  const cols = ['import_key', 'external_id', 'title', 'category_id', 'category_original', 'description_th', 'venue_id',
-    'floor_zone', 'is_free', 'price_min_thb', 'price_max_thb', 'price_note', 'registration', 'artists_text', 'organizer',
-    'cover_image_url', 'cover_image_source_page', 'source_url', 'ticket_url', 'status', 'publish_status', 'confidence',
-    'check_note', 'checked_on', 'fetched_at'];
-  for (const e of events) {
-    const k = q(e.import_key);
-    // ถ้าคนตรวจเปลี่ยนสถานะเผยแพร่ในฐานข้อมูลไปแล้ว การนำเข้าซ้ำจะไม่ทับ เว้นแต่ไฟล์ระบุมาเอง
-    const update = cols.filter((c) => c !== 'import_key' && (c !== 'publish_status' || e.publish_explicit))
-      .map((c) => `${c} = excluded.${c}`);
-    update.push('location = excluded.location');
-    // ไม่แตะแถวที่ข้อมูลเหมือนเดิม (ประวัติการแก้ไขจะได้ไม่รก)
-    const changed = cols.filter((c) => c !== 'import_key' && (c !== 'publish_status' || e.publish_explicit));
-    out.push(`-- ${e.title.replace(/\n/g, ' ')}`);
-    out.push(`insert into events (${cols.join(', ')}, location)
-values (${cols.map((c) => (c === 'fetched_at' && e.fetched_at ? `(${q(e.fetched_at)}::timestamp at time zone 'Asia/Bangkok')` : q(e[c]))).join(', ')}, ${point(e.lat, e.lng)})
-on conflict (import_key) do update set ${update.join(', ')}
-where (${changed.map((c) => `events.${c}`).join(', ')}, events.location::text) is distinct from (${changed.map((c) => `excluded.${c}`).join(', ')}, excluded.location::text);`);
-    out.push(`delete from event_times where event_id = (select id from events where import_key = ${k});`);
-    out.push(`insert into event_times (event_id, start_date, end_date, start_time, end_time)
-select id, d.s::date, d.e::date, d.st::time, d.et::time from events, (values ${e.times
-      .map((t) => `(${q(t.start_date)}, ${q(t.end_date)}, ${q(t.start_time)}, ${q(t.end_time)})`).join(', ')}) as d(s, e, st, et)
-where import_key = ${k};`);
-    out.push(`delete from event_artists where event_id = (select id from events where import_key = ${k});`);
-    if (e.artist_ids.length) {
-      out.push(`insert into event_artists (event_id, artist_id) select id, unnest(${arr(e.artist_ids)}) from events where import_key = ${k};`);
-    }
-    out.push('');
-  }
-  out.push('commit;', '');
-  return out.join('\n');
+export function buildSql(result) {
+  const json = JSON.stringify(buildPayload(result));
+  let tag = 'nag';
+  while (json.includes(`$${tag}$`)) tag += 'x';
+  return `-- สร้างโดย scripts/db/import.mjs — นำเข้าข้อมูล NearandGO\nselect import_batch($${tag}$${json}$${tag}$::jsonb) as result;\n`;
 }
 
 // ---------------------------------------------------------------------------
@@ -578,9 +549,11 @@ async function main() {
     const client = new pg.Client({ connectionString: url, ssl: /localhost|127\.0\.0\.1|host=\//.test(url) ? false : { rejectUnauthorized: false } });
     await client.connect();
     try {
-      await client.query(sql);
+      const res = await client.query(sql);
+      const r = res.rows[0].result;
+      console.log(`นำเข้าแล้ว: งานใหม่ ${r.events_new} · อัปเดต ${r.events_updated} · สถานที่ ${r.venues} · ศิลปิน ${r.artists}`);
       const { rows } = await client.query("select publish_status, count(*)::int n from events group by 1 order by 1");
-      console.log('นำเข้าแล้ว ตอนนี้ในฐานข้อมูลมี: ' + rows.map((r) => `${r.publish_status} ${r.n}`).join(', '));
+      console.log('ตอนนี้ในฐานข้อมูลมี: ' + rows.map((r) => `${r.publish_status} ${r.n}`).join(', '));
     } catch (e) {
       console.error('นำเข้าไม่สำเร็จ ไม่มีอะไรถูกเปลี่ยน:', e.message);
       process.exitCode = 1;
