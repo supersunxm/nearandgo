@@ -83,6 +83,42 @@ npm run db:check -- data/import/events/seed-sheet.csv
 
 ตัวอย่างไฟล์ Gemini ที่ตั้งใจใส่ข้อผิดพลาดไว้ อยู่ใน `data/import/examples/`
 
+## ชีตกลาง (Google Sheets) → ฐานข้อมูล
+
+ข้อมูลใหม่จาก Gemini ไม่ต้องส่งเป็นไฟล์แล้ว ให้วางลงชีตกลางไฟล์เดียว
+**NearandGO data** https://docs.google.com/spreadsheets/d/14HENo8tftXZgqRZocbEseD6Mou9-1_aJeuD-14-FWPM/edit
+
+| แท็บ | ใช้ทำอะไร |
+|---|---|
+| `วิธีใช้` | ขั้นตอนสั้นๆ สำหรับคนวางข้อมูล |
+| `venues` `artists` `events` | หัวคอลัมน์เดียวกับไฟล์ Gemini (หัวสีเขียว) ตามด้วยช่องเสริม (หัวสีเทา) ทุกช่องตั้งเป็นข้อความ วันที่จะไม่ถูกแปลงรูปแบบ |
+| `check` | สูตรตรวจอัตโนมัติ: ขาดรูปปก/ลิงก์ต้นทาง · ชื่อสถานที่ไม่มีในแท็บ venues · วันที่ผิดรูปแบบ/วันจบก่อนวันเริ่ม/งานจบแล้ว · งานซ้ำ (ชื่อ+สถานที่) · ศิลปินที่ยังไม่มีในแท็บ artists · ชื่อสถานที่/ศิลปินซ้ำ |
+
+แถวตั้งต้น (สถานที่ 16 ศิลปิน 20 งาน 68) คือข้อมูลที่อยู่ใน Supabase แล้วเมื่อ 2026-12-02
+แท็บ events **ไม่มีช่อง publish_status** ตั้งใจไว้ เพื่อให้การนำเข้าซ้ำไม่ทับสถานะที่ตรวจแล้วในฐานข้อมูล
+งานใหม่จะเข้าเป็น "รอตรวจ" เสมอ
+
+### ขั้นตอนนำเข้า (ทำเมื่อเจ้าของโปรเจกต์สั่ง)
+
+1. อ่านแท็บ venues, artists, events ทั้งแท็บ (Google Sheets connector `get_values` หรือ ไฟล์ → ดาวน์โหลด → CSV)
+   แล้วบันทึกเป็น JSON `{ "venues": [[...]], "artists": [[...]], "events": [[...]] }`
+2. แปลงเป็น CSV
+   ```bash
+   npm run db:sheet -- sheet.json data/import/sheet/<วันที่>
+   ```
+3. ตรวจ (ตรรกะเดียวกับไฟล์ Gemini) ได้ `data/import/out/report.md` และ `import.sql`
+   ```bash
+   npm run db:check -- data/import/sheet/<วันที่>/venues.csv data/import/sheet/<วันที่>/artists.csv data/import/sheet/<วันที่>/events.csv
+   ```
+4. อัปเดตรายชื่อหลักในโค้ด
+   ```bash
+   npm run db:merge-master -- data/import/sheet/<วันที่>/venues.csv data/import/sheet/<วันที่>/artists.csv
+   ```
+5. นำ `import.sql` ไปวางใน Supabase → SQL Editor → Run (หรือ `npm run db:import` ถ้าตั้ง `DATABASE_URL`)
+   งานที่มีอยู่แล้วจับคู่ด้วย external_id หรือ ชื่องาน+สถานที่+วันเริ่ม จึงไม่เกิดงานซ้ำ
+
+ทดสอบ 2026-12-02: ชีตตั้งต้นผ่าน 68 งาน ข้าม 0 และ import_key ตรงกับฐานข้อมูลครบ 68 (นำเข้าซ้ำจะไม่สร้างงานใหม่)
+
 ## ตั้ง Supabase
 
 1. สมัครที่ supabase.com (แพ็กฟรี)
