@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# ผลตรวจข้อมูลก่อนนำเข้า (สร้างใหม่ทุกครั้ง)
+data/import/out/

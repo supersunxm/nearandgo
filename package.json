@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "pg": "^8.23.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -32,7 +33,10 @@
     "web": "expo start --web",
     "data": "node scripts/csv-to-json.mjs",
     "build:web": "expo export --platform web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:seed-file": "node scripts/db/seed-to-import.mjs",
+    "db:check": "node scripts/db/import.mjs",
+    "db:import": "node scripts/db/import.mjs --apply"
   },
   "private": true
 }

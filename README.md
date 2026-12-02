@@ -16,7 +16,7 @@
 2. เอาไฟล์มาวางทับ `data/events.csv`
 3. รัน `npm run data` (แปลงเป็น `src/data/events.json`) แล้ว commit ทั้งสองไฟล์
 
-ภายหลังจะย้ายไป Supabase ตามแผนระบบ
+กำลังย้ายไป Supabase: โครงฐานข้อมูลและสคริปต์ตรวจ/นำเข้า CSV จาก Gemini อยู่ใน [docs/database.md](docs/database.md)
 
 ## รันบนเครื่องตัวเอง
 
@@ -46,4 +46,7 @@ src/app/                 แต่ละไฟล์ = 1 หน้า (Expo Rout
   index.tsx              หน้า "ใกล้ฉัน"
 src/components/          ชิ้นส่วน UI (การ์ดกระจก, แถบเมนู, แถวงาน)
 src/lib/                 คำนวณเวลาไทย, ระยะทาง, หมวด, ราคา
+supabase/migrations/     โครงตารางฐานข้อมูล
+scripts/db/              ตรวจและนำเข้า CSV เข้าฐานข้อมูล
+data/import/             รายชื่อสถานที่/ศิลปินหลัก และไฟล์งานที่รอนำเข้า
 ```
