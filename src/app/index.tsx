@@ -8,8 +8,9 @@ import { Hero } from '../components/Hero';
 import { Glass } from '../components/Glass';
 import { CrosshairIcon } from '../components/Icon';
 import { T } from '../components/T';
-import { EVENTS, GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
+import { GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
 import { distanceM, SIAM, type Point } from '../lib/geo';
+import { useEvents } from '../lib/supabase';
 import { C } from '../lib/theme';
 import { bkkNow, minsText, nextDate, runsOn, statusToday, thaiDate, type Status } from '../lib/time';
 
@@ -19,8 +20,6 @@ const RADII = [
   { v: 3000, label: '3 กม.' },
 ];
 type Filter = 'all' | 'free' | GroupId;
-
-const LAST_CHECKED = EVENTS.reduce((m, e) => (e.checkedOn > m ? e.checkedOn : m), '');
 
 type Row = { e: EventItem; m: number; s: Exclude<Status, { kind: 'over' }> };
 
@@ -43,6 +42,10 @@ export default function NearMe() {
     return () => clearInterval(id);
   }, []);
   const now = useMemo(() => bkkNow(fixed && !isNaN(+fixed) ? fixed : new Date(tick ?? 0)), [tick, at]);
+
+  // ข้อมูลงานจาก Supabase (ระหว่างโหลดใช้ชุดที่ติดมากับแอป)
+  const { events: EVENTS } = useEvents(tick == null ? null : now.date);
+  const lastChecked = useMemo(() => EVENTS.reduce((m, e) => (e.checkedOn > m ? e.checkedOn : m), ''), [EVENTS]);
 
   const [here, setHere] = useState<{ p: Point; label: string }>({ p: SIAM, label: 'สยาม' });
   const [locating, setLocating] = useState(false);
@@ -76,7 +79,7 @@ export default function NearMe() {
         .map((e) => ({ e, m: distanceM(here.p, { lat: e.lat!, lng: e.lng! }), s: statusToday(e, now) }))
         .filter((r): r is Row => r.s.kind !== 'over')
         .sort((a, b) => a.m - b.m),
-    [now, here],
+    [now, here, EVENTS],
   );
   const nearest = today[0]?.m ?? Infinity;
   const inRadius = today.filter((r) => r.m <= radius);
@@ -104,7 +107,7 @@ export default function NearMe() {
       .map((e) => ({ e, d: nextDate(e, now.date) }))
       .filter((x): x is { e: EventItem; d: string } => !!x.d)
       .sort((a, b) => a.d.localeCompare(b.d))[0];
-  }, [list.length, heroMatches, filter, radius, here, now]);
+  }, [list.length, heroMatches, filter, radius, here, now, EVENTS]);
 
   const badge = (s: Row['s']) =>
     s.kind === 'live'
@@ -243,7 +246,7 @@ export default function NearMe() {
       )}
 
       <T size={12} color={C.sub} style={{ paddingHorizontal: 24, textAlign: 'center', lineHeight: 18 }}>
-        ข้อมูลจากเว็บห้างและหอศิลป์ ตรวจล่าสุด {thaiDate(LAST_CHECKED)} · ระยะเป็นเส้นตรงจาก{here.label === 'สยาม' ? ' BTS สยาม' : 'ตำแหน่งคุณ'} · “ไม่ระบุ” = ต้นทางไม่บอกราคา · แตะงานเพื่อเปิดหน้าต้นทาง
+        ข้อมูลจากเว็บห้างและหอศิลป์ ตรวจล่าสุด {lastChecked ? thaiDate(lastChecked) : '-'} · ระยะเป็นเส้นตรงจาก{here.label === 'สยาม' ? ' BTS สยาม' : 'ตำแหน่งคุณ'} · “ไม่ระบุ” = ต้นทางไม่บอกราคา · แตะงานเพื่อเปิดหน้าต้นทาง
       </T>
     </ScrollView>
   );

@@ -4,6 +4,8 @@ export type EventItem = {
   id: string;
   name: string;
   category: string;
+  /** รหัสหมวดจากฐานข้อมูล (music, art, ...) ข้อมูลจากชีตเดิมไม่มี */
+  categoryId?: string;
   venue: string;
   venueId: string;
   zone: string;
@@ -40,7 +42,13 @@ export const GROUPS = [
 
 export type GroupId = (typeof GROUPS)[number]['id'];
 
+const DB_GROUP: Record<string, GroupId> = {
+  music: 'music', art: 'art', popup: 'popup', meet: 'popup', fest: 'fest', market: 'market',
+  class: 'class', show: 'show', other: 'fest',
+};
+
 export function groupOf(e: EventItem): GroupId {
+  if (e.categoryId && DB_GROUP[e.categoryId]) return DB_GROUP[e.categoryId];
   return (GROUPS.find((g) => (g.cats as readonly string[]).includes(e.category))?.id ?? 'fest') as GroupId;
 }
 
