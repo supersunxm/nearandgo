@@ -6,16 +6,20 @@ import { EVENTS, type EventItem } from './events';
 const URL = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://biizsiuxzkiptyyzxkgb.supabase.co';
 const KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY || 'sb_publishable_7NXaKutjYexwR8WVFGXDXQ_vmd3TkUG';
 
-type Time = { start_date: string; end_date: string; start_time: string | null; end_time: string | null };
-type Row = {
+export type Time = { start_date: string; end_date: string; start_time: string | null; end_time: string | null; note?: string | null };
+export type Row = {
   id: string; external_id: string | null; title: string; category_id: string; category_label: string;
   description_th: string | null; venue_id: string; venue_name_th: string; floor_zone: string | null;
   lat: number | null; lng: number | null; is_free: boolean | null; price_min_thb: number | null;
   price_max_thb: number | null; registration: string | null; cover_image_url: string; source_url: string;
   ticket_url: string | null; status: string; checked_on: string | null; times: Time[];
+  nearest_station?: string | null; price_note?: string | null; artists_text?: string | null;
+  organizer?: string | null; artists?: { id: string; name: string }[];
 };
 
-function toItem(r: Row): EventItem | null {
+export const SUPABASE = { url: URL, key: KEY };
+
+export function toItem(r: Row): EventItem | null {
   const times = [...r.times].sort((a, b) => a.start_date.localeCompare(b.start_date));
   if (!times.length) return null;
   // หลายช่วง = งานที่จัดเฉพาะบางวัน

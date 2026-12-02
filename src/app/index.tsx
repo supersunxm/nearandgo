@@ -1,7 +1,8 @@
 import * as Location from 'expo-location';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import type { GenerateMetadataFunction } from 'expo-router/server';
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EventRow } from '../components/EventRow';
 import { Hero } from '../components/Hero';
@@ -10,9 +11,24 @@ import { CrosshairIcon } from '../components/Icon';
 import { T } from '../components/T';
 import { GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
 import { distanceM, SIAM, type Point } from '../lib/geo';
+import { SITE_URL } from '../lib/detail';
 import { useEvents } from '../lib/supabase';
 import { C } from '../lib/theme';
 import { bkkNow, minsText, nextDate, runsOn, statusToday, thaiDate, type Status } from '../lib/time';
+
+/** ชื่อและคำอธิบายหน้าแรก สำหรับผลค้นหาและลิงก์แชร์ */
+export const generateMetadata: GenerateMetadataFunction = () => ({
+  title: 'Near & GO · งานใกล้ฉันตอนนี้',
+  description: 'ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม',
+  openGraph: {
+    title: 'Near & GO · งานใกล้ฉันตอนนี้',
+    description: 'ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม',
+    url: SITE_URL,
+    siteName: 'Near & GO',
+    type: 'website',
+    locale: 'th_TH',
+  },
+});
 
 const RADII = [
   { v: 500, label: '500 ม.' },
@@ -24,8 +40,7 @@ type Filter = 'all' | 'free' | GroupId;
 type Row = { e: EventItem; m: number; s: Exclude<Status, { kind: 'over' }> };
 
 function open(e: EventItem) {
-  const url = e.ticketUrl || e.sourceUrl;
-  if (url) Linking.openURL(url);
+  router.push(`/event/${encodeURIComponent(e.id)}`);
 }
 
 export default function NearMe() {
@@ -246,7 +261,7 @@ export default function NearMe() {
       )}
 
       <T size={12} color={C.sub} style={{ paddingHorizontal: 24, textAlign: 'center', lineHeight: 18 }}>
-        ข้อมูลจากเว็บห้างและหอศิลป์ ตรวจล่าสุด {lastChecked ? thaiDate(lastChecked) : '-'} · ระยะเป็นเส้นตรงจาก{here.label === 'สยาม' ? ' BTS สยาม' : 'ตำแหน่งคุณ'} · “ไม่ระบุ” = ต้นทางไม่บอกราคา · แตะงานเพื่อเปิดหน้าต้นทาง
+        ข้อมูลจากเว็บห้างและหอศิลป์ ตรวจล่าสุด {lastChecked ? thaiDate(lastChecked) : '-'} · ระยะเป็นเส้นตรงจาก{here.label === 'สยาม' ? ' BTS สยาม' : 'ตำแหน่งคุณ'} · “ไม่ระบุ” = ต้นทางไม่บอกราคา · แตะงานเพื่อดูรายละเอียด
       </T>
     </ScrollView>
   );
