@@ -13,7 +13,7 @@ import { GROUPS, groupOf, priceLabel, shortCategory, VENUE_TH, type EventItem, t
 import { distText, distanceM, type Point } from '../lib/geo';
 import { useEvents } from '../lib/supabase';
 import { C, POSTER } from '../lib/theme';
-import { bkkNow, nextDate, runsOn, statusToday, thaiDate, type BkkNow } from '../lib/time';
+import { bkkNow, runsOn, statusToday, whenText, type BkkNow } from '../lib/time';
 
 type When = 'today' | 'week' | 'all';
 type Filter = 'all' | 'free' | GroupId;
@@ -33,19 +33,6 @@ function inWindow(e: EventItem, when: When, now: BkkNow) {
   if (when === 'today') return false;
   for (let i = 1; i < 7; i++) if (runsOn(e, addDays(now.date, i))) return true;
   return false;
-}
-
-/** ข้อความเวลาแบบสั้นของงาน เทียบกับตอนนี้ */
-function whenText(e: EventItem, now: BkkNow): { text: string; live: boolean; order: string } {
-  if (runsOn(e, now.date)) {
-    const s = statusToday(e, now);
-    if (s.kind === 'live') return { text: s.text, live: true, order: '0' };
-    if (s.kind === 'later') return { text: `วันนี้ ${s.text}`, live: false, order: '1' };
-    if (s.kind === 'allday') return { text: s.text, live: false, order: '0' };
-  }
-  const d = nextDate(e, now.date);
-  if (!d) return { text: `ถึง ${thaiDate(e.endDate)}`, live: false, order: '9' };
-  return { text: `${thaiDate(d)}${e.startTime ? ` ${e.startTime}` : ''}`, live: false, order: `2${d}` };
 }
 
 const placeName = (e: EventItem) => VENUE_TH[e.venueId] ?? e.venue;
