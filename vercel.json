@@ -11,6 +11,10 @@
       "destination": "/event/[id]"
     },
     {
+      "source": "/venue/:id",
+      "destination": "/venue/[id]"
+    },
+    {
       "source": "/artist/:id",
       "destination": "/artist/[id]"
     }

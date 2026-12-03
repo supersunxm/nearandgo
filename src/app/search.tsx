@@ -213,14 +213,14 @@ export default function SearchScreen() {
   };
   const enter = (kind: 'artist' | 'venue', id: string) => {
     if (q.trim()) remember(q.trim());
-    // ศิลปินมีหน้าของตัวเองแล้ว สถานที่ยังดูรายการงานในหน้าค้นหา
-    if (kind === 'artist') router.push(`/artist/${encodeURIComponent(id)}`);
-    else router.push({ pathname: '/search', params: { ...(q ? { q } : {}), [kind]: id } });
+    // ศิลปินและสถานที่มีหน้าของตัวเอง
+    router.push(`/${kind}/${encodeURIComponent(id)}`);
   };
-  // ลิงก์เก่าแบบ /search?artist=<id> ส่งต่อไปหน้าศิลปิน
+  // ลิงก์เก่าแบบ /search?artist=<id> หรือ ?venue=<id> ส่งต่อไปหน้าของตัวเอง
   useEffect(() => {
     if (params.artist) router.replace(`/artist/${encodeURIComponent(params.artist)}`);
-  }, [params.artist]);
+    else if (params.venue) router.replace(`/venue/${encodeURIComponent(params.venue)}`);
+  }, [params.artist, params.venue]);
   const leaveScope = () => router.setParams({ artist: undefined, venue: undefined });
 
   const loading = tick == null || data.state === 'loading';
