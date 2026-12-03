@@ -143,6 +143,7 @@ export default function MapScreen() {
 
   const tabBar = Math.max(insets.bottom, 14) + 8 + 62;
   const headerH = insets.top + 168;
+  // ชิปใช้พื้นทึบ ไม่ใช้กระจกเบลอ: เบลอบนแถบที่เลื่อนได้ทำให้เห็นเส้นถนนเป็นแถบฟุ้งๆ ด้านหลัง
   const chips = [['all', 'ทั้งหมด'], ['free', 'ฟรี'], ...GROUPS.map((g) => [g.id, g.label])] as [Filter, string][];
 
   return (
@@ -193,7 +194,6 @@ export default function MapScreen() {
             const on = id === filter;
             return (
               <Pressable key={id} onPress={() => setFilter(id)} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                // ชิปใช้พื้นทึบ ไม่ใช้กระจกเบลอ: เบลอบนแถบที่เลื่อนได้ทำให้เห็นเส้นถนนเป็นแถบฟุ้งๆ ด้านหลัง
                 <View style={{ minHeight: 36, paddingHorizontal: 15, justifyContent: 'center', borderRadius: 999, backgroundColor: on ? C.ink : 'rgba(255,255,255,0.96)', boxShadow: '0 4px 14px rgba(20,20,40,0.16)' }}>
                   <T w={on ? 600 : 500} size={14} color={on ? '#FFFFFF' : C.ink}>{label}</T>
                 </View>
