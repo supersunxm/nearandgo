@@ -336,12 +336,15 @@ export function validate({ venueFiles, artistFiles, eventFiles, today = bangkokT
 
       // สถานะ
       let status = 'scheduled';
-      if (r.status) {
+      let publishStatus = publish ? 'published' : 'review';
+      let publishExplicit = false;
+      // ใส่ "ซ่อน" ในช่อง status = สั่งซ่อนงานนี้ (ตั้งใจให้ทำได้จากชีตโดยไม่ต้องมีคอลัมน์ publish_status)
+      const statusAsHide = r.status && !r.publish_status && PUBLISH_MAP[r.status.trim()] === 'hidden';
+      if (statusAsHide) { publishStatus = 'hidden'; publishExplicit = true; }
+      else if (r.status) {
         status = STATUS_MAP[r.status.trim().toLowerCase()] ?? STATUS_MAP[r.status.trim()];
         if (!status) { warn(`ไม่รู้จักสถานะ "${r.status}" ถือว่า "ปกติ"`); status = 'scheduled'; }
       }
-      let publishStatus = publish ? 'published' : 'review';
-      let publishExplicit = false;
       if (r.publish_status) {
         const p = PUBLISH_MAP[r.publish_status.trim()];
         if (p) { publishStatus = p; publishExplicit = true; }
@@ -372,8 +375,8 @@ export function validate({ venueFiles, artistFiles, eventFiles, today = bangkokT
       if (Number.isNaN(lat) || Number.isNaN(lng) || (lat == null) !== (lng == null)) { warn('พิกัดงานอ่านไม่ได้ ใช้พิกัดสถานที่แทน'); lat = lng = null; }
 
       // ศิลปิน
-      const artistNames = (r.artist_names || '').includes(';') || (r.artist_names || '').includes('|')
-        ? r.artist_names.split(/[;|]/) : (r.artist_names || '').split(',');
+      // คั่นด้วย ; | หรือ , ก็ได้ (ในชีตมักปนกัน เช่น "A, B; C")
+      const artistNames = (r.artist_names || '').split(/[;|,]/);
       const artistIds = [];
       for (const n of artistNames.map((s) => s.trim()).filter(Boolean)) {
         const id = findArtist(n);

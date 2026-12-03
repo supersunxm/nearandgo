@@ -1,9 +1,9 @@
 id,name,aliases,genre,instagram_url,facebook_url,profile_image_url
 bodyslam,Bodyslam,,Rock,https://www.instagram.com/bodyslamband/,https://www.facebook.com/bodyslamband,https://upload.wikimedia.org/wikipedia/commons/c/ce/Bodyslam_%28Thai_band%29.jpg
 potato,Potato,,Rock,https://www.instagram.com/potatoband/,https://www.facebook.com/potatoband,https://upload.wikimedia.org/wikipedia/commons/1/11/Potato_%28band%29.jpg
-three-man-down,Three Man Down,,Pop Rock,https://www.instagram.com/threemandown/,https://www.facebook.com/threemandownofficial,
-taitosmith,TaitosmitH,,Rock / Phleng Phuea Chiwit,https://www.instagram.com/taitosmith/,https://www.facebook.com/taitosmithband,
-tilly-birds,Tilly Birds,,Alternative Rock / Pop Rock,https://www.instagram.com/tillybirds/,https://www.facebook.com/TILLYBIRDS,
+three-man-down,Three Man Down,,Pop Rock,https://www.instagram.com/threemandown/,https://www.facebook.com/threemandownofficial,https://upload.wikimedia.org/wikipedia/commons/1/18/ThreeManDown-27-02-23.jpg
+taitosmith,TaitosmitH,,Rock / Phleng Phuea Chiwit,https://www.instagram.com/taitosmith/,https://www.facebook.com/taitosmithband,https://upload.wikimedia.org/wikipedia/commons/7/73/Jaii-Thaitosmith.jpg
+tilly-birds,Tilly Birds,,Alternative Rock / Pop Rock,https://www.instagram.com/tillybirds/,https://www.facebook.com/TILLYBIRDS,https://upload.wikimedia.org/wikipedia/commons/f/f1/Tilly_Birds_Gala.jpg
 palmy,Palmy,,Pop / Pop Rock,https://www.instagram.com/palmy.ig/,https://www.facebook.com/PALMY5,https://upload.wikimedia.org/wikipedia/commons/e/ef/Palmy.jpg
 jeff-satur,Jeff Satur,,Pop / R&B,https://www.instagram.com/jeffsatur/,https://www.facebook.com/jeffsaturofficialth,https://upload.wikimedia.org/wikipedia/commons/d/d9/Jeff_Satur_at_GDH_LINEUP_2025_LOOK_FORWARD%2C_July_17%2C_2024_01.png
 bowkylion,BOWKYLION,,Pop / R&B,https://www.instagram.com/bowkylion/,https://www.facebook.com/bowkylion,https://upload.wikimedia.org/wikipedia/commons/5/59/Bowkylion_in_October_2022.png
@@ -13,55 +13,125 @@ nont-tanont,Nont Tanont,นนท์ ธนนท์;NONT TANONT,Pop / R&B / Sou
 billkin,Billkin,,Pop / R&B,https://www.instagram.com/bbillkin/,https://www.facebook.com/billkinentertainment,https://upload.wikimedia.org/wikipedia/commons/5/59/Billkin_%40_LAHNMAH_%28cropped%29.png
 pp-krit,PP Krit,PP Krit (COLORS CULTURE);PP Krit (พีพี-กฤษฏ์);พีพี กฤษฏ์,Pop / R&B,https://www.instagram.com/pp.kritt/,https://www.facebook.com/ppkritentertainment,https://upload.wikimedia.org/wikipedia/commons/5/5c/Ppkrit_profile_pic.jpg
 4eve,4EVE,,T-Pop,https://www.instagram.com/4eve_official/,https://www.facebook.com/4EVEofficial,https://upload.wikimedia.org/wikipedia/commons/d/d1/4EVE_%40The_Guitar_MAG_Awards_2023.jpg
-proxie,PROXIE,,T-Pop,https://www.instagram.com/proxie.officialth/,https://www.facebook.com/proxie.officialth,
-milli,MILLI,,Hip-Hop / Rap,https://www.instagram.com/phuckitol/,https://www.facebook.com/people/MILLI/100044389129163/,
+proxie,PROXIE,,T-Pop,https://www.instagram.com/proxie.officialth/,https://www.facebook.com/proxie.officialth,https://upload.wikimedia.org/wikipedia/commons/3/31/PROXIE_in_2025.jpg
+milli,MILLI,,Hip-Hop / Rap,https://www.instagram.com/phuckitol/,https://www.facebook.com/people/MILLI/100044389129163/,https://cdn-images.dzcdn.net/images/artist/96f4cdc7fd926cc5a42433ccfa084030/1000x1000-000000-80-0-0.jpg
 f-hero,F.HERO,,Hip-Hop / Rap,https://www.instagram.com/ftodah/,https://www.facebook.com/FukkingHero,https://upload.wikimedia.org/wikipedia/commons/8/85/Golf_at_Joox_Music_Awards_2017.jpg
-polycat,Polycat,,Synth-Pop / Indie Pop,https://www.instagram.com/polycatband/,https://www.facebook.com/polycatband,
+polycat,Polycat,,Synth-Pop / Indie Pop,https://www.instagram.com/polycatband/,https://www.facebook.com/polycatband,https://upload.wikimedia.org/wikipedia/commons/2/24/Polycat_Motorboat.jpg
 violette-wautier,Violette Wautier,,Pop / Indie Pop,https://www.instagram.com/violettewautier/,https://www.facebook.com/violettewautierofficial,https://upload.wikimedia.org/wikipedia/commons/5/59/Violette_Wautier.png
 slot-machine,Slot Machine,,Alternative Rock / Pop Rock,https://www.instagram.com/slotmachinerock/,https://www.facebook.com/SlotMachineRock,https://slotmachine.band/concerts-events/backend/uploads/video/bg_slotmachine.jpg
-pixxie,PiXXiE,PIXXIE,T-Pop,https://www.instagram.com/pixxie_official/,,https://commons.wikimedia.org/wiki/Special:FilePath/PiXXiE in November 2023.png
-dexx,DEXX,,T-Pop,,,
-atlas,ATLAS,,T-Pop,,,
-perses,PERSES,,T-Pop,,,
+pixxie,PiXXiE,PIXXIE,T-Pop,https://www.instagram.com/pixxie_official/,https://www.facebook.com/pixxie.official,https://commons.wikimedia.org/wiki/Special:FilePath/PiXXiE in November 2023.png
+dexx,DEXX,,T-Pop,https://www.instagram.com/dexx.official/,,https://upload.wikimedia.org/wikipedia/commons/3/35/Dexx_group.png
+atlas,ATLAS,,T-Pop,https://www.instagram.com/atlas_official_th/,https://www.facebook.com/ATLAS.officialTH,https://cdn-images.dzcdn.net/images/artist/de4f7593a09729dc1a28f8706183d37d/1000x1000-000000-80-0-0.jpg
+perses,PERSES,,T-Pop,https://www.instagram.com/perses_official/,https://www.facebook.com/persesofficial,https://cdn-images.dzcdn.net/images/artist/5100b54eccb2dbd2f5336d2c03e58dec/1000x1000-000000-80-0-0.jpg
 ten,TEN,TEN (ชิตพล ลี้ชัยพรกุล);ชิตพล ลี้ชัยพรกุล,K-Pop / Pop,https://www.instagram.com/tenlee_1001/,,https://commons.wikimedia.org/wiki/Special:FilePath/Ten Lee during fanmeeting in December 2019 01.jpg
 treasure,TREASURE,,K-Pop,https://www.instagram.com/yg_treasure_official/,https://www.facebook.com/OfficialTreasure,https://commons.wikimedia.org/wiki/Special:FilePath/230415 트레저 Hello Tour in Manila.jpg
-lykn,LYKN,,T-Pop,https://www.instagram.com/lykn_official/,,https://commons.wikimedia.org/wiki/Special:FilePath/LYKN 2025-10-20.png
-big-ass,BIG ASS,,Rock,,,https://commons.wikimedia.org/wiki/Special:FilePath/Big Ass at MTVff.jpg
-lipta,LIPTA,,Pop,,,
-wanyai,WANYAi,,Pop,,,
-no-one-else,No One Else,,Pop Rock,,,
-pop-pongkool,Pop Pongkool,,Pop,,,
-vvv,VVV,,T-Pop,,,
+lykn,LYKN,,T-Pop,https://www.instagram.com/lykn_official/,https://www.facebook.com/p/LYKN-100091274537769/,https://commons.wikimedia.org/wiki/Special:FilePath/LYKN 2025-10-20.png
+big-ass,BIG ASS,,Rock,https://www.instagram.com/bigassrockband/,https://www.facebook.com/BIGASSrockband,https://commons.wikimedia.org/wiki/Special:FilePath/Big Ass at MTVff.jpg
+lipta,LIPTA,,Pop,https://www.instagram.com/lipta_official/,https://www.facebook.com/Lipta,https://upload.wikimedia.org/wikipedia/commons/a/a1/Lipta%2C_at_Tha_Prachan_Festival_Concert_2017.jpg
+wanyai,WANYAi,,Pop,https://www.instagram.com/o_wanyai/,https://www.facebook.com/wanyaiofficial,https://cdn-images.dzcdn.net/images/artist/5d36bb4bb6beb86f12ee38a61ccd6f39/1000x1000-000000-80-0-0.jpg
+no-one-else,No One Else,,Pop Rock,https://www.instagram.com/no1elseband/,https://www.facebook.com/NoOneElseFanPage,https://cdn-images.dzcdn.net/images/artist/4981973703b22678d598f551135efecf/1000x1000-000000-80-0-0.jpg
+pop-pongkool,Pop Pongkool,,Pop,https://www.instagram.com/pongkool/,https://www.facebook.com/PongkoolPop,https://upload.wikimedia.org/wikipedia/commons/1/18/%E0%B8%9B%E0%B9%8A%E0%B8%AD%E0%B8%9B-%E0%B8%9B%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%B9%E0%B8%A5_%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%A7%E0%B8%B1%E0%B8%A5%E0%B9%83%E0%B8%99%E0%B8%87%E0%B8%B2%E0%B8%99_The_Guitar_MAG_Awards_2023_%28cropped%29.jpg
+vvv,VVV,,T-Pop,https://www.instagram.com/vvv_theofficial/,https://www.facebook.com/VVVtheofficial,
 scrubb,SCRUBB,,Pop / Indie Pop,https://www.instagram.com/scrubbband/,https://www.facebook.com/scrubbband,https://commons.wikimedia.org/wiki/Special:FilePath/Scrubb at very.jpg
-serious-bacon,SERIOUS BACON,,Pop / Hip-Hop,,,
-purpeech,PURPEECH,,Pop,,,
+serious-bacon,SERIOUS BACON,,Pop / Hip-Hop,https://www.instagram.com/seriousbaconband/,https://www.facebook.com/Seriousbaconband,https://upload.wikimedia.org/wikipedia/commons/9/98/Serious_Bacon_-_live_performance_at_Dusit_Central_Park_%2826.08.2026%29_-_IMG_02.jpg
+purpeech,PURPEECH,,Pop,https://www.instagram.com/purpeechpurpeech/,https://www.facebook.com/PURPEECH,https://upload.wikimedia.org/wikipedia/commons/6/60/Purpeech.jpg
 malcolm-todd,Malcolm Todd,,Indie Pop / R&B,https://www.instagram.com/malcolmtodd/,,https://commons.wikimedia.org/wiki/Special:FilePath/Malcolm Todd 4-2-26 (cropped).png
 tomohisa-yamashita,Tomohisa Yamashita,,J-Pop,https://www.instagram.com/tomo.y9/,,https://commons.wikimedia.org/wiki/Special:FilePath/Tomohisa Yamashita 20230624.jpg
 boynextdoor,BOYNEXTDOOR,,K-Pop,https://www.instagram.com/boynextdoor_official/,https://www.facebook.com/BOYNEXTDOOR.official,https://commons.wikimedia.org/wiki/Special:FilePath/BoyNextDoor at the 2024 Melon Music Awards.png
-boyd-kosiyabong,Boyd Kosiyabong,บอย โกสิยพงษ์,Pop,,,https://commons.wikimedia.org/wiki/Special:FilePath/Boyd Kosiyabhong.JPG
+boyd-kosiyabong,Boyd Kosiyabong,บอย โกสิยพงษ์,Pop,https://www.instagram.com/boydkosiyabong/,https://www.facebook.com/boydkosiyabong,https://commons.wikimedia.org/wiki/Special:FilePath/Boyd Kosiyabhong.JPG
 bts,BTS,,K-Pop,https://www.instagram.com/bts.bighitofficial/,https://www.facebook.com/bangtan.official,"https://commons.wikimedia.org/wiki/Special:FilePath/BTS during a White House press conference May 31, 2022 (cropped).jpg"
-bus,BUS,BUS (because of you i shine),T-Pop,,,
-mahiru,MAHIRU,,J-Pop,,,
-jasp-er,JASP.ER,JASPER,Pop,,,
-jackie-jackrin,Jackie Jackrin,แจ๊คกี้ จักริน,Pop,https://www.instagram.com/j.jackr/,,
-timethai,TIMETHAI,,Pop,,,https://commons.wikimedia.org/wiki/Special:FilePath/Timethai 1.jpg
-oat-pramote,Oat Pramote,,Pop,,,
-fourth,FOURTH,Fourth Nattawat;โฟร์ท ณัฐวรรธน์,,https://www.instagram.com/fourth.ig/,,https://commons.wikimedia.org/wiki/Special:FilePath/Fourth@ GMMTV 2024.png
+bus,BUS,BUS (because of you i shine),T-Pop,https://www.instagram.com/bus.becauseofyouishine/,https://www.facebook.com/bus.becauseofyouishine,https://upload.wikimedia.org/wikipedia/commons/3/37/BUS_Nestle_Center_2024.png
+mahiru,MAHIRU,,J-Pop,https://www.instagram.com/mahiru_automobile/,,https://cdn-images.dzcdn.net/images/artist/092aceabe7d4ced5662c9ae88504fc57/1000x1000-000000-80-0-0.jpg
+jasp-er,JASP.ER,JASPER,Pop,https://www.instagram.com/jasp.er.official/,,https://upload.wikimedia.org/wikipedia/commons/0/0b/JASP.ER_2025-04-11.jpg
+jackie-jackrin,Jackie Jackrin,แจ๊คกี้ จักริน,Pop,https://www.instagram.com/j.jackr/,,https://cdn-images.dzcdn.net/images/artist/6dad141ef648a00db6d25f6277750392/1000x1000-000000-80-0-0.jpg
+timethai,TIMETHAI,,Pop,https://www.instagram.com/timethai/,https://www.facebook.com/timethaiofficialpage,https://commons.wikimedia.org/wiki/Special:FilePath/Timethai 1.jpg
+oat-pramote,Oat Pramote,,Pop,https://www.instagram.com/oatpramote/,,https://upload.wikimedia.org/wikipedia/commons/b/bc/Pramote_Pathan_9.jpg
+fourth,FOURTH,Fourth Nattawat;โฟร์ท ณัฐวรรธน์,T-Pop / Pop,https://www.instagram.com/fourth.ig/,,https://commons.wikimedia.org/wiki/Special:FilePath/Fourth@ GMMTV 2024.png
 psychic-fever,PSYCHIC FEVER,Psychic Fever from EXILE TRIBE,J-Pop,https://www.instagram.com/psyfe_official/,https://www.facebook.com/psyfe.official,https://commons.wikimedia.org/wiki/Special:FilePath/Psychic Fever 1 BCN 24.jpg
-galchanie,GALCHANIE,,,https://www.instagram.com/galchanie/,https://www.facebook.com/GALCHANIE,
-jaylerr,JAYLERR,,,https://www.instagram.com/jaylerr/,,https://commons.wikimedia.org/wiki/Special:FilePath/JJ Kritsanapoom.jpg
-tattoo-colour,TATTOO COLOUR,Tattoo Colour,Pop Rock,,,
-moderndog,MODERNDOG,Modern Dog,Rock,,,https://commons.wikimedia.org/wiki/Special:FilePath/Moderndog.JPG
-groove-riders,Groove Riders,,,,,
-the-parkinson,The Parkinson,,Pop / Soul,,,
-triumphs-kingdom,Triumphs Kingdom,,Pop,,,
-flure,FLURE,คิว Flure,,,,
-william-jakrapatr,William Jakrapatr,วิลเลี่ยม จักรภัทร,,https://www.instagram.com/williamjkp/,,https://commons.wikimedia.org/wiki/Special:FilePath/William Jakrapatr 2025-06-06.jpg
-est-supha,Est Supha,เอส ศุภ,,https://www.instagram.com/est_rvp/,,https://commons.wikimedia.org/wiki/Special:FilePath/Est Supha 2025-06-06.jpg
-mile-phakphum,Mile Phakphum,มาย ภาคภูมิ,,https://www.instagram.com/milephakphum/,,https://commons.wikimedia.org/wiki/Special:FilePath/Phakphum Romsaithong at GQMOTY2022 02.png
-apo-nattawin,Apo Nattawin,อาโป ณัฐวิญญ์,,https://www.instagram.com/nnattawin/,,https://commons.wikimedia.org/wiki/Special:FilePath/Nattawin W. at CTW.jpg
-tata-young,Tata Young,ทาทา ยัง,,,,https://commons.wikimedia.org/wiki/Special:FilePath/Tata young pimf 2007.JPG
-christina-aguilar,Christina Aguilar,คริสติน่า อากีล่าร์,,https://www.instagram.com/c_aguilar/,,https://commons.wikimedia.org/wiki/Special:FilePath/ChristinaAguilar2009.jpg
-mos-patiparn,Mos Patiparn,มอส ปฏิภาณ,,,,https://commons.wikimedia.org/wiki/Special:FilePath/มอส ปฏิภาณ GRAMMY X RS 90’s Versary Concert.jpg
-baitoey-r-siam,Baitoey R-Siam,ใบเตย อาร์สยาม,,https://www.instagram.com/bitoeyrsiam/,,
-joey-phuwasit,Joey Phuwasit,โจอี้ ภูวศิษฐ์,,,,https://commons.wikimedia.org/wiki/Special:FilePath/Joey Phuwasit @The Guitar Mag Awards 2023.jpg
+galchanie,GALCHANIE,,R&B / T-Pop,https://www.instagram.com/galchanie/,https://www.facebook.com/GALCHANIE,https://cdn-images.dzcdn.net/images/artist/28f2248723faa7bcc813abe07f123cd8/1000x1000-000000-80-0-0.jpg
+jaylerr,JAYLERR,,Hip-Hop / Pop / R&B,https://www.instagram.com/jaylerr/,,https://commons.wikimedia.org/wiki/Special:FilePath/JJ Kritsanapoom.jpg
+tattoo-colour,TATTOO COLOUR,Tattoo Colour,Pop Rock,https://www.instagram.com/tattoocolourband/,https://www.facebook.com/tattoocolour,https://upload.wikimedia.org/wikipedia/commons/5/50/Tattoo_colour.jpg
+moderndog,MODERNDOG,Modern Dog,Rock,https://www.instagram.com/moderndog/,https://www.facebook.com/moderndogband,https://commons.wikimedia.org/wiki/Special:FilePath/Moderndog.JPG
+groove-riders,Groove Riders,,Disco / Funk / Soul,,https://www.facebook.com/grooveridersband,https://upload.wikimedia.org/wikipedia/commons/c/c1/Groove_Riders.jpg
+the-parkinson,The Parkinson,,Pop / Soul,https://www.instagram.com/theparkinson.official/,https://www.facebook.com/theparkinson,https://cdn-images.dzcdn.net/images/artist/4d43d47a4ad9c0a0ff96b33e1af75d3f/1000x1000-000000-80-0-0.jpg
+triumphs-kingdom,Triumphs Kingdom,,Pop,,,https://upload.wikimedia.org/wikipedia/commons/7/7c/Triumphs_Kingdom_at_pressconference_of_Z-MYX_LIVE_VOL.1_WITH_TRIUMPHS_KINGDOM_AND_YOKEE_PLAYBOY.JPG
+flure,FLURE,คิว Flure,Alternative Rock / Pop Rock,,https://www.facebook.com/FlureMusic,https://upload.wikimedia.org/wikipedia/commons/2/27/Q_Flure.jpg
+william-jakrapatr,William Jakrapatr,วิลเลี่ยม จักรภัทร,T-Pop / Pop,https://www.instagram.com/williamjkp/,,https://commons.wikimedia.org/wiki/Special:FilePath/William Jakrapatr 2025-06-06.jpg
+est-supha,Est Supha,เอส ศุภ,Actor / Pop,https://www.instagram.com/est_rvp/,,https://commons.wikimedia.org/wiki/Special:FilePath/Est Supha 2025-06-06.jpg
+mile-phakphum,Mile Phakphum,มาย ภาคภูมิ,Actor / Pop Rock,https://www.instagram.com/milephakphum/,,https://commons.wikimedia.org/wiki/Special:FilePath/Phakphum Romsaithong at GQMOTY2022 02.png
+apo-nattawin,Apo Nattawin,อาโป ณัฐวิญญ์,Actor / Pop,https://www.instagram.com/nnattawin/,,https://commons.wikimedia.org/wiki/Special:FilePath/Nattawin W. at CTW.jpg
+tata-young,Tata Young,ทาทา ยัง,Pop / Dance-Pop,https://www.instagram.com/tataamitayoung/,,https://commons.wikimedia.org/wiki/Special:FilePath/Tata young pimf 2007.JPG
+christina-aguilar,Christina Aguilar,คริสติน่า อากีล่าร์,Pop / Dance-Pop,https://www.instagram.com/c_aguilar/,https://www.facebook.com/ChristinaAguilarFanPage,https://commons.wikimedia.org/wiki/Special:FilePath/ChristinaAguilar2009.jpg
+mos-patiparn,Mos Patiparn,มอส ปฏิภาณ,Pop / Dance / Pop Rock,https://www.instagram.com/mospatiparn/,https://www.facebook.com/Mospatiparn,https://commons.wikimedia.org/wiki/Special:FilePath/มอส ปฏิภาณ GRAMMY X RS 90’s Versary Concert.jpg
+baitoey-r-siam,Baitoey R-Siam,ใบเตย อาร์สยาม,Luk Thung / Dance-Pop,https://www.instagram.com/bitoeyrsiam/,,https://cdn-images.dzcdn.net/images/artist/96720d5975757af7b0575b13570abadf/1000x1000-000000-80-0-0.jpg
+joey-phuwasit,Joey Phuwasit,โจอี้ ภูวศิษฐ์,Pop Rock / Phleng Phuea Chiwit / Luk Thung,https://www.instagram.com/joeypws/,https://www.facebook.com/joeyphuwasit,https://commons.wikimedia.org/wiki/Special:FilePath/Joey Phuwasit @The Guitar Mag Awards 2023.jpg
+pun,PUN,ปัน;ปัน สรณวรรธ;PUNYARB,Pop / R&B / Hip-Hop,https://www.instagram.com/punisalwayshappy/,https://www.facebook.com/punisalwayshappy,https://upload.wikimedia.org/wikipedia/commons/f/ff/%E0%B8%AA%E0%B8%A3%E0%B8%93%E0%B8%A7%E0%B8%A3%E0%B8%A3%E0%B8%98_2025.jpg
+alala,ALALA,อลาล่า,T-Pop / Pop Dance,https://www.instagram.com/alala.whitefox/,https://www.facebook.com/alala.whitefox,https://cdn-images.dzcdn.net/images/artist/d313df6063170db346f5533a65e4e090/1000x1000-000000-80-0-0.jpg
+mindy,MINDY,มินดี้,T-Pop / Hip-Hop,https://www.instagram.com/mindyofficialth/,,
+cir-crl,CIR*CRL,เซอร์เคิ่ล,T-Pop / Hip-Hop,https://www.instagram.com/cir.crl/,,https://cdn-images.dzcdn.net/images/artist/e70bfc9eb584b3b8beb5c88d92cd6a8b/1000x1000-000000-80-0-0.jpg
+dice,DICE,ไดซ์;DICE SONRAY,T-Pop,https://www.instagram.com/dice.sonray/,https://www.facebook.com/DICE.SONRAY,https://upload.wikimedia.org/wikipedia/commons/5/59/DICE_ALBUM_CONCERT_BY_CAT_ALBUM.jpg
+viis,VIIS,วิส,T-Pop / Dance-Pop,https://www.instagram.com/viisofficial/,https://www.facebook.com/VIISofficial,https://cdn-images.dzcdn.net/images/artist/3974cae907b193d565a84eb5cb42700f/1000x1000-000000-80-0-0.jpg
+paradox,PARADOX,พาราด็อกซ์;Paradox,Alternative Rock / Indie Rock,https://www.instagram.com/paradoxthailand/,https://www.facebook.com/paradoxthailand,https://upload.wikimedia.org/wikipedia/commons/2/29/Paradox_at_Teen_Circle.jpg
+dept,Dept,เดปท์;DEPT,Indie Pop / Synth-Pop,https://www.instagram.com/dept.dept/,https://www.facebook.com/callmedept,https://smallroom.co.th/storage/artists/fmjqY5885kvoeH4nB55FUx5EECrKUwMAtZvC3BCg.webp
+maiyarap,Maiyarap,ไมยราพ;MAIYARAP,Hip-Hop / Rap,https://www.instagram.com/maiyarap/,,https://cdn-images.dzcdn.net/images/artist/a92050385fe7f370de10a5a5c9b13367/1000x1000-000000-80-0-0.jpg
+musketeers,Musketeers,มัสเก็ตเทียร์;มัสเก็ตเทียร์ส,Indie Rock / Modern Rock,https://www.instagram.com/musketeersband/,https://www.facebook.com/musketeersband,https://cdn-images.dzcdn.net/images/artist/ed2dba063ce48184b8ec473e55454b7d/1000x1000-000000-80-0-0.jpg
+blackbeans,Blackbeans,แบล็คบีนส์,Indie Pop / Alternative Pop,https://www.instagram.com/blackbeanssss/,https://www.facebook.com/blbesband,https://cdn-images.dzcdn.net/images/artist/f1fafc0de490c70f5365f4ae6157d705/1000x1000-000000-80-0-0.jpg
+asia-7,ASIA 7,ASIA7;เอเชียเซเว่น,Asian Pop / Thai Contemporary Fusion,https://www.instagram.com/asia7band/,https://www.facebook.com/asia7band,https://cdn-images.dzcdn.net/images/artist/4957bde81f49ddb2544bc587b5e10563/1000x1000-000000-80-0-0.jpg
+ayla-s,AYLA's,ไอย์ลาส์,Indie Pop / Alternative Rock,https://www.instagram.com/ayla.s_official/,https://www.facebook.com/Aylasofficial,https://cdn-images.dzcdn.net/images/artist/485f55ceaa53e8462b110022e6b70ca3/1000x1000-000000-80-0-0.jpg
+freehand,FREEHAND,Freehand;ฟรีแฮนด์,Alternative Rock / Pop Rock,https://www.instagram.com/thefreehandband/,https://www.facebook.com/FREEHANDBAND,https://cdn-images.dzcdn.net/images/artist/dc5952a37e95ef3719f4bf5d6070885b/1000x1000-000000-80-0-0.jpg
+better-weather,BETTER WEATHER,Better Weather;เบตเตอร์ เวตเตอร์,Pop / Indie Pop,https://www.instagram.com/betterweatherofficial/,https://www.facebook.com/BetterWeatherMusic,https://cdn-images.dzcdn.net/images/artist/7584082d42c7e16342a4a169d1c9da06/1000x1000-000000-80-0-0.jpg
+goodmood,GOODMOOD,goodmood;กู๊ดมู้ด,Pop Rock / T-Pop,https://www.instagram.com/goodmoodband_/,https://www.facebook.com/goodmoooodddd,https://cdn-images.dzcdn.net/images/artist/1ca2a1549b93d42210e546631a0a7c1a/1000x1000-000000-80-0-0.jpg
+butterbear,Butterbear,น้องหมีเนย;หมีเนย;BUTTERBEAR,T-Pop / Bubblegum Pop,https://www.instagram.com/butterbear.th/,https://www.facebook.com/butterbear.th,https://upload.wikimedia.org/wikipedia/commons/9/9f/2024-May_-_Bangkok_Thailand_-_EMSphere%27s_%22Butterbear%22_store_-_img_04.jpg
+two-days-ago-kids,Two Days Ago Kids,2 Days Ago Kids;ทูเดย์ส อะโกคิดส์,Pop / Indie Pop,,https://www.facebook.com/2daysagokids,https://cdn-images.dzcdn.net/images/artist/bacfa906ed3d1d26c665f3608aef6faa/1000x1000-000000-80-0-0.jpg
+ben-chalatit,Ben Chalatit,เบน ชลาทิศ;ชลาทิศ ตันติวุฒิ,Pop / Soul / R&B,https://www.instagram.com/benchalatit/,https://www.facebook.com/ben.chalatit,https://upload.wikimedia.org/wikipedia/commons/0/0c/Ben_Chalatit_Tantiwut_update_2013_2013-07-31_19-31.jpg
+mariam-b5,Mariam B5,มาเรียม B5;มาเรียม เกรย์;Mariam Grey,Pop / R&B / Soul,https://www.instagram.com/soul_child/,,https://cdn-images.dzcdn.net/images/artist/682d87da23e19ca802bef194101f4ff7/1000x1000-000000-80-0-0.jpg
+chompoo-fruity,Chompoo Fruity,ชมพู ฟรุตตี้;สุทธิพงษ์ วัฒนจัง,Pop / Pop Rock,,,https://upload.wikimedia.org/wikipedia/commons/6/67/Chompoo_Fruity.jpg
+pom-autobahn,Pom Autobahn,ป้อม ออโต้บาห์น;โชติชู พึ่งอุดม,Pop / Smooth Jazz,,,https://cdn-images.dzcdn.net/images/artist/35223385535a9efe7c2d7c92ab9b6d08/1000x1000-000000-80-0-0.jpg
+saichon-radomkit,Saichon Radomkit,สายชล ระดมกิจ,Pop / Pop Rock / Folk,,,https://cdn-images.dzcdn.net/images/artist/a3c38e774e5f2a222844e28dbb508cf4/1000x1000-000000-80-0-0.jpg
+somkiat-ariyachaipanich,Somkiat Ariyachaipanich,สมเกียรติ อริยชัยพานิชย์;สมเกียรติ อริยะชัยพาณิชย์;Mr.Z;Z-MYX,Electronic / Dance / Pop,,,https://upload.wikimedia.org/wikipedia/commons/a/a1/Mr.Z_at_press_conference_of_Z-MYX_LIVE_VOL.1_WITH_TRIUMPHS_KINGDOM_AND_YOKEE_PLAYBOY.JPG
+ton-mcintosh,Ton McIntosh,ต้น แมคอินทอช;วงศกร รัศมิทัต,Pop / Progressive Rock,,,https://upload.wikimedia.org/wikipedia/commons/9/9b/%E0%B8%A7%E0%B8%87%E0%B8%A8%E0%B8%81%E0%B8%A3_%E0%B8%A3%E0%B8%B1%E0%B8%A8%E0%B8%A1%E0%B8%B4%E0%B8%97%E0%B8%B1%E0%B8%95.jpg
+meentra-intira,Meentra Intira,มีนตรา อินทิรา;อินทิรา โมราเลส,Luk Thung / Pop,https://www.instagram.com/ms.meentra/,,https://cdn-images.dzcdn.net/images/artist/6901afc37851712ad481b575755c81eb/1000x1000-000000-80-0-0.jpg
+hi-apaporn,Hi Apaporn,ฮาย อาภาพร;อาภาพร นครสวรรค์,Luk Thung / Dance-Pop,https://www.instagram.com/hi_hiso/,,https://upload.wikimedia.org/wikipedia/commons/b/b3/Hi_Apaporn.jpg
+ying-rhatha,Ying Rhatha,ญาญ่าญิ๋ง;หญิง รฐา;รฐา โพธิ์งาม,Pop / R&B,https://www.instagram.com/realyingrhatha/,https://www.facebook.com/YingRhathaOfficial,https://upload.wikimedia.org/wikipedia/commons/f/fa/Yayaying_Rhatha_Phongam_Cannes_2013.jpg
+tong-pakkaramai,Tong Pakkaramai,ตอง ภัครมัย;ภัครมัย โปตระนันท์,Pop / Dance,https://www.instagram.com/pakkaramai/,,https://upload.wikimedia.org/wikipedia/commons/0/0d/Pakkaramai_Potranan_2009-1.jpg
+china-dolls,China Dolls,เบลล์-หว่าหวา ไชน่าดอลส์;ไชน่า ดอลส์,Pop / Dance / T-Pop,,,https://upload.wikimedia.org/wikipedia/commons/0/0f/China_Dolls_%283239137565%29.jpg
+pod-moderndog,Pod Moderndog,ป๊อด โมเดิร์นด็อก;ป๊อด ธนชัย;ธนชัย อุชชิน;POD,Alternative Rock / Pop,https://www.instagram.com/modernpod/,,https://upload.wikimedia.org/wikipedia/commons/c/ca/Thanachai_Ujjin.jpg
+kt-kratae,KT Kratae,KT KRATAE TEAM;กระแต อาร์สยาม;Kratae R-Siam,Luk Thung / Dance-Pop / T-Pop,https://www.instagram.com/krataersiam8/,https://www.facebook.com/KrataeRsiamOfficial,https://upload.wikimedia.org/wikipedia/commons/3/3b/20240610_Kratae_%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B9%81%E0%B8%95.jpg
+sammy-niche,Sammy Niche,แซมมี่ ณิช,T-Pop / Dance-Pop,https://www.instagram.com/sammy.niche/,,https://cdn-images.dzcdn.net/images/artist/59b40643defa019206fe2a3a480d95d6/1000x1000-000000-80-0-0.jpg
+diceblue,DICEBLUE,,T-Pop,,,
+mor3boys,MOR3BOYS,,T-Pop,https://www.instagram.com/mor3boy.project/,,
+nut-the-voice,NUT THE VOICE,นัท กฤษดา;Nut Krisada,Pop / Soul,,,
+white-lie,WHITE LIE,White Lie,Pop Rock,https://www.instagram.com/whitelie.band/,,
+ice-nataya,ICE NATAYA,Ice Nataya;ไอซ์ นาตยา,Pop / T-Pop,https://www.instagram.com/icenataya/,,
+nene-royal,Nene Royal,,Pop,https://www.instagram.com/neneroyalmusic/,,
+dan-sonthaya,Dan Sonthaya,แดนสนธยา,Indie Rock / Pop Rock,,,
+hangnokyung,Hangnokyung,หางนกยูง;หางนกยูง Band,Indie Pop / Pop Rock,https://www.instagram.com/hangnokyung_band/,,
+gemini,GEMINI,Gemini Norawit;เจมีไนน์ นรวิชญ์;เจมีไนน์,T-Pop / Pop,https://www.instagram.com/gemini_nt/,,https://upload.wikimedia.org/wikipedia/commons/3/30/Gemini_%40_GMMTV_2024.png
+jimmy,Jimmy,Jimmy Jitaraphol;จิมมี่ จิตรพล;จิมมี่,Actor / Pop,https://www.instagram.com/jimmyyjp/,,https://upload.wikimedia.org/wikipedia/commons/3/30/Jitaraphol_Potiwihok_%282024%29.jpg
+sea,Sea,Sea Tawinan;ซี ทวินันท์;ซี,Actor / Pop,https://www.instagram.com/sea_tawinan/,,https://upload.wikimedia.org/wikipedia/commons/8/8e/Sea_Tawinan.png
+pond,Pond,Pond Naravit;ปอนด์ ณราวิชญ์;ปอนด์,Actor / T-Pop,https://www.instagram.com/ppnaravit/,,https://upload.wikimedia.org/wikipedia/commons/c/c4/Ppnaravit.jpg
+phuwin,Phuwin,Phuwin Tangsakyuen;ภูวินทร์ ตั้งศักดิ์ยืน;ภูวินทร์,Actor / T-Pop,https://www.instagram.com/phuwintang/,,https://upload.wikimedia.org/wikipedia/commons/c/cd/Phuwin_IMG_8133.jpg
+tle,Tle,Tle Matimun;เติ้ล มติมันท์;เติ้ล,Actor / Pop,https://www.instagram.com/tle_mtm/,,https://upload.wikimedia.org/wikipedia/commons/b/b9/Tle_Matimun_at_%22Khemjira%22_worship_ceremony%2C_31_October_2024_11_%28cropped%29.png
+firstone,FirstOne,FirstOne Wannakorn;เฟิร์สวัน วรรณกร;เฟิร์สวัน,Actor / Pop,https://www.instagram.com/firstone.wnk/,,https://upload.wikimedia.org/wikipedia/commons/0/0a/FirstOne_Wannakorn_at_%22Khemjira%22_worship_ceremony%2C_31_October_2024_08_%28cropped%29.png
+zee,Zee,Zee Pruk;ซี พฤกษ์,Actor / Pop,https://www.instagram.com/zeepruk/,,https://upload.wikimedia.org/wikipedia/commons/8/81/Zee_Pruk_Panich_at_Maya_TV_Awards_2023%2C_24_June_2023_01.png
+nunew,NuNew,NuNew Chawarin;นุนิว ชวรินทร์;นุนิว,T-Pop / Pop,https://www.instagram.com/new_cwr/,,https://upload.wikimedia.org/wikipedia/commons/3/3d/NuNew_Chawarin_Perdpiriyawong_at_Maya_TV_Awards_2023%2C_24_June_2023_01.png
+lingling-kwong,Lingling Kwong,หลิงหลิง คอง;LING;Lingling,Actor / Pop,https://www.instagram.com/linglingkwong/,,https://upload.wikimedia.org/wikipedia/commons/a/a6/Lingling_Kwong_%40_The_Secret_Of_Us.png
+orm-kornnaphat,Orm Kornnaphat,ออม กรณ์นภัส;ORM;Orm,Actor / Pop,https://www.instagram.com/orm.kornnaphat/,,https://upload.wikimedia.org/wikipedia/commons/0/0a/Orm_Kornnaphat_%40_The_Secret_Of_Us.png
+keng,Keng,Keng Harit;เก่ง หฤษฎ์;เก่ง,Actor / Pop,https://www.instagram.com/harit_keng/,,https://upload.wikimedia.org/wikipedia/commons/1/1d/Harit_Buayoi_at_iQIYI_iJOY_TH_2025_event%2C_1_November_2024_01.png
+namping,Namping,Namping Napatsakorn;น้ำปิง นภัสกร;น้ำปิง,Actor / Pop,https://www.instagram.com/nampingster/,,https://upload.wikimedia.org/wikipedia/commons/6/68/Napatsakorn_Pingmuang_at_iQIYI_iJOY_TH_2025_event%2C_1_November_2024_01.png
+max,Max,Max Kornthas;แม้ก กรธัสส์;แม้ก,Actor / Pop,https://www.instagram.com/mmaxmax/,,https://upload.wikimedia.org/wikipedia/commons/0/02/Max_Kornthas_Rujeerattanavorapan_at_%22Cutie_Pie%22_press_conference_in_South_Korea%2C_June_27%2C_2022.png
+nat,Nat,Nat Natasitt;ณฐ ณฐสิชณ์;ณฐ,Actor / Pop,https://www.instagram.com/nat.natasit/,,https://upload.wikimedia.org/wikipedia/commons/1/1a/Natasitt_Uareksit_at_a_photowall_for_%22Cutie_Pie%22_in_South_Korea%2C_June_27%2C_2022.png
+net,Net,Net Siraphop;เน็ต สิรภพ;เน็ต,Actor / Pop,https://www.instagram.com/net_siraphop/,,https://upload.wikimedia.org/wikipedia/commons/e/e1/Net_Siraphop_Manithikhun_at_Kazz_Awards%2C_May_14%2C_2024.png
+jj,JJ,JJ Radchapon;เจเจ รัชพล,Actor / Pop,https://www.instagram.com/jj_rcp/,,
+teetee,TeeTee,TeeTee Wanpichit;ตี๋ตี๋ วันพิชิต;ตี๋ตี๋,Actor / T-Pop,https://www.instagram.com/twnpich/,,https://upload.wikimedia.org/wikipedia/commons/6/63/TeeTee_Wanpichit_-_Duang_with_You_250702.jpg
+por,Por,Por Suppakarn;ป๋อ ศุภการ;ป๋อ,Actor / T-Pop,https://www.instagram.com/porsuppakarn/,,https://upload.wikimedia.org/wikipedia/commons/9/99/Por_Suppakarn_-_Duang_with_You_250702.jpg
+lena,Lena,Lena Lorena Schuett;ลีน่า ลลินา;ลีน่า,Actor / Pop,https://www.instagram.com/lalinalena/,,https://upload.wikimedia.org/wikipedia/commons/f/fe/%E0%B8%A5%E0%B8%B5%E0%B8%99%E0%B9%88%E0%B8%B2_%E0%B8%A5%E0%B8%A5%E0%B8%B4%E0%B8%99%E0%B8%B2_-_Her_In_Frame_%E0%B9%80%E0%B8%98%E0%B8%AD%E0%B9%83%E0%B8%99%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%99%E0%B8%B1%E0%B9%89%E0%B8%99.png
+miu,Miu,Miu Natcha;มิว ณัชชา;มิว,Actor / Pop,https://www.instagram.com/mmiunatshaa/,,
+auau,Auau,Auau Thanaphum;อู๋อู๋ ธนภูมิ;อู๋อู๋,Actor / T-Pop,https://www.instagram.com/auautnp/,,https://upload.wikimedia.org/wikipedia/commons/2/29/Auau_Thanaphum_Sestasittikul.png
+save,Save,Save Worapong;เซฟ วรพงษ์;เซฟ,Actor / Pop,https://www.instagram.com/savewrg/,,https://upload.wikimedia.org/wikipedia/commons/3/3d/Save_Worapong_Walor.png
+ryujin,Ryujin,Ryujin Tinnapat;ริวจิน ทินภัทร,Actor / Pop,https://www.instagram.com/rryjinnn/,,
+patji,Patji,Patji Jirachart;แพทจิ จิรชาติ,Actor / Pop,https://www.instagram.com/chira_patt/,,
+north,North,North Chatchapon;นอร์ธ ชัชพล,Actor / Pop,https://www.instagram.com/north.iom/,,
+otto,Otto,Otto Sorranan;อ็อตโต้ สรนันท์,Actor / Pop,https://www.instagram.com/ottoottoo_/,,
+maxky,Maxky,Maxky Ratchata;แม็กกี้ รัชตะ;แม็กกี้,Actor / Pop,https://www.instagram.com/maxky_rp/,,
+bas,Bas,Bas Hatsanat;Bas Suradet;บาส หัสนัยน์;บาส สุรเดช;บาส,Actor / Pop,https://www.instagram.com/bbasjtr/,,https://upload.wikimedia.org/wikipedia/commons/b/bd/Bas_attitude_awards_2018_%28cropped%29_2.png
