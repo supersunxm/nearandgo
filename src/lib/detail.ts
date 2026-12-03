@@ -1,0 +1,79 @@
+import { EVENTS, type EventItem } from './events';
+import { SUPABASE, toItem, type Row, type Time } from './supabase';
+
+/** ข้อมูลเต็มของงานหนึ่งงาน สำหรับหน้ารายละเอียด */
+export type EventDetail = EventItem & {
+  times: Time[];
+  artists: string[];
+  station: string;
+  priceNote: string;
+  organizer: string;
+};
+
+/** ที่อยู่เว็บจริง ใช้ทำลิงก์แชร์และรูปตัวอย่างใน LINE / Facebook */
+export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL || 'https://nearandgo.vercel.app').replace(/\/$/, '');
+
+export function toDetail(r: Row): EventDetail | null {
+  const base = toItem(r);
+  if (!base) return null;
+  // ศิลปินที่ผูกกับฐานข้อมูลแล้วใช้ชื่อนั้น ถ้ายังไม่ผูกใช้ข้อความจากต้นทาง
+  const linked = (r.artists ?? []).map((a) => a.name);
+  const fromText = (r.artists_text ?? '').split(/\s*,\s*/).map((s) => s.trim()).filter(Boolean);
+  return {
+    ...base,
+    times: [...r.times].sort((a, b) => a.start_date.localeCompare(b.start_date)),
+    artists: fromText.length >= linked.length ? fromText : linked,
+    station: r.nearest_station ?? '',
+    priceNote: r.price_note ?? '',
+    organizer: r.organizer ?? '',
+  };
+}
+
+/** ข้อมูลชุดที่ติดมากับแอป ใช้เมื่อโหลดจากฐานข้อมูลไม่ได้ */
+export function bundledDetail(id: string): EventDetail | null {
+  const e = EVENTS.find((x) => x.id === id);
+  if (!e) return null;
+  const times: Time[] = e.dates.length
+    ? e.dates.map((d) => ({ start_date: d, end_date: d, start_time: e.startTime, end_time: e.endTime }))
+    : [{ start_date: e.startDate, end_date: e.endDate, start_time: e.startTime, end_time: e.endTime }];
+  return { ...e, times, artists: [], station: '', priceNote: '', organizer: '' };
+}
+
+async function query(q: string): Promise<Row[]> {
+  const res = await fetch(`${SUPABASE.url}/rest/v1/public_events?${q}`, { headers: { apikey: SUPABASE.key } });
+  if (!res.ok) throw new Error(`Supabase ${res.status}`);
+  return (await res.json()) as Row[];
+}
+
+/** งานเดียวตามรหัส (เช่น BKK-2612-013) คืน null ถ้าไม่มีหรือถูกซ่อน */
+export async function fetchDetail(id: string): Promise<EventDetail | null> {
+  const rows = await query(`select=*&external_id=eq.${encodeURIComponent(id)}&limit=1`);
+  return rows[0] ? toDetail(rows[0]) : null;
+}
+
+/**
+ * ตอนสร้างเว็บ (build) ดึงทุกงานมาเก็บไว้ เพื่อทำหน้าของแต่ละงานล่วงหน้า
+ * พร้อมชื่อและรูปปกสำหรับลิงก์แชร์ ถ้าดึงไม่ได้ใช้ชุดที่ติดมากับแอป
+ */
+let buildCache: Map<string, EventDetail> | null = null;
+
+export async function loadAllForBuild(): Promise<Map<string, EventDetail>> {
+  if (buildCache) return buildCache;
+  const map = new Map<string, EventDetail>();
+  try {
+    for (const r of await query('select=*')) {
+      const d = toDetail(r);
+      if (d) map.set(d.id, d);
+    }
+  } catch {
+    // ฐานข้อมูลติดต่อไม่ได้ตอน build
+  }
+  if (!map.size) {
+    for (const e of EVENTS) {
+      const d = bundledDetail(e.id);
+      if (d) map.set(d.id, d);
+    }
+  }
+  buildCache = map;
+  return map;
+}

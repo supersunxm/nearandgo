@@ -27,3 +27,27 @@ export const LocateIcon = ({ size = 14, color = '#000' }: P) => (
 export const CrosshairIcon = ({ size = 20, color = '#000' }: P) => (
   <Svg {...base(size, color)}><Circle cx={12} cy={12} r={7} /><Circle cx={12} cy={12} r={2.5} fill={color} /><Path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></Svg>
 );
+export const BackIcon = ({ size = 20, color = '#1C1C1E' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.4}><Path d="M15 18l-6-6 6-6" /></Svg>
+);
+export const ShareIcon = ({ size = 20, color = '#1C1C1E' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.2}><Path d="M12 3v13M7 8l5-5 5 5" /><Path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></Svg>
+);
+export const CalendarIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.2}><Path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4" /></Svg>
+);
+export const TrainIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.2}><Path d="M7 3h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 10h14M8 21l2-4M16 21l-2-4" /></Svg>
+);
+export const PriceIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.2}><Path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><Circle cx={8} cy={8} r={1.5} fill={color} /></Svg>
+);
+export const PersonIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.2}><Circle cx={12} cy={8} r={4} /><Path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></Svg>
+);
+export const TicketIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.2}><Path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z" /></Svg>
+);
+export const ExternalIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.4}><Path d="M7 17 17 7M9 7h8v8" /></Svg>
+);

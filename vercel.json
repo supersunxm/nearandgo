@@ -4,5 +4,11 @@
   "installCommand": "npm ci",
   "buildCommand": "npx expo export --platform web",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/event/:id",
+      "destination": "/event/[id]"
+    }
+  ]
 }
