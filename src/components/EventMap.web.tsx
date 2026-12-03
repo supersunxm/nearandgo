@@ -125,7 +125,6 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
       });
 
       map.current = m;
-      (window as unknown as { __nagMap?: unknown }).__nagMap = m;
     });
     return () => {
       alive = false;
