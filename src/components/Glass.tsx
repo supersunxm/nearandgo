@@ -33,3 +33,27 @@ export function Glass({ style, children, dark, radius = 999 }: Props) {
     </View>
   );
 }
+
+/**
+ * แผ่นพื้นทึบ (ขาวเกือบทึบ) ไม่ใช้เบลอพื้นหลัง
+ * ใช้บนหน้าแผนที่ เพราะเบลอทับแผนที่ที่เคลื่อนไหวตลอดทำให้เห็นเส้นถนนเป็นแถบฟุ้งๆ และกระตุกบน iPhone
+ */
+export function Panel({ style, children, radius = 999 }: { style?: StyleProp<ViewStyle>; children?: React.ReactNode; radius?: number }) {
+  return (
+    <View
+      style={[
+        {
+          borderRadius: radius,
+          overflow: 'hidden',
+          backgroundColor: 'rgba(255,255,255,0.96)',
+          borderWidth: 1,
+          borderColor: 'rgba(0,0,0,0.06)',
+          boxShadow: '0 6px 18px rgba(20,20,40,0.14)',
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}

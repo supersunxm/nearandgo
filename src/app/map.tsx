@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EventMap } from '../components/EventMap';
 import type { Pin } from '../components/EventMap.types';
-import { Glass } from '../components/Glass';
+import { Panel } from '../components/Glass';
 import { CrosshairIcon } from '../components/Icon';
 import { T } from '../components/T';
 import { GROUPS, groupOf, priceLabel, shortCategory, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
@@ -161,7 +161,7 @@ export default function MapScreen() {
       {/* แผงด้านบน */}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 10, left: 0, right: 0, gap: 10 }}>
         <View pointerEvents="box-none" style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 12, alignItems: 'flex-start' }}>
-          <Glass radius={24} style={{ flex: 1 }}>
+          <Panel radius={24} style={{ flex: 1 }}>
             <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, gap: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
                 <T w={800} size={24} accessibilityRole="header" style={{ letterSpacing: -0.3, lineHeight: 30 }}>แผนที่</T>
@@ -186,7 +186,7 @@ export default function MapScreen() {
                 })}
               </View>
             </View>
-          </Glass>
+          </Panel>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
@@ -194,7 +194,7 @@ export default function MapScreen() {
             const on = id === filter;
             return (
               <Pressable key={id} onPress={() => setFilter(id)} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                <View style={{ minHeight: 36, paddingHorizontal: 15, justifyContent: 'center', borderRadius: 999, backgroundColor: on ? C.ink : 'rgba(255,255,255,0.96)', boxShadow: '0 4px 14px rgba(20,20,40,0.16)' }}>
+                <View style={{ minHeight: 36, paddingHorizontal: 15, justifyContent: 'center', borderRadius: 999, backgroundColor: on ? C.ink : '#FFFFFF', borderWidth: 1, borderColor: on ? C.ink : 'rgba(0,0,0,0.08)' }}>
                   <T w={on ? 600 : 500} size={14} color={on ? '#FFFFFF' : C.ink}>{label}</T>
                 </View>
               </Pressable>
@@ -204,9 +204,9 @@ export default function MapScreen() {
 
         {!!locError && (
           <View style={{ paddingHorizontal: 12 }}>
-            <Glass radius={14} style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
+            <Panel radius={14} style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
               <T size={13} color={C.ink}>{locError}</T>
-            </Glass>
+            </Panel>
           </View>
         )}
       </View>
@@ -214,14 +214,14 @@ export default function MapScreen() {
       {/* ไม่มีงานตรงตัวกรอง */}
       {tick != null && shown.length === 0 && (
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom: tabBar + 12 }}>
-          <Glass radius={22} style={{ padding: 16, gap: 6 }}>
+          <Panel radius={22} style={{ padding: 16, gap: 6 }}>
             <T w={600} size={15}>ไม่มีงานตรงตัวกรองนี้{when === 'today' ? 'ในวันนี้' : when === 'week' ? 'ใน 7 วันนี้' : ''}</T>
             {when !== 'all' && (
               <Pressable onPress={() => setWhen(when === 'today' ? 'week' : 'all')} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
                 <T w={600} size={14} color={C.accent}>{when === 'today' ? 'ดู 7 วันนี้' : 'ดูทั้งหมด'}</T>
               </Pressable>
             )}
-          </Glass>
+          </Panel>
         </View>
       )}
 
@@ -235,15 +235,15 @@ export default function MapScreen() {
             accessibilityRole="button"
             accessibilityLabel={me ? 'ไปที่ตำแหน่งของฉัน' : 'ใช้ตำแหน่งของฉัน'}
           >
-            <Glass style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: C.accent } : null) }}>
+            <Panel style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: C.accent } : null) }}>
               <CrosshairIcon color={me ? '#FFFFFF' : C.accent} />
-            </Glass>
+            </Panel>
           </Pressable>
 
       {/* การ์ดงานของสถานที่ที่เลือก */}
       {picked.length > 0 && (
         <View pointerEvents="box-none" onLayout={(e) => setCardH(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: tabBar + 12 }}>
-          <Glass radius={28} style={{ marginHorizontal: 12 }}>
+          <Panel radius={28} style={{ marginHorizontal: 12 }}>
             <View style={{ paddingTop: 14, paddingBottom: 12, gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>
                 <View style={{ flex: 1, minWidth: 0 }}>
@@ -274,7 +274,7 @@ export default function MapScreen() {
                 </ScrollView>
               )}
             </View>
-          </Glass>
+          </Panel>
         </View>
       )}
     </View>
