@@ -15,7 +15,10 @@ import { C } from '../lib/theme';
 
 export default function RootLayout() {
   // หน้า admin ใช้จอกว้างเต็มที่ ไม่จำกัดขนาดมือถือ
-  const wide = usePathname().startsWith('/desk-7k4m2q');
+  const path = usePathname();
+  const wide = path.startsWith('/desk-7k4m2q');
+  // หน้าที่ใช้หน้าตาเว็บแบบใหม่ เต็มความกว้างจอ พื้นขาว
+  const webFull = Platform.OS === 'web' && path.startsWith('/event/');
   const [loaded, error] = useFonts({
     NotoSansThai_400Regular,
     NotoSansThai_500Medium,
@@ -27,14 +30,14 @@ export default function RootLayout() {
   if (!loaded && !error && Platform.OS !== 'web') return null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <View style={{ flex: 1, backgroundColor: webFull ? '#FFFFFF' : C.bg }}>
       <Head>
         <title>Near & GO · งานใกล้ฉันตอนนี้</title>
         <meta name="description" content="ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม" />
       </Head>
       <StatusBar style="dark" />
       {/* บนจอกว้าง (เดสก์ท็อป) จัดเป็นคอลัมน์กลางขนาดมือถือ */}
-      <View style={{ flex: 1, width: '100%', maxWidth: wide ? 1180 : 520, alignSelf: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: webFull ? undefined : wide ? 1180 : 520, alignSelf: 'center' }}>
         <Slot />
         <TabBar />
       </View>
