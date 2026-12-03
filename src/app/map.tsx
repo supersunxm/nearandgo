@@ -247,15 +247,17 @@ export default function MapScreen() {
                   <T w={600} size={15} color={C.sub} style={{ lineHeight: 18 }}>✕</T>
                 </Pressable>
               </View>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 12, gap: 10 }}
-              >
-                {pickedSorted.map(({ e, w }) => (
-                  <MiniCard key={e.id} e={e} when={w.text} live={w.live} wide={picked.length === 1} />
-                ))}
-              </ScrollView>
+              {pickedSorted.length === 1 ? (
+                <View style={{ paddingHorizontal: 12 }}>
+                  <MiniCard e={pickedSorted[0].e} when={pickedSorted[0].w.text} live={pickedSorted[0].w.live} wide />
+                </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, gap: 10 }}>
+                  {pickedSorted.map(({ e, w }) => (
+                    <MiniCard key={e.id} e={e} when={w.text} live={w.live} wide={false} />
+                  ))}
+                </ScrollView>
+              )}
             </View>
           </Glass>
         </View>
@@ -272,9 +274,7 @@ function MiniCard({ e, when, live, wide }: { e: EventItem; when: string; live: b
       accessibilityRole="link"
       accessibilityLabel={`${e.name} ${when} ${price.text}`}
       style={({ pressed }) => ({
-        width: wide ? undefined : 288,
-        flexGrow: wide ? 1 : 0,
-        minWidth: wide ? 288 : undefined,
+        width: wide ? '100%' : 288,
         flexDirection: 'row',
         gap: 12,
         padding: 8,
