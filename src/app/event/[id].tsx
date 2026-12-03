@@ -9,6 +9,7 @@ import { Glass } from '../../components/Glass';
 import { BackIcon, CalendarIcon, ExternalIcon, MusicIcon, PersonIcon, PriceIcon, ShareIcon, TicketIcon, TrainIcon, VenueIcon } from '../../components/Icon';
 import { T } from '../../components/T';
 import { groupOf, priceLabel, VENUE_TH } from '../../lib/events';
+import { norm } from '../../lib/search';
 import { bundledDetail, fetchDetail, loadAllForBuild, SITE_URL, type EventDetail } from '../../lib/detail';
 import { C, POSTER } from '../../lib/theme';
 import { bkkNow, minsText, runsOn, statusToday, thaiDate } from '../../lib/time';
@@ -58,6 +59,26 @@ const host = (url: string) => {
 };
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400_000);
+
+/**
+ * รายชื่อศิลปินของงาน: คนที่ผูกกับฐานข้อมูลแล้วกดไปหน้าศิลปินได้
+ * ชื่อจากต้นทางที่ยังไม่ผูก (ไม่ตรงกับใครในฐานข้อมูล) แสดงเป็นข้อความเฉยๆ ตามลำดับเดิม
+ */
+function mergeArtists(names: string[], linked: { id: string; name: string }[]): { name: string; id?: string }[] {
+  const used = new Set<string>();
+  const out: { name: string; id?: string }[] = [];
+  for (const n of names.flatMap((x) => x.split(/\s*[;,]\s*/)).filter(Boolean)) {
+    const k = norm(n);
+    const hit = linked.find((a) => !used.has(a.id) && k && (norm(a.name) === k || norm(a.name).includes(k) || k.includes(norm(a.name))));
+    if (hit) {
+      used.add(hit.id);
+      out.push({ name: hit.name, id: hit.id });
+    } else out.push({ name: n });
+  }
+  for (const a of linked) if (!used.has(a.id)) out.push({ name: a.name, id: a.id });
+  // กันชื่อซ้ำ
+  return out.filter((x, i) => out.findIndex((y) => y.name === x.name) === i);
+}
 
 function timeText(start: string | null, end: string | null) {
   if (start && end) return `${start} – ${end === '00:00' ? '24:00' : end}`;
@@ -262,6 +283,7 @@ export default function EventPage() {
   }
   if (e.organizer) rows.push({ key: 'org', Icon: PersonIcon, bg: '#8E8E93', main: `จัดโดย ${e.organizer}` });
 
+  const artistRows = mergeArtists(e.artists, e.artistLinks);
   const links: { key: string; Icon: typeof TicketIcon; bg: string; main: string; sub: string; url: string }[] = [];
   if (e.ticketUrl) links.push({ key: 'ticket', Icon: TicketIcon, bg: C.accent, main: 'ซื้อบัตร / จอง', sub: host(e.ticketUrl), url: e.ticketUrl });
   if (e.sourceUrl) links.push({ key: 'source', Icon: ExternalIcon, bg: '#5856D6', main: 'ดูที่ต้นทาง', sub: host(e.sourceUrl), url: e.sourceUrl });
@@ -342,20 +364,36 @@ export default function EventPage() {
             </View>
           )}
 
-          {e.artists.length > 0 && (
+          {artistRows.length > 0 && (
             <View style={{ gap: 8 }}>
               <T w={700} size={20} accessibilityRole="header" style={{ marginHorizontal: 4 }}>ศิลปิน</T>
               <View style={{ backgroundColor: C.card, borderRadius: 22, overflow: 'hidden' }}>
-                {e.artists.map((a, i) => (
-                  <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14 }}>
-                    <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: POSTER[groupOf(e)], alignItems: 'center', justifyContent: 'center' }}>
-                      <MusicIcon size={16} color="#FFFFFF" />
-                    </View>
-                    <View style={{ flex: 1, paddingVertical: 12, paddingRight: 14, borderBottomWidth: i === e.artists.length - 1 ? 0 : 1, borderColor: C.hair }}>
-                      <T w={500} size={16}>{a}</T>
-                    </View>
-                  </View>
-                ))}
+                {artistRows.map((a, i) => {
+                  const row = (
+                    <>
+                      <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: POSTER[groupOf(e)], alignItems: 'center', justifyContent: 'center' }}>
+                        <MusicIcon size={16} color="#FFFFFF" />
+                      </View>
+                      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingRight: 14, borderBottomWidth: i === artistRows.length - 1 ? 0 : 1, borderColor: C.hair }}>
+                        <T w={500} size={16} style={{ flex: 1 }}>{a.name}</T>
+                        {a.id && <T size={18} color="#C7C7CC">›</T>}
+                      </View>
+                    </>
+                  );
+                  return a.id ? (
+                    <Pressable
+                      key={a.name}
+                      onPress={() => router.push(`/artist/${encodeURIComponent(a.id!)}`)}
+                      accessibilityRole="link"
+                      accessibilityLabel={`ดูตารางงานของ ${a.name}`}
+                      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, backgroundColor: pressed ? '#F7F7FA' : C.card })}
+                    >
+                      {row}
+                    </Pressable>
+                  ) : (
+                    <View key={a.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14 }}>{row}</View>
+                  );
+                })}
               </View>
             </View>
           )}

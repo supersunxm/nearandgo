@@ -5,6 +5,8 @@ import { SUPABASE, toItem, type Row, type Time } from './supabase';
 export type EventDetail = EventItem & {
   times: Time[];
   artists: string[];
+  /** ศิลปินที่ผูกกับฐานข้อมูลแล้ว (มีหน้าศิลปิน) */
+  artistLinks: { id: string; name: string }[];
   station: string;
   priceNote: string;
   organizer: string;
@@ -18,11 +20,12 @@ export function toDetail(r: Row): EventDetail | null {
   if (!base) return null;
   // ศิลปินที่ผูกกับฐานข้อมูลแล้วใช้ชื่อนั้น ถ้ายังไม่ผูกใช้ข้อความจากต้นทาง
   const linked = (r.artists ?? []).map((a) => a.name);
-  const fromText = (r.artists_text ?? '').split(/\s*,\s*/).map((s) => s.trim()).filter(Boolean);
+  const fromText = (r.artists_text ?? '').split(/\s*[;,]\s*/).map((s) => s.trim()).filter(Boolean);
   return {
     ...base,
     times: [...r.times].sort((a, b) => a.start_date.localeCompare(b.start_date)),
     artists: fromText.length >= linked.length ? fromText : linked,
+    artistLinks: r.artists ?? [],
     station: r.nearest_station ?? '',
     priceNote: r.price_note ?? '',
     organizer: r.organizer ?? '',
@@ -36,7 +39,7 @@ export function bundledDetail(id: string): EventDetail | null {
   const times: Time[] = e.dates.length
     ? e.dates.map((d) => ({ start_date: d, end_date: d, start_time: e.startTime, end_time: e.endTime }))
     : [{ start_date: e.startDate, end_date: e.endDate, start_time: e.startTime, end_time: e.endTime }];
-  return { ...e, times, artists: [], station: '', priceNote: '', organizer: '' };
+  return { ...e, times, artists: [], artistLinks: [], station: '', priceNote: '', organizer: '' };
 }
 
 async function query(q: string): Promise<Row[]> {

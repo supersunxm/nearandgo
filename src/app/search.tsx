@@ -4,11 +4,12 @@ import type { GenerateMetadataFunction } from 'expo-router/server';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArtistPhoto } from '../components/ArtistPhoto';
 import { MusicIcon, SearchIcon, VenueIcon } from '../components/Icon';
 import { T } from '../components/T';
 import { SITE_URL } from '../lib/detail';
 import { GROUPS, groupOf, priceLabel, shortCategory, VENUE_TH, type GroupId } from '../lib/events';
-import { norm, scoreEvent, scoreKey, terms, useSearchData, type Artist, type SearchEvent, type Venue } from '../lib/search';
+import { eventsOfArtist, scoreEvent, scoreKey, terms, useSearchData, type Artist, type SearchEvent, type Venue } from '../lib/search';
 import { C, POSTER } from '../lib/theme';
 import { bkkNow, runsOn, statusToday, whenText, type BkkNow } from '../lib/time';
 
@@ -153,10 +154,7 @@ export default function SearchScreen() {
     list.map((e) => ({ e, w: whenText(e, now) })).sort((a, b) => a.w.order.localeCompare(b.w.order) || a.e.name.localeCompare(b.e.name));
 
   // นับงานต่อศิลปิน / สถานที่ (ตามตัวกรอง)
-  const artistEvents = (a: Artist) => {
-    const n = norm(a.name);
-    return pool.filter((e) => e.artistIds.includes(a.id) || (n.length > 2 && e.hay.artists.includes(n)));
-  };
+  const artistEvents = (a: Artist) => eventsOfArtist(pool, a);
   const venueEvents = (v: Venue) => pool.filter((e) => e.venueId === v.id);
 
   const scopeArtist = params.artist ? data.artists.find((a) => a.id === params.artist) : undefined;
@@ -215,8 +213,14 @@ export default function SearchScreen() {
   };
   const enter = (kind: 'artist' | 'venue', id: string) => {
     if (q.trim()) remember(q.trim());
-    router.push({ pathname: '/search', params: { ...(q ? { q } : {}), [kind]: id } });
+    // ศิลปินและสถานที่มีหน้าของตัวเอง
+    router.push(`/${kind}/${encodeURIComponent(id)}`);
   };
+  // ลิงก์เก่าแบบ /search?artist=<id> หรือ ?venue=<id> ส่งต่อไปหน้าของตัวเอง
+  useEffect(() => {
+    if (params.artist) router.replace(`/artist/${encodeURIComponent(params.artist)}`);
+    else if (params.venue) router.replace(`/venue/${encodeURIComponent(params.venue)}`);
+  }, [params.artist, params.venue]);
   const leaveScope = () => router.setParams({ artist: undefined, venue: undefined });
 
   const loading = tick == null || data.state === 'loading';
@@ -518,8 +522,9 @@ function countText(n: number, filtersOn: boolean) {
 function ArtistRow({ a, n, filtersOn, last, onPress }: { a: Artist; n: number; filtersOn: boolean; last: boolean; onPress: () => void }) {
   return (
     <ListRow
-      tile={<MusicIcon size={18} color="#FFFFFF" />}
+      tile={<ArtistPhoto a={a} size={36} />}
       tileColor={POSTER.music}
+      round
       title={a.name}
       sub={[a.genre, countText(n, filtersOn)].filter(Boolean).join(' · ')}
       dim={n === 0}
@@ -543,14 +548,14 @@ function VenueRow({ v, n, filtersOn, last, onPress }: { v: Venue; n: number; fil
   );
 }
 
-function ListRow({ tile, tileColor, title, sub, dim, last, onPress }: { tile: React.ReactNode; tileColor: string; title: string; sub: string; dim: boolean; last: boolean; onPress: () => void }) {
+function ListRow({ tile, tileColor, round, title, sub, dim, last, onPress }: { tile: React.ReactNode; tileColor: string; round?: boolean; title: string; sub: string; dim: boolean; last: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
       style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', paddingLeft: 14, paddingRight: 14, backgroundColor: pressed ? '#F7F7FA' : C.card })}
     >
-      <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: tileColor, alignItems: 'center', justifyContent: 'center', opacity: dim ? 0.5 : 1 }}>{tile}</View>
+      <View style={{ width: 36, height: 36, borderRadius: round ? 18 : 10, overflow: 'hidden', backgroundColor: tileColor, alignItems: 'center', justifyContent: 'center', opacity: dim ? 0.5 : 1 }}>{tile}</View>
       <View style={{ flex: 1, minWidth: 0, paddingVertical: 11, borderBottomWidth: last ? 0 : 1, borderColor: C.hair, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <T w={600} size={16} numberOfLines={1} style={{ lineHeight: 22 }}>{title}</T>
