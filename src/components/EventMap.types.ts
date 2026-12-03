@@ -13,6 +13,6 @@ export type EventMapProps = {
   fitKey: string;
   /** เปลี่ยน key เมื่ออยากให้แผนที่บินไปจุดนี้ */
   focus: { p: Point; zoom: number; key: number } | null;
-  /** ระยะขอบที่ถูกแผงด้านบน/ล่างบัง (px) */
-  padding: { top: number; bottom: number };
+  /** ระยะขอบที่ถูกบัง (px): top = แผงบน, bottom = การ์ดงาน+แถบล่าง, base = แถบล่างอย่างเดียว */
+  padding: { top: number; bottom: number; base: number };
 };

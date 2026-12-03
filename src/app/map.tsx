@@ -145,7 +145,7 @@ export default function MapScreen() {
         me={me}
         fitKey={`${when}|${filter}|${pins.length}`}
         focus={focus}
-        padding={{ top: headerH, bottom: tabBar + 200 }}
+        padding={{ top: headerH, bottom: tabBar + 200, base: tabBar }}
       />
 
       {/* แผงด้านบน */}

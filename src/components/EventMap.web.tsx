@@ -61,7 +61,11 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
         // แตะพื้นที่ว่างบนแผนที่ = ปิดการ์ด
         if (!(ev.originalEvent.target as HTMLElement).closest('.nag-pin')) select.current(null);
       });
-      m.on('load', () => alive && setReady(true));
+      m.on('load', () => {
+        // ย่อป้ายเครดิตแผนที่ให้เหลือปุ่ม (i) ไม่บังหมุด
+        el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+        if (alive) setReady(true);
+      });
       map.current = m;
     });
     return () => {
@@ -123,7 +127,7 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
           if (g.length === 1) return select.current(g[0].id);
           const b = new ml.LngLatBounds();
           g.forEach((p) => b.extend([p.lng, p.lat]));
-          m.fitBounds(b, { padding: { top: padding.top + 60, bottom: 120, left: 60, right: 60 }, maxZoom: 18, duration: 500 });
+          m.fitBounds(b, { padding: { top: padding.top + 60, bottom: padding.base + 50, left: 60, right: 60 }, maxZoom: 18, duration: 500 });
         });
         // จุดกึ่งกลางของกลุ่ม
         const lng = g.reduce((n, p) => n + p.lng, 0) / g.length;
@@ -179,7 +183,7 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
     const b = new ml.LngLatBounds();
     pins.forEach((p) => b.extend([p.lng, p.lat]));
     m.fitBounds(b, {
-      padding: { top: padding.top + 30, bottom: 70, left: 40, right: 40 },
+      padding: { top: padding.top + 30, bottom: padding.base + 30, left: 40, right: 40 },
       maxZoom: 15,
       duration: m.loaded() ? 500 : 0,
     });
@@ -206,7 +210,7 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
   useEffect(() => {
     const m = map.current;
     if (!ready || !m || !focus) return;
-    m.flyTo({ center: [focus.p.lng, focus.p.lat], zoom: focus.zoom, padding: { top: padding.top, bottom: 70, left: 0, right: 0 }, duration: 700 });
+    m.flyTo({ center: [focus.p.lng, focus.p.lat], zoom: focus.zoom, padding: { top: padding.top, bottom: padding.base, left: 0, right: 0 }, duration: 700 });
   }, [focus?.key, ready]);
 
   return <View ref={box as never} style={{ position: 'absolute', inset: 0, backgroundColor: '#EEF0F2' }} />;
