@@ -96,10 +96,10 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
         m.addLayer({ id: 'sel-n', type: 'symbol', source: 'sel', layout: { ...label, 'text-size': 14, 'text-field': ['to-string', ['get', 'count']] }, paint: { 'text-color': '#FFFFFF' } });
 
         // ซูมใกล้พอ (>= 15) แล้วโชว์ชื่อสถานที่ข้างหมุดเลย
-        const nameLayout = { 'text-font': FONT, 'text-field': ['get', 'label'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'left', 'text-offset': [1.7, 0], 'text-max-width': 12 } as never;
+        const nameLayout = { 'text-font': FONT, 'text-field': ['get', 'label'], 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.7, 'text-max-width': 12 } as never;
         const namePaint = { 'text-color': C.ink, 'text-halo-color': '#FFFFFF', 'text-halo-width': 2.2 };
         m.addLayer({ id: 'pin-name', type: 'symbol', source: 'pins', minzoom: 15, filter: notCluster, layout: nameLayout, paint: namePaint });
-        m.addLayer({ id: 'sel-name', type: 'symbol', source: 'sel', minzoom: 15, layout: nameLayout, paint: namePaint });
+        m.addLayer({ id: 'sel-name', type: 'symbol', source: 'sel', minzoom: 15, layout: { ...(nameLayout as object), 'text-allow-overlap': true } as never, paint: namePaint });
 
         setReady(true);
       });
@@ -125,7 +125,6 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
       });
 
       map.current = m;
-      (window as unknown as { __nagMap?: unknown }).__nagMap = m;
     });
     return () => {
       alive = false;
