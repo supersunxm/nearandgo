@@ -209,7 +209,7 @@ export default function VenuePage() {
               source={v.imageUrl}
               contentFit="cover"
               transition={200}
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
               accessibilityLabel={`รูปของ ${v.name}`}
             />
           ) : (
@@ -305,7 +305,7 @@ export default function VenuePage() {
 }
 
 function whenText(e: EventItem, live: boolean, s: ReturnType<typeof statusToday> | null, d: string | null) {
-  if (live && s && s.kind !== 'over') return `วันนี้ ${s.text}`;
+  if (live && s && s.kind !== 'over') return s.text.startsWith('วันนี้') ? s.text : `วันนี้ ${s.text}`;
   if (d) return `${thaiDate(d)}${e.startTime ? ` ${e.startTime}` : ''}`;
   return `ถึง ${thaiDate(e.endDate)}`;
 }

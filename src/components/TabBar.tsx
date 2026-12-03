@@ -18,13 +18,13 @@ export function TabBar() {
   const insets = useSafeAreaInsets();
   const bottom = Math.max(insets.bottom, 14) + 8;
   // หน้ารายละเอียดงานมีแถบปุ่มของตัวเองแทน
-  if (path.startsWith('/event/')) return null;
+  if (path.startsWith('/event/') || path.startsWith('/venue/')) return null;
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom, flexDirection: 'row', gap: 10 }}>
       <Glass style={{ flex: 1, height: 62 }}>
         <View accessibilityRole="tablist" style={{ flex: 1, flexDirection: 'row', padding: 5 }}>
           {TABS.map(({ href, label, Icon }) => {
-            const on = path === href || (href === '/venues' && path.startsWith('/venue/'));
+            const on = path === href;
             const color = on ? C.accent : C.ink;
             return (
               <Link key={href} href={href} asChild>
