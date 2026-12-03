@@ -3,7 +3,7 @@
 // และสร้าง public/sitemap.xml กับ public/robots.txt ไปพร้อมกัน
 // ใช้: npm run snapshot  (vercel build เรียกให้เองก่อน expo export)
 // ถ้าติดต่อฐานข้อมูลไม่ได้ จะใช้ snapshot เดิมที่มีอยู่ ไม่ทำให้ build พัง
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const URL = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://biizsiuxzkiptyyzxkgb.supabase.co';
 const KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY || 'sb_publishable_7NXaKutjYexwR8WVFGXDXQ_vmd3TkUG';
@@ -61,6 +61,7 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 ${urls.map((u) => `  <url><loc>${esc(SITE + u.loc)}</loc><lastmod>${u.mod || day}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join('\n')}
 </urlset>
 `;
+mkdirSync(new globalThis.URL('../public/', import.meta.url), { recursive: true });
 writeFileSync(new globalThis.URL('../public/sitemap.xml', import.meta.url), xml);
 writeFileSync(
   new globalThis.URL('../public/robots.txt', import.meta.url),
