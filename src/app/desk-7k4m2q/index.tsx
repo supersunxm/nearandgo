@@ -62,8 +62,8 @@ export default function AdminEvents() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
         <H sub="งานที่ “แสดง” เท่านั้นที่คนทั่วไปเห็น">งานทั้งหมด</H>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Btn kind="plain" label="เพิ่มเป็นชุด" onPress={() => router.push('/admin/bulk')} />
-          <Btn label="+ เพิ่มงาน" onPress={() => router.push('/admin/event')} />
+          <Btn kind="plain" label="เพิ่มเป็นชุด" onPress={() => router.push('/desk-7k4m2q/bulk')} />
+          <Btn label="+ เพิ่มงาน" onPress={() => router.push('/desk-7k4m2q/event')} />
         </View>
       </View>
       <Card>
@@ -97,7 +97,7 @@ export default function AdminEvents() {
                   {picked.has(e.id) ? <T size={12} color="#fff" w={800}>✓</T> : null}
                 </Pressable>
                 <Image source={{ uri: e.cover_image_url }} style={{ width: 52, height: 52, borderRadius: 8, backgroundColor: C.fill }} contentFit="cover" />
-                <Link href={`/admin/event?id=${e.id}`} asChild>
+                <Link href={`/desk-7k4m2q/event?id=${e.id}`} asChild>
                   <Pressable style={{ flex: 1, minWidth: 0 }}>
                     <T w={600} size={15} numberOfLines={1}>{e.title}</T>
                     <T size={13} color={C.sub} numberOfLines={1}>

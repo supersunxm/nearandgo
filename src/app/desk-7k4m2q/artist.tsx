@@ -57,7 +57,7 @@ export default function ArtistForm() {
         const newId = slug(body.name) || `a-${shortHash(norm(body.name))}`;
         await api('/rest/v1/artists', { method: 'POST', body: JSON.stringify({ id: newId, ...body }) });
         invalidateRefs();
-        router.replace(`/admin/artist?id=${encodeURIComponent(newId)}`);
+        router.replace(`/desk-7k4m2q/artist?id=${encodeURIComponent(newId)}`);
         return;
       }
     } catch (err: any) { setMsg({ kind: 'error', text: err.message.includes('ซ้ำ') ? 'มีศิลปินชื่อนี้อยู่แล้ว ค้นหาในรายการก่อน' : err.message }); }
@@ -66,7 +66,7 @@ export default function ArtistForm() {
 
   async function remove() {
     setBusy(true);
-    try { await api(`/rest/v1/artists?id=eq.${encodeURIComponent(id!)}`, { method: 'DELETE' }); invalidateRefs(); router.replace('/admin/artists'); }
+    try { await api(`/rest/v1/artists?id=eq.${encodeURIComponent(id!)}`, { method: 'DELETE' }); invalidateRefs(); router.replace('/desk-7k4m2q/artists'); }
     catch (e: any) { setMsg({ kind: 'error', text: e.message }); setBusy(false); }
   }
 
@@ -95,9 +95,9 @@ export default function ArtistForm() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Btn label="บันทึก" onPress={save} busy={busy} />
-          {id ? <Btn kind="plain" label="+ เพิ่มงานของศิลปินนี้" onPress={() => router.push(`/admin/event?artist=${encodeURIComponent(id)}`)} /> : null}
-          {id ? <Btn kind="plain" label="เพิ่มตารางทัวร์" onPress={() => router.push('/admin/bulk?mode=artist')} /> : null}
-          <Btn kind="ghost" label="กลับ" onPress={() => router.replace('/admin/artists')} />
+          {id ? <Btn kind="plain" label="+ เพิ่มงานของศิลปินนี้" onPress={() => router.push(`/desk-7k4m2q/event?artist=${encodeURIComponent(id)}`)} /> : null}
+          {id ? <Btn kind="plain" label="เพิ่มตารางทัวร์" onPress={() => router.push('/desk-7k4m2q/bulk?mode=artist')} /> : null}
+          <Btn kind="ghost" label="กลับ" onPress={() => router.replace('/desk-7k4m2q/artists')} />
         </View>
         {id ? (del
           ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>

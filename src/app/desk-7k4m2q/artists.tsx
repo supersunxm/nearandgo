@@ -21,14 +21,14 @@ export default function AdminArtists() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
         <H sub={`${refs.artists.length} ราย`}>ศิลปิน</H>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Btn kind="plain" label="เพิ่มตารางงานศิลปิน" onPress={() => router.push('/admin/bulk?mode=artist')} />
-          <Btn label="+ เพิ่มศิลปิน" onPress={() => router.push('/admin/artist')} />
+          <Btn kind="plain" label="เพิ่มตารางงานศิลปิน" onPress={() => router.push('/desk-7k4m2q/bulk?mode=artist')} />
+          <Btn label="+ เพิ่มศิลปิน" onPress={() => router.push('/desk-7k4m2q/artist')} />
         </View>
       </View>
       <Card>
         <Field label="" value={q} onChange={setQ} placeholder="ค้นหาชื่อหรือแนวเพลง" />
         {list.map((a) => (
-          <Link key={a.id} href={`/admin/artist?id=${encodeURIComponent(a.id)}`} asChild>
+          <Link key={a.id} href={`/desk-7k4m2q/artist?id=${encodeURIComponent(a.id)}`} asChild>
             <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderColor: C.hair }}>
               <Image source={a.profile_image_url ? { uri: a.profile_image_url } : null} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.fill }} />
               <View style={{ flex: 1, minWidth: 0 }}>

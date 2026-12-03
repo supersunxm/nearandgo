@@ -18,7 +18,7 @@ export function TabBar() {
   const insets = useSafeAreaInsets();
   const bottom = Math.max(insets.bottom, 14) + 8;
   // หน้ารายละเอียดงานมีแถบปุ่มของตัวเองแทน
-  if (path.startsWith('/event/') || path.startsWith('/admin')) return null;
+  if (path.startsWith('/event/') || path.startsWith('/desk-7k4m2q')) return null;
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom, flexDirection: 'row', gap: 10 }}>
       <Glass style={{ flex: 1, height: 62 }}>

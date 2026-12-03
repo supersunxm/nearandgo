@@ -15,7 +15,7 @@ import { C } from '../lib/theme';
 
 export default function RootLayout() {
   // หน้า admin ใช้จอกว้างเต็มที่ ไม่จำกัดขนาดมือถือ
-  const wide = usePathname().startsWith('/admin');
+  const wide = usePathname().startsWith('/desk-7k4m2q');
   const [loaded, error] = useFonts({
     NotoSansThai_400Regular,
     NotoSansThai_500Medium,

@@ -74,7 +74,7 @@ export default function VenueForm() {
         const newId = slug(body.name_en) || `v-${shortHash(norm(body.name_th))}`;
         await api('/rest/v1/venues', { method: 'POST', body: JSON.stringify({ id: newId, ...body }) });
         invalidateRefs();
-        router.replace(`/admin/venue?id=${encodeURIComponent(newId)}`);
+        router.replace(`/desk-7k4m2q/venue?id=${encodeURIComponent(newId)}`);
         return;
       }
       invalidateRefs();
@@ -84,7 +84,7 @@ export default function VenueForm() {
 
   async function remove() {
     setBusy(true);
-    try { await api(`/rest/v1/venues?id=eq.${encodeURIComponent(id!)}`, { method: 'DELETE' }); invalidateRefs(); router.replace('/admin/venues'); }
+    try { await api(`/rest/v1/venues?id=eq.${encodeURIComponent(id!)}`, { method: 'DELETE' }); invalidateRefs(); router.replace('/desk-7k4m2q/venues'); }
     catch (e: any) { setMsg({ kind: 'error', text: e.message }); setBusy(false); }
   }
 
@@ -119,9 +119,9 @@ export default function VenueForm() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Btn label="บันทึก" onPress={save} busy={busy} />
-          {id ? <Btn kind="plain" label="+ เพิ่มงานที่นี่" onPress={() => router.push(`/admin/event?venue=${encodeURIComponent(id)}`)} /> : null}
-          {id ? <Btn kind="plain" label="เพิ่มตารางงานที่นี่" onPress={() => router.push('/admin/bulk?mode=venue')} /> : null}
-          <Btn kind="ghost" label="กลับ" onPress={() => router.replace('/admin/venues')} />
+          {id ? <Btn kind="plain" label="+ เพิ่มงานที่นี่" onPress={() => router.push(`/desk-7k4m2q/event?venue=${encodeURIComponent(id)}`)} /> : null}
+          {id ? <Btn kind="plain" label="เพิ่มตารางงานที่นี่" onPress={() => router.push('/desk-7k4m2q/bulk?mode=venue')} /> : null}
+          <Btn kind="ghost" label="กลับ" onPress={() => router.replace('/desk-7k4m2q/venues')} />
         </View>
         {id && row ? (row.event_count ? <T size={13} color={C.sub}>ลบไม่ได้ เพราะมี {row.event_count} งานอยู่ที่นี่</T> : del
           ? <View style={{ flexDirection: 'row', gap: 8 }}><Btn kind="danger" label="ยืนยันลบ" onPress={remove} busy={busy} /><Btn kind="ghost" label="ไม่ลบ" onPress={() => setDel(false)} /></View>

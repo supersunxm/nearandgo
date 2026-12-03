@@ -120,7 +120,7 @@ export default function EventForm() {
     try {
       const r = await rpc('admin_import', { p: buildPayload({ venues: [], artists: [], events: [ev] }) });
       const what = r.events_new ? 'เพิ่มงานแล้ว' : 'บันทึกการแก้ไขแล้ว';
-      if (next === 'list') router.replace('/admin');
+      if (next === 'list') router.replace('/desk-7k4m2q');
       else if (next === 'again') {
         setF({ ...EMPTY, venue: F.venue, artists: F.artists, category_id: F.category_id, publish_status: F.publish_status });
         setErrs({});
@@ -132,7 +132,7 @@ export default function EventForm() {
 
   async function remove() {
     setBusy(true);
-    try { await api(`/rest/v1/events?id=eq.${id}`, { method: 'DELETE' }); router.replace('/admin'); }
+    try { await api(`/rest/v1/events?id=eq.${id}`, { method: 'DELETE' }); router.replace('/desk-7k4m2q'); }
     catch (e: any) { setMsg({ kind: 'error', text: e.message }); setBusy(false); }
   }
 
@@ -226,8 +226,8 @@ export default function EventForm() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Btn label="บันทึก" busy={busy} onPress={() => save(id ? 'stay' : 'list')} />
           {!id ? <Btn kind="plain" label="บันทึกแล้วเพิ่มงานต่อ" onPress={() => save('again')} disabled={busy} /> : null}
-          {id ? <Btn kind="plain" label="คัดลอกเป็นงานใหม่" onPress={() => router.push(`/admin/event?copy=${id}`)} /> : null}
-          <Btn kind="ghost" label="กลับ" onPress={() => router.replace('/admin')} />
+          {id ? <Btn kind="plain" label="คัดลอกเป็นงานใหม่" onPress={() => router.push(`/desk-7k4m2q/event?copy=${id}`)} /> : null}
+          <Btn kind="ghost" label="กลับ" onPress={() => router.replace('/desk-7k4m2q')} />
         </View>
         {id ? (confirmDel
           ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>

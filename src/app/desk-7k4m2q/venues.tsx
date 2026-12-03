@@ -25,7 +25,7 @@ export default function AdminVenues() {
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
         <H sub={`${refs.venues.length} แห่ง · ไม่มีพิกัด ${noCoord} แห่ง (งานที่นั่นจะไม่ขึ้นแผนที่/ใกล้ฉัน)`}>สถานที่</H>
-        <Btn label="+ เพิ่มสถานที่" onPress={() => router.push('/admin/venue')} />
+        <Btn label="+ เพิ่มสถานที่" onPress={() => router.push('/desk-7k4m2q/venue')} />
       </View>
       <Card>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end' }}>
@@ -33,7 +33,7 @@ export default function AdminVenues() {
           <Field label="" value={q} onChange={setQ} placeholder="ค้นหาชื่อหรือย่าน" style={{ flexBasis: 240 }} />
         </View>
         {list.map((v) => (
-          <Link key={v.id} href={`/admin/venue?id=${encodeURIComponent(v.id)}`} asChild>
+          <Link key={v.id} href={`/desk-7k4m2q/venue?id=${encodeURIComponent(v.id)}`} asChild>
             <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderColor: C.hair }}>
               <Image source={v.cover_image_url ? { uri: v.cover_image_url } : null} style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.fill }} />
               <View style={{ flex: 1, minWidth: 0 }}>

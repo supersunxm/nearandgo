@@ -8,11 +8,11 @@ import { AuthError, currentSession, isAdmin, signIn, signOut } from '../../lib/a
 import { C } from '../../lib/theme';
 
 const NAV = [
-  { href: '/admin', label: 'งานทั้งหมด' },
-  { href: '/admin/event', label: '+ เพิ่มงาน' },
-  { href: '/admin/bulk', label: 'เพิ่มเป็นชุด' },
-  { href: '/admin/venues', label: 'สถานที่' },
-  { href: '/admin/artists', label: 'ศิลปิน' },
+  { href: '/desk-7k4m2q', label: 'งานทั้งหมด' },
+  { href: '/desk-7k4m2q/event', label: '+ เพิ่มงาน' },
+  { href: '/desk-7k4m2q/bulk', label: 'เพิ่มเป็นชุด' },
+  { href: '/desk-7k4m2q/venues', label: 'สถานที่' },
+  { href: '/desk-7k4m2q/artists', label: 'ศิลปิน' },
 ] as const;
 
 type State = 'loading' | 'signedOut' | 'notAdmin' | 'ok';
@@ -32,22 +32,22 @@ export default function AdminLayout() {
   useEffect(() => { check(); }, []);
 
   if (Platform.OS !== 'web') {
-    return <View style={{ padding: 24, paddingTop: 80 }}><Note>หน้า admin ใช้บนเว็บ nearandgo.com/admin</Note></View>;
+    return <View style={{ padding: 24, paddingTop: 80 }}><Note>หน้านี้ใช้บนเว็บเท่านั้น</Note></View>;
   }
 
   return (
     <View style={{ flex: 1 }}>
       <Head>
-        <title>หลังบ้าน · Near & GO</title>
+        <title>Near & GO</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       {state === 'loading' ? <Loading /> : state === 'signedOut' ? <Login onDone={check} /> : (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 80, gap: 16 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', flexShrink: 1 }}>
-              <T w={800} size={17} style={{ marginRight: 8 }}>Near & GO <T w={500} size={13} color={C.sub}>หลังบ้าน</T></T>
+              <T w={800} size={17} style={{ marginRight: 8 }}>Near & GO <T w={500} size={13} color={C.sub}>ทีมงาน</T></T>
               {state === 'ok' && NAV.map((n) => {
-                const on = n.href === '/admin' ? path === '/admin' : path === n.href || path.startsWith(n.href + '/');
+                const on = n.href === '/desk-7k4m2q' ? path === '/desk-7k4m2q' : path === n.href || path.startsWith(n.href + '/');
                 return (
                   <Link key={n.href} href={n.href} asChild>
                     <Pressable style={{ paddingHorizontal: 12, height: 34, borderRadius: 999, justifyContent: 'center', backgroundColor: on ? C.ink : 'transparent' }}>
@@ -93,7 +93,7 @@ function Login({ onDone }: { onDone: () => void }) {
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16 }}>
       <Card style={{ width: '100%', maxWidth: 380 }}>
         <View>
-          <T w={800} size={22}>เข้าสู่หลังบ้าน</T>
+          <T w={800} size={22}>เข้าสู่ระบบ</T>
           <T size={14} color={C.sub}>สำหรับทีม Near & GO เท่านั้น</T>
         </View>
         <Field label="ชื่อผู้ใช้หรืออีเมล" value={email} onChange={setEmail} keyboard="email-address" />
