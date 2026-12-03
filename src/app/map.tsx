@@ -193,9 +193,10 @@ export default function MapScreen() {
             const on = id === filter;
             return (
               <Pressable key={id} onPress={() => setFilter(id)} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                <Glass style={{ minHeight: 36, paddingHorizontal: 15, justifyContent: 'center', ...(on ? { backgroundColor: C.ink } : null) }}>
+                // ชิปใช้พื้นทึบ ไม่ใช้กระจกเบลอ: เบลอบนแถบที่เลื่อนได้ทำให้เห็นเส้นถนนเป็นแถบฟุ้งๆ ด้านหลัง
+                <View style={{ minHeight: 36, paddingHorizontal: 15, justifyContent: 'center', borderRadius: 999, backgroundColor: on ? C.ink : 'rgba(255,255,255,0.96)', boxShadow: '0 4px 14px rgba(20,20,40,0.16)' }}>
                   <T w={on ? 600 : 500} size={14} color={on ? '#FFFFFF' : C.ink}>{label}</T>
-                </Glass>
+                </View>
               </Pressable>
             );
           })}

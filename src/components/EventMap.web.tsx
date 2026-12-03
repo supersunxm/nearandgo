@@ -1,5 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { Map as MLMap, Marker } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MLMap, MapMouseEvent } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SIAM } from '../lib/geo';
@@ -8,37 +8,37 @@ import type { EventMapProps, Pin } from './EventMap.types';
 
 // แผนที่ฟรี ไม่ต้องใช้คีย์: OpenFreeMap (ข้อมูล OpenStreetMap)
 const STYLE = 'https://tiles.openfreemap.org/styles/positron';
+// ฟอนต์เดียวกับที่สไตล์แผนที่ใช้ (มีตัวอักษรไทย)
+const FONT = ['Noto Sans Bold'];
 
 const CSS = `
-.nag-pin{display:flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 9px;box-sizing:border-box;
-  border-radius:999px;border:2px solid #fff;background:${C.ink};color:#fff;cursor:pointer;
-  font:600 13px/1 NotoSansThai_600SemiBold,system-ui,sans-serif;box-shadow:0 4px 12px rgba(20,20,40,.28);
-  transition:transform .15s ease, background-color .15s ease}
-.nag-pin:hover{transform:scale(1.08)}
-.nag-group{background:#fff;color:${C.ink};border-color:rgba(28,28,30,.85);min-width:34px;height:34px}
-.nag-name{display:none;margin-left:7px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font:600 12px/1 NotoSansThai_600SemiBold,system-ui,sans-serif}
-.nag-pin.named{padding:0 11px 0 9px}
-.nag-pin.named .nag-name{display:inline}
-.nag-pin.on{background:${C.accent};transform:scale(1.22)}
-.nag-pin:focus-visible{outline:3px solid ${C.accent};outline-offset:2px}
-.nag-me{width:16px;height:16px;border-radius:50%;background:#0A84FF;border:3px solid #fff;
-  box-shadow:0 0 0 8px rgba(10,132,255,.18),0 2px 6px rgba(0,0,0,.25)}
 .maplibregl-ctrl-bottom-right{bottom:96px}
 .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(255,255,255,.75)}
 `;
+
+const empty = { type: 'FeatureCollection', features: [] } as const;
+
+const toFC = (pins: Pin[]) => ({
+  type: 'FeatureCollection' as const,
+  features: pins.map((p) => ({
+    type: 'Feature' as const,
+    geometry: { type: 'Point' as const, coordinates: [p.lng, p.lat] },
+    properties: { id: p.id, label: p.label, count: p.count },
+  })),
+});
+
+// หมุดทั้งหมดวาดบนผืนแผนที่ (WebGL) เองเลย ไม่ใช่ปุ่ม HTML ลอยทับ
+// จึงขยับพร้อมแผนที่ทุกเฟรม ไม่เหลื่อมหรือลอยตามนิ้วบนมือถือ
+const HIT = ['group', 'pin', 'sel'];
 
 export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, padding }: EventMapProps) {
   const box = useRef<HTMLElement | null>(null);
   const map = useRef<MLMap | null>(null);
   const lib = useRef<typeof import('maplibre-gl') | null>(null);
-  const markers = useRef(new Map<string, { m: Marker; el: HTMLButtonElement }>());
-  const meMarker = useRef<Marker | null>(null);
   const select = useRef(onSelect);
   select.current = onSelect;
   const [ready, setReady] = useState(false);
 
-  // สร้างแผนที่ครั้งเดียว (โหลดไลบรารีเฉพาะในเบราว์เซอร์ หน้าเว็บที่สร้างตอน build จะไม่แตะ)
   useEffect(() => {
     let alive = true;
     import('maplibre-gl').then((ml) => {
@@ -58,128 +58,87 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
         zoom: 12,
         attributionControl: { compact: true },
         dragRotate: false,
+        pitchWithRotate: false,
         dragPan: { linearity: 0.5, deceleration: 7000, maxSpeed: 900 },
         fadeDuration: 0,
-        pitchWithRotate: false,
       });
       m.touchZoomRotate.disableRotation();
-      m.on('click', (ev) => {
-        // แตะพื้นที่ว่างบนแผนที่ = ปิดการ์ด
-        if (!(ev.originalEvent.target as HTMLElement).closest('.nag-pin')) select.current(null);
-      });
+
       m.on('load', () => {
-        // ย่อป้ายเครดิตแผนที่ให้เหลือปุ่ม (i) ไม่บังหมุด
-        el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
-        if (alive) setReady(true);
+        if (!alive) return;
+        // หมุดที่รวมกลุ่มให้อัตโนมัติ (ห่างกันไม่ถึง 40px) พร้อมรวมจำนวนงาน
+        m.addSource('pins', { type: 'geojson', data: empty as never, cluster: true, clusterRadius: 40, clusterMaxZoom: 17, clusterProperties: { sum: ['+', ['get', 'count']] } });
+        m.addSource('sel', { type: 'geojson', data: empty as never });
+        m.addSource('me', { type: 'geojson', data: empty as never });
+
+        const shadow = { 'circle-color': '#141428', 'circle-opacity': 0.22, 'circle-blur': 0.7, 'circle-translate': [0, 2] as [number, number] };
+        const label = { 'text-font': FONT, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-size': 13 };
+        const notCluster = ['!', ['has', 'point_count']] as never;
+        const isCluster = ['has', 'point_count'] as never;
+
+        // จุดตำแหน่งฉัน
+        m.addLayer({ id: 'me-halo', type: 'circle', source: 'me', paint: { 'circle-radius': 16, 'circle-color': '#0A84FF', 'circle-opacity': 0.18 } });
+        m.addLayer({ id: 'me-dot', type: 'circle', source: 'me', paint: { 'circle-radius': 7.5, 'circle-color': '#0A84FF', 'circle-stroke-width': 3, 'circle-stroke-color': '#FFFFFF' } });
+
+        // กลุ่ม (วงขาวขอบดำ)
+        m.addLayer({ id: 'group-shadow', type: 'circle', source: 'pins', filter: isCluster, paint: { ...shadow, 'circle-radius': 19 } });
+        m.addLayer({ id: 'group', type: 'circle', source: 'pins', filter: isCluster, paint: { 'circle-radius': 17, 'circle-color': '#FFFFFF', 'circle-stroke-width': 2, 'circle-stroke-color': C.ink } });
+        m.addLayer({ id: 'group-n', type: 'symbol', source: 'pins', filter: isCluster, layout: { ...label, 'text-field': ['to-string', ['get', 'sum']] }, paint: { 'text-color': C.ink } });
+
+        // หมุดสถานที่ (วงดำขอบขาว)
+        m.addLayer({ id: 'pin-shadow', type: 'circle', source: 'pins', filter: notCluster, paint: { ...shadow, 'circle-radius': 17 } });
+        m.addLayer({ id: 'pin', type: 'circle', source: 'pins', filter: notCluster, paint: { 'circle-radius': 15, 'circle-color': C.ink, 'circle-stroke-width': 2, 'circle-stroke-color': '#FFFFFF' } });
+        m.addLayer({ id: 'pin-n', type: 'symbol', source: 'pins', filter: notCluster, layout: { ...label, 'text-field': ['to-string', ['get', 'count']] }, paint: { 'text-color': '#FFFFFF' } });
+
+        // หมุดที่เลือก (สีส้ม ใหญ่กว่า)
+        m.addLayer({ id: 'sel-shadow', type: 'circle', source: 'sel', paint: { ...shadow, 'circle-radius': 22 } });
+        m.addLayer({ id: 'sel', type: 'circle', source: 'sel', paint: { 'circle-radius': 19, 'circle-color': C.accent, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#FFFFFF' } });
+        m.addLayer({ id: 'sel-n', type: 'symbol', source: 'sel', layout: { ...label, 'text-size': 14, 'text-field': ['to-string', ['get', 'count']] }, paint: { 'text-color': '#FFFFFF' } });
+
+        // ซูมใกล้พอ (>= 15) แล้วโชว์ชื่อสถานที่ข้างหมุดเลย
+        const nameLayout = { 'text-font': FONT, 'text-field': ['get', 'label'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'left', 'text-offset': [1.7, 0], 'text-max-width': 12 } as never;
+        const namePaint = { 'text-color': C.ink, 'text-halo-color': '#FFFFFF', 'text-halo-width': 2.2 };
+        m.addLayer({ id: 'pin-name', type: 'symbol', source: 'pins', minzoom: 15, filter: notCluster, layout: nameLayout, paint: namePaint });
+        m.addLayer({ id: 'sel-name', type: 'symbol', source: 'sel', minzoom: 15, layout: nameLayout, paint: namePaint });
+
+        setReady(true);
       });
+
+      // แตะ: หมุด → เลือก, กลุ่ม → ซูมเข้า, พื้นที่ว่าง → ปิดการ์ด (เผื่อพื้นที่แตะรอบหมุด ~12px ให้กดง่ายด้วยนิ้ว)
+      m.on('click', (ev: MapMouseEvent) => {
+        const { x, y } = ev.point;
+        const hit = m.queryRenderedFeatures([[x - 12, y - 12], [x + 12, y + 12]], { layers: HIT });
+        const f = hit.find((h) => h.layer.id === 'sel') ?? hit.find((h) => h.layer.id === 'pin') ?? hit.find((h) => h.layer.id === 'group');
+        if (!f) return select.current(null);
+        if (f.layer.id === 'group') {
+          const src = m.getSource('pins') as GeoJSONSource;
+          src.getClusterExpansionZoom(f.properties.cluster_id as number).then((zoom) => {
+            m.easeTo({ center: (f.geometry as unknown as { coordinates: [number, number] }).coordinates, zoom: zoom + 0.3, duration: 450 });
+          });
+        } else select.current(String(f.properties.id));
+      });
+      m.on('mousemove', (ev: MapMouseEvent) => {
+        if (!m.getLayer('pin')) return;
+        const { x, y } = ev.point;
+        const over = m.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: HIT }).length > 0;
+        m.getCanvas().style.cursor = over ? 'pointer' : '';
+      });
+
       map.current = m;
     });
     return () => {
       alive = false;
       map.current?.remove();
       map.current = null;
-      markers.current.clear();
     };
   }, []);
 
-  // หมุดสถานที่: หมุดที่ซ้อนกันบนจอ (ห่างกันไม่ถึง 34px) รวมเป็นกลุ่มเดียว แตะกลุ่มแล้วซูมเข้า
-  const pinsRef = useRef(pins);
-  pinsRef.current = pins;
-  const selRef = useRef(selectedId);
-  selRef.current = selectedId;
-  const draw = useRef(() => {});
-  draw.current = () => {
-    const m = map.current;
-    const ml = lib.current;
-    if (!m || !ml) return;
-    const list = [...pinsRef.current].sort((a, b) => b.count - a.count);
-    const pts = list.map((p) => m.project([p.lng, p.lat]));
-    const used = new Array(list.length).fill(false);
-    const groups: Pin[][] = [];
-    // หมุดที่เลือกอยู่แยกเดี่ยวเสมอ
-    list.forEach((p, i) => {
-      if (p.id === selRef.current) {
-        used[i] = true;
-        groups.push([p]);
-      }
-    });
-    for (let i = 0; i < list.length; i++) {
-      if (used[i]) continue;
-      used[i] = true;
-      const g = [list[i]];
-      for (let j = i + 1; j < list.length; j++) {
-        if (!used[j] && Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 34) {
-          used[j] = true;
-          g.push(list[j]);
-        }
-      }
-      groups.push(g);
-    }
-    const keep = new Set<string>();
-    for (const g of groups) {
-      const key = g.map((p) => p.id).sort().join('+');
-      keep.add(key);
-      const count = g.reduce((n, p) => n + p.count, 0);
-      const aria = g.length === 1 ? `${g[0].label} ${count} งาน` : `${g.length} สถานที่ ${count} งาน แตะเพื่อซูม`;
-      const on = g.length === 1 && g[0].id === selRef.current;
-      let x = markers.current.get(key);
-      if (!x) {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = g.length === 1 ? 'nag-pin' : 'nag-pin nag-group';
-        el.title = g.map((p) => p.label).join(', ');
-        el.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          if (g.length === 1) return select.current(g[0].id);
-          const b = new ml.LngLatBounds();
-          g.forEach((p) => b.extend([p.lng, p.lat]));
-          m.fitBounds(b, { padding: { top: padding.top + 60, bottom: padding.base + 50, left: 60, right: 60 }, maxZoom: 18, duration: 500 });
-        });
-        // จุดกึ่งกลางของกลุ่ม
-        const lng = g.reduce((n, p) => n + p.lng, 0) / g.length;
-        const lat = g.reduce((n, p) => n + p.lat, 0) / g.length;
-        x = { m: new ml.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(m), el };
-        markers.current.set(key, x);
-      }
-      let num = x.el.querySelector('.nag-num');
-      if (!num) {
-        x.el.textContent = '';
-        num = document.createElement('span');
-        num.className = 'nag-num';
-        x.el.appendChild(num);
-        const nm = document.createElement('span');
-        nm.className = 'nag-name';
-        nm.textContent = g.length === 1 ? g[0].label : '';
-        x.el.appendChild(nm);
-      }
-      num.textContent = String(count);
-      // ซูมใกล้พอ (>= 15) แล้วโชว์ชื่อสถานที่ข้างหมุดเลย
-      x.el.classList.toggle('named', g.length === 1 && m.getZoom() >= 15);
-      x.el.setAttribute('aria-label', aria);
-      x.el.classList.toggle('on', on);
-      if (g.length === 1) x.el.setAttribute('aria-pressed', String(on));
-      x.m.getElement().style.zIndex = on ? '3' : g.length > 1 ? '2' : '1';
-    }
-    for (const [key, x] of markers.current) {
-      if (!keep.has(key)) {
-        x.m.remove();
-        markers.current.delete(key);
-      }
-    }
-  };
-
+  // ส่งข้อมูลหมุดเข้าแผนที่ (หมุดที่เลือกแยกออกมาเป็นของตัวเอง จะได้ไม่ถูกรวมกลุ่ม)
   useEffect(() => {
     const m = map.current;
     if (!ready || !m) return;
-    const f = () => draw.current();
-    m.on('zoomend', f);
-    return () => {
-      m.off('zoomend', f);
-    };
-  }, [ready]);
-
-  useEffect(() => {
-    if (ready) draw.current();
+    (m.getSource('pins') as GeoJSONSource).setData(toFC(pins.filter((p) => p.id !== selectedId)));
+    (m.getSource('sel') as GeoJSONSource).setData(toFC(pins.filter((p) => p.id === selectedId)));
   }, [pins, selectedId, ready]);
 
   // เลื่อนให้หมุดที่เลือกอยู่เหนือการ์ดด้านล่าง ถ้าโดนบัง
@@ -211,19 +170,10 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
   // จุดตำแหน่งของฉัน
   useEffect(() => {
     const m = map.current;
-    const ml = lib.current;
-    if (!ready || !m || !ml) return;
-    if (!me) {
-      meMarker.current?.remove();
-      meMarker.current = null;
-      return;
-    }
-    if (!meMarker.current) {
-      const el = document.createElement('div');
-      el.className = 'nag-me';
-      el.setAttribute('aria-label', 'ตำแหน่งของฉัน');
-      meMarker.current = new ml.Marker({ element: el }).setLngLat([me.lng, me.lat]).addTo(m);
-    } else meMarker.current.setLngLat([me.lng, me.lat]);
+    if (!ready || !m) return;
+    (m.getSource('me') as GeoJSONSource).setData(
+      me ? { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [me.lng, me.lat] }, properties: {} }] } : (empty as never),
+    );
   }, [me, ready]);
 
   useEffect(() => {
