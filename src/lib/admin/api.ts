@@ -25,7 +25,7 @@ async function authCall(grant: 'password' | 'refresh_token', body: object): Prom
   const j = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = j.error_description || j.msg || j.message || `เข้าสู่ระบบไม่ได้ (${res.status})`;
-    throw new Error(/invalid login credentials/i.test(msg) ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : msg);
+    throw new Error(/invalid login credentials/i.test(msg) ? 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' : msg);
   }
   const s: Session = {
     access_token: j.access_token, refresh_token: j.refresh_token,
@@ -36,7 +36,9 @@ async function authCall(grant: 'password' | 'refresh_token', body: object): Prom
   return s;
 }
 
-export const signIn = (email: string, password: string) => authCall('password', { email, password });
+/** พิมพ์ชื่อผู้ใช้ (เช่น superadmin) ได้ ระบบเติม @nearandgo.com ให้ หรือพิมพ์อีเมลเต็มก็ได้ */
+export const signIn = (login: string, password: string) =>
+  authCall('password', { email: login.includes('@') ? login : `${login.toLowerCase()}@nearandgo.com`, password });
 
 export function signOut() {
   const s = load();

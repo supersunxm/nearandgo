@@ -58,7 +58,7 @@ export default function AdminLayout() {
               })}
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <T size={13} color={C.sub}>{email}</T>
+              <T size={13} color={C.sub}>{email.replace('@nearandgo.com', '')}</T>
               <Btn small kind="plain" label="ออกจากระบบ" onPress={() => { signOut(); setState('signedOut'); }} />
             </View>
           </View>
@@ -83,7 +83,7 @@ function Login({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   async function go() {
-    if (!email || !pw) return setErr('กรอกอีเมลและรหัสผ่าน');
+    if (!email || !pw) return setErr('กรอกชื่อผู้ใช้และรหัสผ่าน');
     setBusy(true); setErr('');
     try { await signIn(email.trim(), pw); onDone(); }
     catch (e: any) { setErr(e.message); }
@@ -96,7 +96,7 @@ function Login({ onDone }: { onDone: () => void }) {
           <T w={800} size={22}>เข้าสู่หลังบ้าน</T>
           <T size={14} color={C.sub}>สำหรับทีม Near & GO เท่านั้น</T>
         </View>
-        <Field label="อีเมล" value={email} onChange={setEmail} keyboard="email-address" />
+        <Field label="ชื่อผู้ใช้หรืออีเมล" value={email} onChange={setEmail} keyboard="email-address" />
         <Field label="รหัสผ่าน" value={pw} onChange={setPw} secure onSubmit={go} />
         {err ? <Note kind="error">{err}</Note> : null}
         <Btn label="เข้าสู่ระบบ" onPress={go} busy={busy} />
