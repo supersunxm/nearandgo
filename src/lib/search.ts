@@ -11,7 +11,11 @@ export type SearchEvent = EventItem & {
   /** ข้อความรวมที่ใช้ค้น ทำให้เป็นรูปแบบเดียวกันแล้ว */
   hay: { name: string; artists: string; venue: string; other: string };
 };
-export type Artist = { id: string; name: string; aliases: string[]; genre: string | null; key: string };
+export type Artist = {
+  id: string; name: string; aliases: string[]; genre: string | null;
+  profile_image_url: string | null; instagram_url: string | null; facebook_url: string | null;
+  key: string;
+};
 export type Venue = {
   id: string; name_th: string; name_en: string | null; aliases: string[];
   district: string | null; nearest_station: string | null; type: string; key: string;
@@ -65,7 +69,7 @@ function toSearch(r: FullRow): SearchEvent | null {
   const base = toItem(r);
   if (!base) return null;
   const linked = r.artists ?? [];
-  const names = [...new Set([...linked.map((a) => a.name), ...(r.artists_text ?? '').split(/\s*,\s*/).filter(Boolean)])];
+  const names = [...new Set([...linked.map((a) => a.name), ...(r.artists_text ?? '').split(/\s*[;,]\s*/).filter(Boolean)])];
   return withHay({
     ...base,
     artistIds: linked.map((a) => a.id),
@@ -99,6 +103,14 @@ const EVENT_COLS = [
   'artists_text', 'organizer',
 ].join(',');
 
+export const ARTIST_COLS = 'id,name,aliases,genre,profile_image_url,instagram_url,facebook_url';
+
+/** งานของศิลปินคนหนึ่ง: ผูกกับศิลปินในฐานข้อมูลแล้ว หรือชื่อตรงกับรายชื่อศิลปินที่ต้นทางเขียนไว้ */
+export function eventsOfArtist<E extends SearchEvent>(events: E[], a: Pick<Artist, 'id' | 'name'>): E[] {
+  const n = norm(a.name);
+  return events.filter((e) => e.artistIds.includes(a.id) || (n.length > 2 && e.hay.artists.includes(n)));
+}
+
 export type SearchData = {
   events: SearchEvent[];
   artists: Artist[];
@@ -117,7 +129,7 @@ export function useSearchData(today: string | null): SearchData {
     let alive = true;
     Promise.all([
       get<FullRow[]>(`public_events?select=${EVENT_COLS}&last_date=gte.${today}&status=neq.cancelled`),
-      get<Omit<Artist, 'key'>[]>('artists?select=id,name,aliases,genre&order=name'),
+      get<Omit<Artist, 'key'>[]>(`artists?select=${ARTIST_COLS}&order=name`),
       get<Omit<Venue, 'key'>[]>('venues?select=id,name_th,name_en,aliases,district,nearest_station,type&order=name_th'),
     ])
       .then(([rows, artists, venues]) => {

@@ -9,6 +9,10 @@
     {
       "source": "/event/:id",
       "destination": "/event/[id]"
+    },
+    {
+      "source": "/artist/:id",
+      "destination": "/artist/[id]"
     }
   ]
 }
