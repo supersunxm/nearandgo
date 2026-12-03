@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { EVENTS } from './events';
+import { SNAPSHOT } from './snapshot';
 import { SUPABASE } from './supabase';
 
 export type VenueType = 'mall' | 'gallery' | 'hall' | 'park' | 'other';
@@ -122,11 +123,16 @@ export function bundledVenues(): Venue[] {
 
 /** ตอนสร้างเว็บ ดึงสถานที่ทั้งหมดไว้ทำหน้าล่วงหน้าและลิงก์แชร์ */
 let buildCache: Map<string, Venue> | null = null;
+/** สถานที่จากข้อมูลตอนสร้างเว็บ (snapshot) */
+export function snapshotVenues(): Venue[] {
+  return (SNAPSHOT.venues as VenueRow[]).map(toVenue);
+}
+
 export async function loadVenuesForBuild(): Promise<Map<string, Venue>> {
   if (buildCache) return buildCache;
-  let list: Venue[] = [];
+  let list: Venue[] = snapshotVenues();
   try {
-    list = await fetchVenues();
+    if (!list.length) list = await fetchVenues();
   } catch {
     // ฐานข้อมูลติดต่อไม่ได้ตอน build
   }

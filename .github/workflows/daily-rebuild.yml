@@ -1,0 +1,23 @@
+# สร้างเว็บใหม่ทุกเช้า 05:00 (เวลาไทย) ให้ข้อมูลงานและวันที่ในหน้าเว็บเป็นของวันนั้น
+# ต้องตั้ง secret ชื่อ VERCEL_DEPLOY_HOOK ก่อน (ที่อยู่ Deploy Hook จาก Vercel → Settings → Git)
+# ถ้ายังไม่ได้ตั้ง งานนี้จะข้ามไปเฉยๆ ไม่ error
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "ยังไม่ได้ตั้ง VERCEL_DEPLOY_HOOK ข้ามไปก่อน"
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK"

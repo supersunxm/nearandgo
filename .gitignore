@@ -42,3 +42,7 @@ yarn-error.*
 
 # ผลตรวจข้อมูลก่อนนำเข้า (สร้างใหม่ทุกครั้ง)
 data/import/out/
+
+# สร้างใหม่ทุกครั้งที่ build (scripts/snapshot.mjs)
+public/sitemap.xml
+public/robots.txt

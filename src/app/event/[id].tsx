@@ -6,11 +6,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../../components/Glass';
+import { JsonLd } from '../../components/JsonLd';
 import { BackIcon, CalendarIcon, ExternalIcon, MusicIcon, PersonIcon, PriceIcon, ShareIcon, TicketIcon, TrainIcon, VenueIcon } from '../../components/Icon';
 import { T } from '../../components/T';
 import { groupOf, priceLabel, VENUE_TH } from '../../lib/events';
 import { norm } from '../../lib/search';
-import { bundledDetail, fetchDetail, loadAllForBuild, SITE_URL, type EventDetail } from '../../lib/detail';
+import { bundledDetail, fetchDetail, loadAllForBuild, SITE_URL, snapshotDetail, type EventDetail } from '../../lib/detail';
 import { C, POSTER } from '../../lib/theme';
 import { bkkNow, minsText, runsOn, statusToday, thaiDate } from '../../lib/time';
 
@@ -37,6 +38,7 @@ export const generateMetadata: GenerateMetadataFunction = async (_req, params) =
   return {
     title: `${e.name} · Near & GO`,
     description,
+    alternates: { canonical: url },
     openGraph: {
       title: e.name,
       description,
@@ -96,6 +98,45 @@ function whenShort(e: EventDetail) {
   return first.start_time ? `${range} ${first.start_time}` : range;
 }
 
+/**
+ * ข้อมูลแบบ Event (schema.org) ที่ Google ใช้แสดงการ์ดงานในผลค้นหา
+ * https://developers.google.com/search/docs/appearance/structured-data/event
+ */
+function eventJsonLd(e: EventDetail, url: string) {
+  const first = e.times[0];
+  const last = e.times[e.times.length - 1];
+  const at = (d: string, t: string | null) => (t ? `${d}T${t}:00+07:00` : d);
+  const place = VENUE_TH[e.venueId] ?? e.venue;
+  const offerUrl = e.ticketUrl || e.sourceUrl || url;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: e.name,
+    description: e.description || undefined,
+    image: e.imageUrl ? [e.imageUrl] : undefined,
+    url,
+    startDate: at(first.start_date, first.start_time),
+    endDate: at(last.end_date, last.end_time === '00:00' ? '23:59' : last.end_time),
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: {
+      '@type': 'Place',
+      name: [e.zone, place].filter(Boolean).join(', '),
+      address: { '@type': 'PostalAddress', addressLocality: 'กรุงเทพมหานคร', addressCountry: 'TH', streetAddress: place },
+      geo: e.lat != null && e.lng != null ? { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lng } : undefined,
+    },
+    organizer: e.organizer ? { '@type': 'Organization', name: e.organizer } : undefined,
+    performer: e.artists.length ? e.artists.map((name) => ({ '@type': 'PerformingGroup', name })) : undefined,
+    isAccessibleForFree: e.isFree === true ? true : undefined,
+    offers:
+      e.isFree === true
+        ? { '@type': 'Offer', price: 0, priceCurrency: 'THB', url: offerUrl, availability: 'https://schema.org/InStock' }
+        : e.priceMin != null
+          ? { '@type': 'Offer', price: e.priceMin, priceCurrency: 'THB', url: offerUrl, availability: 'https://schema.org/InStock' }
+          : undefined,
+  };
+}
+
 function mapsUrl(e: EventDetail) {
   const place = VENUE_TH[e.venueId] ?? e.venue;
   if (e.lat != null && e.lng != null) {
@@ -114,9 +155,9 @@ export default function EventPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
 
-  // เนื้อหาบนหน้าโหลดสดจากฐานข้อมูลทุกครั้ง (ข้อมูลตอน build ใช้แค่ทำลิงก์แชร์)
-  const [e, setE] = useState<EventDetail | null>(null);
-  const [state, setState] = useState<'loading' | 'ok' | 'missing'>('loading');
+  // วาดรอบแรกจากข้อมูลตอนสร้างเว็บ (Google จึงเห็นเนื้อหาครบ) แล้วโหลดข้อมูลสดมาแทนที่
+  const [e, setE] = useState<EventDetail | null>(() => snapshotDetail(id));
+  const [state, setState] = useState<'loading' | 'ok' | 'missing'>(() => (snapshotDetail(id) ? 'ok' : 'loading'));
   const [tick, setTick] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -128,7 +169,9 @@ export default function EventPage() {
 
   useEffect(() => {
     let alive = true;
-    setState('loading');
+    const first = snapshotDetail(id);
+    setE(first);
+    setState(first ? 'ok' : 'loading');
     fetchDetail(id)
       .then((d) => {
         if (!alive) return;
@@ -137,7 +180,7 @@ export default function EventPage() {
       })
       .catch(() => {
         if (!alive) return;
-        const d = bundledDetail(id);
+        const d = first ?? bundledDetail(id);
         setE(d);
         setState(d ? 'ok' : 'missing');
       });
@@ -293,6 +336,7 @@ export default function EventPage() {
   return (
     <View style={{ flex: 1 }}>
       {head}
+      <JsonLd data={eventJsonLd(e, pageUrl)} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
         <View style={{ height: 420, backgroundColor: POSTER[groupOf(e)] }}>
           <Image

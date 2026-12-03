@@ -1,3 +1,4 @@
+import { SNAPSHOT } from './snapshot';
 import { SUPABASE } from './supabase';
 import { ARTIST_COLS, type Artist } from './search';
 
@@ -30,10 +31,13 @@ export const GENRE_GROUPS: { id: string; label: string; test: RegExp }[] = [
 let buildCache: Map<string, Artist> | null = null;
 export async function loadArtistsForBuild(): Promise<Map<string, Artist>> {
   if (buildCache) return buildCache;
-  let list: Omit<Artist, 'key'>[] = [];
+  // ใช้ข้อมูลตอนสร้างเว็บ (snapshot) ก่อน ถ้าว่างค่อยดึงจากฐานข้อมูล
+  let list = SNAPSHOT.artists as Omit<Artist, 'key'>[];
   try {
-    const res = await fetch(`${SUPABASE.url}/rest/v1/artists?select=${ARTIST_COLS}&order=name`, { headers: { apikey: SUPABASE.key } });
-    if (res.ok) list = await res.json();
+    if (!list.length) {
+      const res = await fetch(`${SUPABASE.url}/rest/v1/artists?select=${ARTIST_COLS}&order=name`, { headers: { apikey: SUPABASE.key } });
+      if (res.ok) list = await res.json();
+    }
   } catch {
     // ฐานข้อมูลติดต่อไม่ได้ตอน build: หน้าศิลปินยังเปิดได้ แค่ลิงก์แชร์ไม่มีชื่อ/รูป
   }
