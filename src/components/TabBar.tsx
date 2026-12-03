@@ -24,7 +24,7 @@ export function TabBar() {
       <Glass style={{ flex: 1, height: 62 }}>
         <View accessibilityRole="tablist" style={{ flex: 1, flexDirection: 'row', padding: 5 }}>
           {TABS.map(({ href, label, Icon }) => {
-            const on = path === href;
+            const on = path === href || (href === '/venues' && path.startsWith('/venue/'));
             const color = on ? C.accent : C.ink;
             return (
               <Link key={href} href={href} asChild>
