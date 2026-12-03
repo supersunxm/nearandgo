@@ -6,7 +6,7 @@ import {
   NotoSansThai_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/noto-sans-thai';
-import { Slot } from 'expo-router';
+import { Slot, usePathname } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, View } from 'react-native';
@@ -14,6 +14,8 @@ import { TabBar } from '../components/TabBar';
 import { C } from '../lib/theme';
 
 export default function RootLayout() {
+  // หน้า admin ใช้จอกว้างเต็มที่ ไม่จำกัดขนาดมือถือ
+  const wide = usePathname().startsWith('/admin');
   const [loaded, error] = useFonts({
     NotoSansThai_400Regular,
     NotoSansThai_500Medium,
@@ -32,7 +34,7 @@ export default function RootLayout() {
       </Head>
       <StatusBar style="dark" />
       {/* บนจอกว้าง (เดสก์ท็อป) จัดเป็นคอลัมน์กลางขนาดมือถือ */}
-      <View style={{ flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: wide ? 1180 : 520, alignSelf: 'center' }}>
         <Slot />
         <TabBar />
       </View>
