@@ -72,9 +72,10 @@ export default function MapScreen() {
   const [focus, setFocus] = useState<{ p: Point; zoom: number; key: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState('');
+  const [cardH, setCardH] = useState(0);
 
-  async function locate() {
-    if (me) {
+  async function locate(auto = false) {
+    if (me && !auto) {
       setFocus({ p: me, zoom: 14, key: Date.now() });
       return;
     }
@@ -86,13 +87,21 @@ export default function MapScreen() {
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       setMe(p);
-      setFocus({ p, zoom: 14, key: Date.now() });
+      // อยู่นอกพื้นที่ที่มีข้อมูล (ไกลจากทุกหมุดเกิน 50 กม.) ตอนเปิดหน้า = ไม่บินไป เพื่อไม่ให้เจอแผนที่ว่าง
+      const far = EVENTS.every((e) => e.lat == null || distanceM(p, { lat: e.lat, lng: e.lng! }) > 50_000);
+      if (auto && far) setLocError('คุณอยู่นอกพื้นที่ที่เรามีข้อมูล (ตอนนี้ครอบคลุมกรุงเทพฯ) เลยแสดงภาพรวมไว้ก่อน');
+      else setFocus({ p, zoom: 14, key: Date.now() });
     } catch {
       setLocError('เปิดตำแหน่งไม่ได้ ลองอนุญาตตำแหน่งในเบราว์เซอร์แล้วกดอีกครั้ง');
     } finally {
       setLocating(false);
     }
   }
+
+  // เปิดหน้าแผนที่ → ขอตำแหน่งทันที (ถ้าไม่อนุญาต ก็แสดงภาพรวมทุกหมุด)
+  useEffect(() => {
+    locate(true);
+  }, []);
 
   // งานที่ผ่านตัวกรอง และมีพิกัด (งานไม่มีพิกัดไม่แสดงบนแผนที่)
   const shown = useMemo(
@@ -143,7 +152,7 @@ export default function MapScreen() {
         selectedId={selected}
         onSelect={setSelected}
         me={me}
-        fitKey={`${when}|${filter}|${pins.length}`}
+        fitKey={me ? 'me' : `${when}|${filter}|${pins.length}`}
         focus={focus}
         padding={{ top: headerH, bottom: tabBar + 200, base: tabBar }}
       />
@@ -177,16 +186,6 @@ export default function MapScreen() {
               </View>
             </View>
           </Glass>
-          <Pressable
-            onPress={locate}
-            disabled={locating}
-            accessibilityRole="button"
-            accessibilityLabel={me ? 'ไปที่ตำแหน่งของฉัน' : 'ใช้ตำแหน่งของฉัน'}
-          >
-            <Glass style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: C.accent } : null) }}>
-              <CrosshairIcon color={me ? '#FFFFFF' : C.accent} />
-            </Glass>
-          </Pressable>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
@@ -225,9 +224,24 @@ export default function MapScreen() {
         </View>
       )}
 
+
+      {/* ปุ่มตำแหน่งฉัน: อยู่โซนล่างขวา กดด้วยนิ้วโป้งง่าย */}
+          <Pressable
+      hitSlop={6}
+            style={{ position: 'absolute', right: 12, bottom: tabBar + 12 + (picked.length > 0 ? cardH + 12 : 0) }}
+            onPress={() => locate()}
+            disabled={locating}
+            accessibilityRole="button"
+            accessibilityLabel={me ? 'ไปที่ตำแหน่งของฉัน' : 'ใช้ตำแหน่งของฉัน'}
+          >
+            <Glass style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: C.accent } : null) }}>
+              <CrosshairIcon color={me ? '#FFFFFF' : C.accent} />
+            </Glass>
+          </Pressable>
+
       {/* การ์ดงานของสถานที่ที่เลือก */}
       {picked.length > 0 && (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: tabBar + 12 }}>
+        <View pointerEvents="box-none" onLayout={(e) => setCardH(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: tabBar + 12 }}>
           <Glass radius={28} style={{ marginHorizontal: 12 }}>
             <View style={{ paddingTop: 14, paddingBottom: 12, gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>

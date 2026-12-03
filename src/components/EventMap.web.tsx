@@ -16,6 +16,10 @@ const CSS = `
   transition:transform .15s ease, background-color .15s ease}
 .nag-pin:hover{transform:scale(1.08)}
 .nag-group{background:#fff;color:${C.ink};border-color:rgba(28,28,30,.85);min-width:34px;height:34px}
+.nag-name{display:none;margin-left:7px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:600 12px/1 NotoSansThai_600SemiBold,system-ui,sans-serif}
+.nag-pin.named{padding:0 11px 0 9px}
+.nag-pin.named .nag-name{display:inline}
 .nag-pin.on{background:${C.accent};transform:scale(1.22)}
 .nag-pin:focus-visible{outline:3px solid ${C.accent};outline-offset:2px}
 .nag-me{width:16px;height:16px;border-radius:50%;background:#0A84FF;border:3px solid #fff;
@@ -54,6 +58,8 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
         zoom: 12,
         attributionControl: { compact: true },
         dragRotate: false,
+        dragPan: { linearity: 0.5, deceleration: 7000, maxSpeed: 900 },
+        fadeDuration: 0,
         pitchWithRotate: false,
       });
       m.touchZoomRotate.disableRotation();
@@ -135,7 +141,20 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
         x = { m: new ml.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(m), el };
         markers.current.set(key, x);
       }
-      x.el.textContent = String(count);
+      let num = x.el.querySelector('.nag-num');
+      if (!num) {
+        x.el.textContent = '';
+        num = document.createElement('span');
+        num.className = 'nag-num';
+        x.el.appendChild(num);
+        const nm = document.createElement('span');
+        nm.className = 'nag-name';
+        nm.textContent = g.length === 1 ? g[0].label : '';
+        x.el.appendChild(nm);
+      }
+      num.textContent = String(count);
+      // ซูมใกล้พอ (>= 15) แล้วโชว์ชื่อสถานที่ข้างหมุดเลย
+      x.el.classList.toggle('named', g.length === 1 && m.getZoom() >= 15);
       x.el.setAttribute('aria-label', aria);
       x.el.classList.toggle('on', on);
       if (g.length === 1) x.el.setAttribute('aria-pressed', String(on));
