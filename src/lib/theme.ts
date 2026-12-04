@@ -1,17 +1,19 @@
 import { Platform } from 'react-native';
 
-// เว็บใช้หน้าตาแบบเว็บ (พื้นขาว เส้นบาง) ส่วนแอปใช้แบบเดิม
+// เว็บใช้หน้าตาแบบเว็บ (พื้นขาว เส้นบาง) ส่วนแอปใช้แบบกระจก (Liquid Glass) แต่สีตาม CI แบรนด์เดียวกัน
 const web = Platform.OS === 'web';
 
 export const C = {
-  bg: web ? '#FAF8F5' : '#F2F2F7',
+  bg: '#FAF8F5', // Editorial Paper
   card: '#FFFFFF',
-  ink: web ? '#18181B' : '#1C1C1E',
-  sub: web ? '#5F5F66' : '#6E6E73',
-  hair: web ? '#E7E3DA' : '#E5E5EA',
-  accent: web ? '#18181B' : '#D9361A', // เว็บ: ตัวอักษรเน้นใช้ ink (สีไลม์ใช้เป็นพื้น) แอปใช้สีเดิมไปก่อน
+  ink: '#18181B', // Obsidian Ink
+  sub: web ? '#5F5F66' : '#6B6B72',
+  hair: web ? '#E7E3DA' : '#ECE8E0',
+  accent: '#18181B', // ตัวอักษรเน้นใช้ ink เสมอ (ไลม์อ่านไม่ออกบนพื้นสว่าง ใช้เป็นพื้นเท่านั้น)
   live: '#FF5A36',
-  fill: web ? '#F0EDE6' : 'rgba(118,118,128,0.12)',
+  fill: web ? '#F0EDE6' : 'rgba(24,24,27,0.07)',
+  lime: '#D4F34A', // Citrine Lime: พื้นปุ่ม/แถบที่เลือกอยู่ ตัวอักษรบนพื้นนี้ใช้ ink
+  wash: '#F3F9D2', // Citrine Wash: พื้นอ่อน เช่น ป้าย "ฟรี"
 };
 
 /** โปสเตอร์สำรองตามหมวด ใช้ตอนรูปโหลดไม่ขึ้น */

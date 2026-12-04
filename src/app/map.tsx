@@ -2,7 +2,7 @@ import * as Location from 'expo-location';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EventMap } from '../components/EventMap';
 import type { Pin } from '../components/EventMap.types';
@@ -222,8 +222,8 @@ export default function MapScreen() {
             accessibilityRole="button"
             accessibilityLabel={me ? 'ไปที่ตำแหน่งของฉัน' : 'ใช้ตำแหน่งของฉัน'}
           >
-            <Panel style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: C.accent } : null) }}>
-              <CrosshairIcon color={me ? '#FFFFFF' : C.accent} />
+            <Panel style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: Platform.OS === 'web' ? C.accent : C.lime } : null) }}>
+              <CrosshairIcon color={me && Platform.OS === 'web' ? '#FFFFFF' : C.accent} />
             </Panel>
           </Pressable>
 

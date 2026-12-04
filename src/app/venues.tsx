@@ -160,8 +160,8 @@ export default function Venues() {
           accessibilityLabel={me ? 'เลิกเรียงตามระยะ' : 'เรียงตามที่ใกล้ฉัน'}
           accessibilityState={{ selected: !!me }}
         >
-          <Glass style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: C.accent } : null) }}>
-            <CrosshairIcon color={me ? '#FFFFFF' : C.accent} />
+          <Glass style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: C.lime } : null) }}>
+            <CrosshairIcon color={C.ink} />
           </Glass>
         </Pressable>
       </View>
