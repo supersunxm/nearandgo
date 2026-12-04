@@ -1,21 +1,11 @@
 # สร้างไฟล์ติดตั้งแอป Android (.apk) ไว้ลองบนมือถือ ฟรี ไม่ต้องมีบัญชี Expo
-# ทำงานเมื่อมีการแก้โค้ดแอปบน branch claude/** หรือกดรันเองที่แท็บ Actions → "Android APK" → Run workflow
+# กดรันเองเท่านั้น (แท็บ Actions → "Android APK" → Run workflow) ไม่รันอัตโนมัติทุกครั้งที่แก้โค้ด
 # ไฟล์ที่ได้อยู่ในหน้าผลการรัน หัวข้อ Artifacts ชื่อ nearandgo-apk (เก็บไว้ 14 วัน)
 # หมายเหตุ: เซ็นด้วยกุญแจทดสอบ (debug) ใช้ลองเท่านั้น ยังส่งขึ้น Play Store ไม่ได้
 name: Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/**']
-    paths:
-      - 'src/**'
-      - 'assets/**'
-      - 'public/brand/**'
-      - 'app.json'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/android-apk.yml'
 
 concurrency:
   group: android-apk-${{ github.ref }}

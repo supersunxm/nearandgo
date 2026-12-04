@@ -8,6 +8,7 @@ import { daysBetween, host, mapsUrl, mergeArtists, open, timeText } from '../../
 import { SNAPSHOT_TIME } from '../../lib/snapshot';
 import { POSTER } from '../../lib/theme';
 import { bkkNow, runsOn, statusToday, thaiDate, type BkkNow } from '../../lib/time';
+import { CoverImage } from '../CoverImage';
 import { T } from '../T';
 import { NarrowOnly, ResponsiveStyle, WideOnly } from './MobileOnly';
 import { SiteHeader } from './SiteHeader';
@@ -139,9 +140,7 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 48, rowGap: 24, alignItems: 'flex-start' }}>
             {/* คอลัมน์หลัก */}
             <View style={{ flexGrow: 999, flexShrink: 1, flexBasis: 560, minWidth: 0 }}>
-              <View style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 18, overflow: 'hidden', backgroundColor: POSTER[groupOf(e)] }}>
-                <Image source={e.imageUrl} contentFit="cover" transition={200} style={{ width: '100%', height: '100%' }} accessibilityLabel={`รูปปกงาน ${e.name}`} />
-              </View>
+              <CoverImage uri={e.imageUrl} alt={e.name} bg={POSTER[groupOf(e)]} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 18 }} />
 
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
                 {status && <Tag bg={status.live ? W.greenSoft : W.soft} fg={status.live ? W.green : W.ink}>{status.live ? '● ' : ''}{status.text}</Tag>}

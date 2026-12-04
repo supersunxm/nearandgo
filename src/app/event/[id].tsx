@@ -1,10 +1,10 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import Head from 'expo-router/head';
 import type { GenerateMetadataFunction } from 'expo-router/server';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CoverImage } from '../../components/CoverImage';
 import { Glass } from '../../components/Glass';
 import { JsonLd } from '../../components/JsonLd';
 import { EventPageWeb } from '../../components/web/EventPageWeb';
@@ -253,14 +253,7 @@ export default function EventPage() {
       {head}
       <JsonLd data={eventJsonLd(e, pageUrl)} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
-        <View style={{ height: 420, backgroundColor: POSTER[groupOf(e)] }}>
-          <Image
-            source={e.imageUrl}
-            contentFit="cover"
-            transition={200}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-            accessibilityLabel={`รูปปกงาน ${e.name}`}
-          />
+        <CoverImage uri={e.imageUrl} alt={e.name} bg={POSTER[groupOf(e)]} style={{ height: 420 }} buttonBottom={52}>
           {!!badge && (
             <Glass dark style={{ position: 'absolute', left: 20, bottom: 54, paddingHorizontal: 12, paddingVertical: 7 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -269,7 +262,7 @@ export default function EventPage() {
               </View>
             </Glass>
           )}
-        </View>
+        </CoverImage>
 
         <View style={{ marginTop: -36, backgroundColor: C.bg, borderTopLeftRadius: 34, borderTopRightRadius: 34, paddingTop: 22, paddingHorizontal: 16, gap: 16 }}>
           <View style={{ paddingHorizontal: 4, gap: 4 }}>
