@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArtistPhoto } from '../components/ArtistPhoto';
 import { MusicIcon, SearchIcon, VenueIcon } from '../components/Icon';
 import { dx } from '../components/web/MobileOnly';
+import { SearchPageWeb } from '../components/web/SearchPageWeb';
+import { SNAPSHOT_TIME } from '../lib/snapshot';
 import { T } from '../components/T';
 import { SITE_URL } from '../lib/detail';
 import { GROUPS, groupOf, priceLabel, shortCategory, VENUE_TH, type GroupId } from '../lib/events';
@@ -114,10 +116,16 @@ export default function SearchScreen() {
     const id = setInterval(() => setTick(Date.now()), 60_000);
     return () => clearInterval(id);
   }, []);
-  const now = useMemo(() => bkkNow(fixed && !isNaN(+fixed) ? fixed : new Date(tick ?? 0)), [tick, params.at]);
+  // เว็บ: ก่อนเปิดในเบราว์เซอร์ใช้เวลาตอนสร้างเว็บ หน้าที่สร้างล่วงหน้าจึงมีรายการงานครบ
+  const ready = tick != null || (WEB && SNAPSHOT_TIME != null);
+  const now = useMemo(
+    () => bkkNow(fixed && !isNaN(+fixed) && (tick != null || !WEB) ? fixed : new Date(tick ?? (WEB ? SNAPSHOT_TIME : null) ?? 0)),
+    [tick, params.at],
+  );
   const data = useSearchData(tick == null ? null : now.date);
 
-  const [q, setQ] = useState(params.q ?? '');
+  // เว็บ: หน้าที่สร้างล่วงหน้าไม่มีคำค้น ใส่คำค้นจากลิงก์หลังเปิดหน้าแล้ว (ไม่งั้นหน้าไม่ตรงกับที่สร้างไว้)
+  const [q, setQ] = useState(WEB ? '' : params.q ?? '');
   const [when, setWhen] = useState<When>('all');
   const [filter, setFilter] = useState<Filter>('all');
   const [recent, setRecent] = useState<string[]>([]);
@@ -144,12 +152,12 @@ export default function SearchScreen() {
   // งานที่ผ่านตัวกรองช่วงวันและหมวด (ยังไม่ดูคำค้น)
   const pool = useMemo(
     () =>
-      tick == null
+      !ready
         ? []
         : data.events.filter(
             (e) => inWindow(e, dates, now) && (filter === 'all' || (filter === 'free' ? e.isFree === true : groupOf(e) === filter)),
           ),
-    [data.events, dates, now, filter, tick],
+    [data.events, dates, now, filter, ready],
   );
   const sortByWhen = (list: SearchEvent[]) =>
     list.map((e) => ({ e, w: whenText(e, now) })).sort((a, b) => a.w.order.localeCompare(b.w.order) || a.e.name.localeCompare(b.e.name));
@@ -225,6 +233,33 @@ export default function SearchScreen() {
   const leaveScope = () => router.setParams({ artist: undefined, venue: undefined });
 
   const loading = tick == null || data.state === 'loading';
+
+  if (WEB) {
+    return (
+      <SearchPageWeb
+        q={q}
+        setQ={setQ}
+        inputRef={input}
+        onSubmit={() => q.trim() && (remember(q.trim()), setRecent(readRecent()))}
+        whens={WHENS}
+        when={when}
+        setWhen={setWhen}
+        chips={CHIPS}
+        filter={filter}
+        setFilter={setFilter}
+        filtersOn={filtersOn}
+        clearFilters={clearFilters}
+        loading={!ready || data.state === 'loading'}
+        results={results}
+        browse={browse}
+        recent={recent}
+        clearRecent={() => { forgetAll(); setRecent([]); }}
+        more={more}
+        showMore={(k) => setMore((m) => ({ ...m, [k]: true }))}
+        shortWhen={(e) => shortWhen(e, now)}
+      />
+    );
+  }
 
   return (
     <ScrollView
