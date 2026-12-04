@@ -33,7 +33,7 @@ function Footer() {
   return (
     <View role="contentinfo" style={{ marginTop: 56, borderTopWidth: 1, borderColor: W.line, paddingTop: 18, gap: 6 }}>
       <T w={800} size={17}>
-        Near<T w={800} size={17} color={W.accent}>&</T>GO
+        Near&GO
       </T>
       <T size={13} color={W.sub} style={{ lineHeight: 20, maxWidth: 640 }}>
         รวมงานในห้าง หอศิลป์ คอนเสิร์ต และงานฟรีในกรุงเทพฯ ข้อมูลรวบรวมจากประกาศของผู้จัดและสถานที่ ควรเช็กกับต้นทางก่อนไป
@@ -102,9 +102,9 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      style={{ minHeight: 38, paddingHorizontal: 14, borderRadius: 8, justifyContent: 'center', borderWidth: 1.5, borderColor: on ? W.ink : W.line, backgroundColor: on ? W.ink : W.bg }}
+      style={{ minHeight: 38, paddingHorizontal: 14, borderRadius: 8, justifyContent: 'center', borderWidth: 1.5, borderColor: on ? W.ink : W.line, backgroundColor: on ? W.ink : W.card }}
     >
-      <T w={600} size={14} color={on ? '#FFFFFF' : W.ink}>{label}</T>
+      <T w={600} size={14} color={on ? W.lime : W.ink}>{label}</T>
     </Pressable>
   );
 }
@@ -123,11 +123,11 @@ export function Button({ children, onPress, primary, small }: { children: ReactN
         const hovered = (state as { hovered?: boolean }).hovered;
         return {
           minHeight: small ? 40 : 48, paddingHorizontal: small ? 14 : 18, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-          backgroundColor: primary ? W.accent : hovered ? W.soft : W.bg, borderWidth: primary ? 0 : 1.5, borderColor: W.ink,
+          backgroundColor: primary ? W.ink : hovered ? W.wash : W.card, borderWidth: 1.5, borderColor: W.ink,
         };
       }}
     >
-      <T w={600} size={small ? 14 : 16} color={primary ? '#FFFFFF' : W.ink} style={{ textAlign: 'center' }}>{children}</T>
+      <T w={600} size={small ? 14 : 16} color={primary ? W.lime : W.ink} style={{ textAlign: 'center' }}>{children}</T>
     </Pressable>
   );
 }
@@ -137,7 +137,7 @@ export function SearchBox({ value, onChange, placeholder, label, onSubmit, input
   value: string; onChange: (s: string) => void; placeholder: string; label: string; onSubmit?: () => void; inputRef?: React.ComponentProps<typeof TextInput>['ref'];
 }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1.5, borderColor: W.ink, backgroundColor: W.bg, maxWidth: 720 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1.5, borderColor: W.ink, backgroundColor: W.card, maxWidth: 720 }}>
       <SearchIcon size={18} color={W.sub} />
       <TextInput
         ref={inputRef}
@@ -193,12 +193,12 @@ export function EventCard({ e, when, live }: { e: EventItem; when: string; live?
           <View style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 12, overflow: 'hidden', backgroundColor: POSTER[groupOf(e)], marginBottom: 6 }}>
             <Image source={e.imageUrl || undefined} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel={`รูปปกงาน ${e.name}`} />
             {price.free && (
-              <View style={{ position: 'absolute', top: 8, left: 8, backgroundColor: W.green, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
-                <T w={700} size={12} color="#FFFFFF">ฟรี</T>
+              <View style={{ position: 'absolute', top: 8, left: 8, backgroundColor: W.lime, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+                <T w={700} size={12} color={W.ink}>ฟรี</T>
               </View>
             )}
           </View>
-          <T w={600} size={13} color={live ? W.accent : W.sub} numberOfLines={1}>{live ? '● ' : ''}{when}</T>
+          <When text={when} live={live} />
           <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }}>{e.name}</T>
           <T size={14} color={W.sub} numberOfLines={1}>
             {VENUE_TH[e.venueId] ?? e.venue}{price.free ? '' : ` · ${price.text}`}
@@ -218,18 +218,18 @@ export function EventLine({ e, date, when, live, where }: { e: EventItem; date: 
     <View style={{ paddingHorizontal: 10 }}>
       <Link href={`/event/${encodeURIComponent(e.id)}`} {...dx({ nagBlock: '1', nagHover: '1' })} accessibilityLabel={`${e.name} ${when}`}>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderColor: W.line }}>
-          <View style={{ width: 56, alignItems: 'center', borderRadius: 10, borderWidth: 1.5, borderColor: live ? W.accent : W.ink, paddingVertical: 4 }}>
+          <View style={{ width: 56, alignItems: 'center', borderRadius: 10, borderWidth: 1.5, borderColor: W.ink, paddingVertical: 4, backgroundColor: live ? W.lime : 'transparent' }}>
             {date ? (
               <>
-                <T w={800} size={22} color={live ? W.accent : W.ink} style={{ lineHeight: 26 }}>{d}</T>
-                <T w={600} size={12} color={live ? W.accent : W.sub} style={{ lineHeight: 16 }}>{MONTH[m - 1]}</T>
+                <T w={800} size={22} style={{ lineHeight: 26 }}>{d}</T>
+                <T w={600} size={12} color={live ? W.ink : W.sub} style={{ lineHeight: 16 }}>{MONTH[m - 1]}</T>
               </>
             ) : (
-              <T w={700} size={13} color={W.accent} style={{ lineHeight: 42 }}>ตอนนี้</T>
+              <T w={700} size={13} style={{ lineHeight: 42 }}>ตอนนี้</T>
             )}
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-            <T w={600} size={13} color={live ? W.accent : W.sub} numberOfLines={1}>{when}</T>
+            <When text={when} live={live} />
             <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }}>{e.name}</T>
             <T size={14} color={W.sub} numberOfLines={1}>{[where ?? VENUE_TH[e.venueId] ?? e.venue, price.text].filter(Boolean).join(' · ')}</T>
           </View>
@@ -245,7 +245,7 @@ export function EventLine({ e, date, when, live, where }: { e: EventItem; date: 
 /** ข้อความว่าง */
 export function Empty({ title, note, action }: { title: string; note?: string; action?: { label: string; onPress: () => void } }) {
   return (
-    <View style={{ paddingVertical: 28, paddingHorizontal: 20, borderRadius: 12, backgroundColor: W.soft, alignItems: 'center', gap: 6 }}>
+    <View style={{ paddingVertical: 28, paddingHorizontal: 20, borderRadius: 12, backgroundColor: W.card, borderWidth: 1, borderColor: W.line, alignItems: 'center', gap: 6 }}>
       <T w={600} size={16} style={{ textAlign: 'center' }}>{title}</T>
       {!!note && <T size={14} color={W.sub} style={{ textAlign: 'center' }}>{note}</T>}
       {action && (
@@ -253,6 +253,16 @@ export function Empty({ title, note, action }: { title: string; note?: string; a
           <T w={600} size={15} color={W.accent}>{action.label}</T>
         </Pressable>
       )}
+    </View>
+  );
+}
+
+/** บรรทัดวันเวลา: งานที่กำลังจัดอยู่ใช้ป้ายสีไลม์ (ไลม์อ่านเป็นตัวอักษรบนพื้นสว่างไม่ได้) */
+export function When({ text, live }: { text: string; live?: boolean }) {
+  if (!live) return <T w={600} size={13} color={W.sub} numberOfLines={1}>{text}</T>;
+  return (
+    <View style={{ alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: W.lime, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 1 }}>
+      <T w={700} size={13} color={W.ink} numberOfLines={1}>{text}</T>
     </View>
   );
 }
@@ -274,7 +284,7 @@ export function Tile({ href, thumb, title, lines, right, rightSub, label }: {
           </View>
           {!!right && (
             <View style={{ alignItems: 'flex-end' }}>
-              <T w={700} size={15} color={W.accent}>{right}</T>
+              <T w={700} size={15}>{right}</T>
               {!!rightSub && <T size={13} color={W.sub}>{rightSub}</T>}
             </View>
           )}

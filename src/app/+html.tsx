@@ -13,6 +13,10 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="theme-color" content="#18181B" />
+        {/* โลโก้ (ร่าง) อยู่ที่ public/brand/ เปลี่ยนไฟล์เพื่อเปลี่ยนไอคอนแท็บและไอคอนหน้าจอโฮม */}
+        <link rel="icon" type="image/png" href="/brand/logo.png" />
+        <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
         <ScrollViewStyleReset />
         {headNodes}
       </head>

@@ -1,10 +1,11 @@
+import { Image } from 'expo-image';
 import { Link, router, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Platform, ScrollView, TextInput, View, type TextStyle } from 'react-native';
 import { SearchIcon } from '../Icon';
 import { T } from '../T';
 import { dx, NarrowOnly, WideOnly } from './MobileOnly';
-import { W } from './theme';
+import { BRAND, W } from './theme';
 
 const NAV = [
   { href: '/', label: 'งานวันนี้' },
@@ -34,10 +35,11 @@ function Tab({ href, label, on, tall }: { href: string; label: string; on: boole
 
 function Logo() {
   return (
-    <Link href="/" accessibilityLabel="Near & GO หน้าแรก">
-      <T w={800} size={22} style={{ letterSpacing: -0.4 }}>
-        Near<T w={800} size={22} color={W.accent}>&</T>GO
-      </T>
+    <Link href="/" accessibilityLabel="Near & GO หน้าแรก" {...dx({ nagBlock: '1' })}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Image source={BRAND.logo} contentFit="contain" style={{ width: 36, height: 36 }} accessibilityLabel="โลโก้ Near & GO" />
+        <T w={800} size={21} style={{ letterSpacing: -0.4 }}>Near&GO</T>
+      </View>
     </Link>
   );
 }
@@ -100,7 +102,7 @@ export function SiteHeader() {
               <View
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 12, borderRadius: 10,
-                  borderWidth: 1.5, borderColor: onSearch ? W.ink : W.line, backgroundColor: onSearch ? W.soft : W.bg,
+                  borderWidth: 1.5, borderColor: onSearch ? W.ink : W.line, backgroundColor: onSearch ? W.soft : W.card,
                 }}
               >
                 <SearchIcon size={16} color={W.ink} />
