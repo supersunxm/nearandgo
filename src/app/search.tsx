@@ -313,7 +313,7 @@ export default function SearchScreen() {
                 onPress={() => setFilter(id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
-                style={{ minHeight: 38, paddingHorizontal: 16, borderRadius: 999, justifyContent: 'center', backgroundColor: on ? C.ink : C.card }}
+                style={{ minHeight: 38, paddingHorizontal: 16, borderRadius: WEB ? 8 : 999, justifyContent: 'center', backgroundColor: on ? C.ink : C.card, borderWidth: WEB ? 1.5 : 0, borderColor: on ? C.ink : C.hair }}
               >
                 <T w={on ? 600 : 500} size={14} color={on ? '#FFFFFF' : C.ink}>{label}</T>
               </Pressable>
@@ -436,6 +436,8 @@ export default function SearchScreen() {
 
 /* ---------- ชิ้นส่วนย่อย ---------- */
 
+const WEB = Platform.OS === 'web';
+
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 6 }}>
@@ -470,8 +472,8 @@ function Chips({ items }: { items: { key: string; label: string; sub?: string; o
           onPress={x.onPress}
           accessibilityRole="button"
           style={({ pressed }) => ({
-            minHeight: 44, paddingHorizontal: 14, paddingVertical: 5, borderRadius: 14, justifyContent: 'center',
-            backgroundColor: pressed ? '#F7F7FA' : C.card, maxWidth: 220,
+            minHeight: 44, paddingHorizontal: 14, paddingVertical: 5, borderRadius: WEB ? 8 : 14, justifyContent: 'center',
+            backgroundColor: pressed ? '#F7F7FA' : C.card, maxWidth: 220, borderWidth: WEB ? 1.5 : 0, borderColor: C.hair,
           })}
         >
           <T w={600} size={14} numberOfLines={1} style={{ lineHeight: 19 }}>{x.label}</T>

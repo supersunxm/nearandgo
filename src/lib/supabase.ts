@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { EVENTS, type EventItem } from './events';
+import { SNAPSHOT } from './snapshot';
 
 // กุญแจแบบ publishable เปิดเผยได้ (อ่านได้เฉพาะงานที่ "แสดง" ตามกฎในฐานข้อมูล)
 // เปลี่ยนได้ด้วยตัวแปร EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_KEY
@@ -71,8 +72,18 @@ export async function fetchEvents(today: string): Promise<EventItem[]> {
  * งานทั้งหมดจาก Supabase
  * ระหว่างโหลด (หรือถ้าโหลดไม่ได้) ใช้ข้อมูลชุดที่ติดมากับแอปไปก่อน หน้าจอจะได้ไม่ว่าง
  */
+/** งานจากข้อมูลตอนสร้างเว็บ (snapshot) ถ้าไม่มีใช้ชุดที่ติดมากับแอป */
+let initial: EventItem[] | null = null;
+export function initialEvents(): EventItem[] {
+  if (!initial) {
+    const snap = (SNAPSHOT.events as Row[]).map(toItem).filter((e): e is EventItem => e != null);
+    initial = snap.length ? snap : EVENTS;
+  }
+  return initial;
+}
+
 export function useEvents(today: string | null) {
-  const [events, setEvents] = useState<EventItem[]>(EVENTS);
+  const [events, setEvents] = useState<EventItem[]>(initialEvents);
   const [source, setSource] = useState<'bundled' | 'live'>('bundled');
   useEffect(() => {
     if (!today) return;

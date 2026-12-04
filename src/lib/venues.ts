@@ -143,7 +143,11 @@ export async function loadVenuesForBuild(): Promise<Map<string, Venue>> {
 
 /** สถานที่ทั้งหมดจากฐานข้อมูล ระหว่างโหลด (หรือโหลดไม่ได้) ใช้ชุดที่ติดมากับแอป */
 export function useVenues() {
-  const [venues, setVenues] = useState<Venue[]>(bundledVenues);
+  // เริ่มจากข้อมูลตอนสร้างเว็บ หน้าเว็บที่สร้างล่วงหน้าจึงมีรายชื่อครบตั้งแต่แรก
+  const [venues, setVenues] = useState<Venue[]>(() => {
+    const snap = snapshotVenues();
+    return snap.length ? snap : bundledVenues();
+  });
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let alive = true;

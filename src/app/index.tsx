@@ -2,13 +2,14 @@ import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { GenerateMetadataFunction } from 'expo-router/server';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EventRow } from '../components/EventRow';
 import { Hero } from '../components/Hero';
 import { Glass } from '../components/Glass';
 import { CrosshairIcon } from '../components/Icon';
 import { T } from '../components/T';
+import { HomeWeb } from '../components/web/HomeWeb';
 import { dx } from '../components/web/MobileOnly';
 import { GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
 import { distanceM, SIAM, type Point } from '../lib/geo';
@@ -44,7 +45,12 @@ function open(e: EventItem) {
   router.push(`/event/${encodeURIComponent(e.id)}`);
 }
 
-export default function NearMe() {
+/** เว็บใช้หน้าแบบเว็บ แอปใช้หน้าแบบเดิม */
+export default function Home() {
+  return Platform.OS === 'web' ? <HomeWeb /> : <NearMe />;
+}
+
+function NearMe() {
   const insets = useSafeAreaInsets();
   // ?at=2026-12-02T18:40 ใช้ทดสอบเวลาอื่น (เวลาไทย)
   const { at } = useLocalSearchParams<{ at?: string }>();

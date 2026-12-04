@@ -2,11 +2,13 @@ import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../components/Glass';
 import { CrosshairIcon, SearchIcon } from '../components/Icon';
 import { dx } from '../components/web/MobileOnly';
+import { Button, Chip, ChipRow, Empty, Page, PageTitle, RowGrid, SearchBox, SectionHead, Thumb, Tile } from '../components/web/kit';
+import { SNAPSHOT_TIME } from '../lib/snapshot';
 import { T } from '../components/T';
 import { distText, distanceM, type Point } from '../lib/geo';
 import { useEvents } from '../lib/supabase';
@@ -29,13 +31,15 @@ export default function Venues() {
     const id = setInterval(() => setTick(Date.now()), 60_000);
     return () => clearInterval(id);
   }, []);
-  const now = useMemo(() => bkkNow(new Date(tick ?? 0)), [tick]);
+  // ก่อนเปิดในเบราว์เซอร์ใช้เวลาตอนสร้างเว็บ หน้าเว็บที่สร้างล่วงหน้าจึงมีจำนวนงานครบ
+  const now = useMemo(() => bkkNow(new Date(tick ?? SNAPSHOT_TIME ?? 0)), [tick]);
+  const ready = tick != null || SNAPSHOT_TIME != null;
   const { events } = useEvents(tick == null ? null : now.date);
 
   // จำนวนงานที่ยังไม่จบ (ทั้งหมด / เปิดอยู่วันนี้) ของแต่ละสถานที่
   const counts = useMemo(() => {
     const m = new Map<string, { all: number; today: number }>();
-    if (tick == null) return m;
+    if (!ready) return m;
     for (const e of events) {
       const c = m.get(e.venueId) ?? { all: 0, today: 0 };
       c.all += 1;
@@ -43,7 +47,7 @@ export default function Venues() {
       m.set(e.venueId, c);
     }
     return m;
-  }, [events, now, tick]);
+  }, [events, now, ready]);
 
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -93,6 +97,48 @@ export default function Venues() {
 
   const chips = [['all', 'ทั้งหมด'], ['active', 'มีงาน'], ...VENUE_TYPES.map((t) => [t.id, t.label])] as [Filter, string][];
   const withEvents = [...counts.values()].filter((c) => c.all > 0).length;
+
+  if (Platform.OS === 'web') {
+    return (
+      <Page>
+        <PageTitle
+          title="ห้าง & สถานที่จัดงาน"
+          sub={`${venues.length} แห่งในกรุงเทพฯ · ตอนนี้มีงานที่ ${withEvents} แห่ง`}
+          right={<Button small onPress={locate}>{locating ? 'กำลังหาตำแหน่ง…' : me ? 'เลิกเรียงตามระยะ' : '◎ เรียงจากใกล้ฉัน'}</Button>}
+        />
+        {!!locError && <T size={14} color={C.sub} style={{ marginTop: 8 }}>{locError}</T>}
+        <View style={{ marginTop: 18, gap: 10 }}>
+          <SearchBox value={q} onChange={setQ} placeholder="ค้นหาชื่อห้าง สถานที่ หรือเขต" label="ค้นหาสถานที่" />
+          <ChipRow>
+            {chips.map(([id, label]) => <Chip key={id} label={label} on={filter === id} onPress={() => setFilter(id)} />)}
+          </ChipRow>
+        </View>
+        <SectionHead title={filter === 'all' && !q ? 'ทั้งหมด' : 'ผลลัพธ์'} right={`${list.length} แห่ง`} note={me ? 'เรียงจากใกล้ไปไกล' : 'เรียงตามจำนวนงาน'} />
+        {list.length ? (
+          <RowGrid cols={3}>
+            {list.map(({ v, n, today, m }) => (
+              <Tile
+                key={v.id}
+                href={`/venue/${encodeURIComponent(v.id)}`}
+                thumb={<Thumb uri={v.imageUrl} text={v.name} />}
+                title={v.name}
+                lines={[
+                  { text: [venueTypeLong(v.type), v.district].filter(Boolean).join(' · ') },
+                  { text: m != null ? `ห่างจากคุณ ${distText(m)}` : v.station },
+                  { text: today > 0 ? `วันนี้มี ${today} งาน` : '', accent: true },
+                ]}
+                right={n > 0 ? `${n} งาน` : undefined}
+                label={`${v.name} ${n ? `${n} งาน` : 'ยังไม่มีงาน'}`}
+              />
+            ))}
+          </RowGrid>
+        ) : (
+          <Empty title="ไม่พบสถานที่ที่ตรงกับที่ค้นหา" action={{ label: 'ล้างตัวกรอง', onPress: () => { setQ(''); setFilter('all'); } }} />
+        )}
+        <T size={13} color={C.sub} style={{ marginTop: 16 }}>จำนวนงานนับเฉพาะงานที่ยังไม่จบ · สถานที่ที่ยังไม่มีงานยังแสดงไว้ เผื่อมีงานใหม่</T>
+      </Page>
+    );
+  }
 
   return (
     <ScrollView

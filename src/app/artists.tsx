@@ -5,6 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArtistPhoto } from '../components/ArtistPhoto';
 import { SearchIcon } from '../components/Icon';
 import { dx } from '../components/web/MobileOnly';
+import { Chip, ChipRow, Empty, Page, PageTitle, RowGrid, SearchBox, SectionHead, Thumb, Tile } from '../components/web/kit';
+import { photoUrl } from '../lib/artists';
+import { SNAPSHOT_TIME } from '../lib/snapshot';
 import { T } from '../components/T';
 import { GENRE_GROUPS } from '../lib/artists';
 import { eventsOfArtist, scoreKey, terms, useSearchData, type Artist, type SearchEvent } from '../lib/search';
@@ -26,23 +29,25 @@ export default function Artists() {
     const id = setInterval(() => setTick(Date.now()), 60_000);
     return () => clearInterval(id);
   }, []);
-  const now = useMemo(() => bkkNow(new Date(tick ?? 0)), [tick]);
+  // ก่อนเปิดในเบราว์เซอร์ใช้เวลาตอนสร้างเว็บ หน้าเว็บที่สร้างล่วงหน้าจึงมีรายชื่อครบ
+  const ref = tick ?? SNAPSHOT_TIME ?? 0;
+  const now = useMemo(() => bkkNow(new Date(ref)), [ref]);
   const data = useSearchData(tick == null ? null : now.date);
-  const soonEnd = useMemo(() => bkkNow(new Date((tick ?? 0) + (SOON_DAYS - 1) * 86400_000)).date, [tick]);
+  const soonEnd = useMemo(() => bkkNow(new Date(ref + (SOON_DAYS - 1) * 86400_000)).date, [ref]);
 
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
 
   // งานที่จะถึงของแต่ละศิลปิน เรียงจากใกล้สุด
   const rows = useMemo(() => {
-    if (tick == null || data.state !== 'live') return [];
+    if (data.state !== 'live') return [];
     return data.artists.map((a) => {
       const list = eventsOfArtist(data.events, a)
         .map((e) => ({ e, w: whenText(e, now) }))
         .sort((x, y) => x.w.order.localeCompare(y.w.order));
       return { a, list, next: list[0] as { e: SearchEvent; w: ReturnType<typeof whenText> } | undefined };
     });
-  }, [data, now, tick]);
+  }, [data, now]);
 
   const isSoon = (r: (typeof rows)[number]) => {
     const o = r.next?.w.order ?? '';
@@ -75,7 +80,53 @@ export default function Artists() {
   }, [data.artists]);
 
   const withEvents = rows.filter((r) => r.next).length;
-  const loading = tick == null || data.state === 'loading';
+  const loading = data.state === 'loading';
+
+  if (Platform.OS === 'web') {
+    return (
+      <Page>
+        <PageTitle
+          title="ศิลปิน & ตารางงาน"
+          sub={data.state === 'live' ? `${data.artists.length} ศิลปิน · มีงานที่จะถึง ${withEvents} ศิลปิน` : 'ตารางงาน คอนเสิร์ต มีตแอนด์กรีต'}
+        />
+        <View style={{ marginTop: 18, gap: 10 }}>
+          <SearchBox value={q} onChange={setQ} placeholder="ค้นหาชื่อศิลปิน ไทยหรืออังกฤษ" label="ค้นหาศิลปิน" />
+          <ChipRow>
+            {chips.map(([id, label]) => <Chip key={id} label={label} on={filter === id} onPress={() => setFilter(id)} />)}
+          </ChipRow>
+        </View>
+        <SectionHead title={filter === 'all' && !q ? 'ศิลปินทั้งหมด' : 'ผลลัพธ์'} right={`${list.length} ศิลปิน`} note="มีงานเร็วที่สุดขึ้นก่อน" />
+        {loading ? (
+          <Empty title="กำลังโหลดรายชื่อศิลปิน…" />
+        ) : data.state === 'offline' && !rows.length ? (
+          <Empty title="โหลดรายชื่อศิลปินไม่ได้" note="ลองเปิดหน้านี้ใหม่อีกครั้ง" />
+        ) : list.length ? (
+          <RowGrid cols={3}>
+            {list.map(({ a, list: l, next }) => (
+              <Tile
+                key={a.id}
+                href={`/artist/${encodeURIComponent(a.id)}`}
+                thumb={<Thumb uri={photoUrl(a.profile_image_url, 160)} text={a.name} round />}
+                title={a.name}
+                lines={[
+                  { text: a.genre ?? '' },
+                  next ? { text: `${next.w.text}${next.e.venue ? ` · ${next.e.venue}` : ''}`, accent: next.w.live } : { text: 'ยังไม่มีงานที่จะถึง' },
+                ]}
+                right={l.length ? `${l.length} งาน` : undefined}
+                label={`${a.name} ${l.length ? `${l.length} งาน` : 'ยังไม่มีงาน'}`}
+              />
+            ))}
+          </RowGrid>
+        ) : (
+          <Empty
+            title={filter === 'soon' && !q ? 'ยังไม่มีศิลปินที่มีงานใน 7 วันนี้' : 'ไม่พบศิลปินที่ตรงกับที่ค้นหา'}
+            action={{ label: 'ดูศิลปินทั้งหมด', onPress: () => { setQ(''); setFilter('all'); } }}
+          />
+        )}
+        <T size={13} color={C.sub} style={{ marginTop: 16 }}>จำนวนงานนับเฉพาะงานที่ยังไม่จบ · ศิลปินที่ยังไม่มีงานยังแสดงไว้ เผื่อมีงานใหม่</T>
+      </Page>
+    );
+  }
 
   return (
     <ScrollView
@@ -103,10 +154,10 @@ export default function Artists() {
             autoCorrect={false}
             autoCapitalize="none"
             returnKeyType="search"
-            style={{
+            style={({
               flex: 1, minWidth: 0, fontFamily: 'NotoSansThai_500Medium', fontSize: 16, color: C.ink, paddingVertical: 10,
-              ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null),
-            }}
+              outlineStyle: 'none',
+            } as unknown as TextStyle)}
           />
           {!!q && (
             <Pressable onPress={() => setQ('')} accessibilityRole="button" accessibilityLabel="ล้างคำค้น" hitSlop={8}>

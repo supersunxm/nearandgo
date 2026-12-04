@@ -12,7 +12,9 @@ import { groupOf, priceLabel, shortCategory, type EventItem } from '../../lib/ev
 import { useEvents } from '../../lib/supabase';
 import { C, POSTER } from '../../lib/theme';
 import { bkkNow, nextDate, runsOn, statusToday, thaiDate } from '../../lib/time';
-import { bundledVenues, fetchVenues, loadVenuesForBuild, venueTypeLong, type Venue } from '../../lib/venues';
+import { bundledVenues, fetchVenues, loadVenuesForBuild, snapshotVenues, venueTypeLong, type Venue } from '../../lib/venues';
+import { VenuePageWeb } from '../../components/web/PlacePageWeb';
+import { SNAPSHOT_TIME } from '../../lib/snapshot';
 import { SITE_URL } from '../../lib/detail';
 
 /** ตอนสร้างเว็บ ทำหน้าของทุกสถานที่ไว้ล่วงหน้า */
@@ -63,12 +65,15 @@ const mapsUrl = (v: Venue) =>
     ? `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name)}`;
 
+const v0 = (id: string) => snapshotVenues().find((x) => x.id === id) ?? null;
+
 export default function VenuePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
 
-  const [v, setV] = useState<Venue | null>(null);
-  const [state, setState] = useState<'loading' | 'ok' | 'missing'>('loading');
+  // เริ่มจากข้อมูลตอนสร้างเว็บ หน้าเว็บที่สร้างล่วงหน้าจึงมีเนื้อหาครบ แล้วค่อยแทนด้วยข้อมูลสด
+  const [v, setV] = useState<Venue | null>(() => snapshotVenues().find((x) => x.id === id) ?? null);
+  const [state, setState] = useState<'loading' | 'ok' | 'missing'>(() => (v0(id) ? 'ok' : 'loading'));
   const [tick, setTick] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -81,12 +86,11 @@ export default function VenuePage() {
   // เนื้อหาโหลดสดจากฐานข้อมูลทุกครั้ง (ข้อมูลตอน build ใช้แค่ทำลิงก์แชร์)
   useEffect(() => {
     let alive = true;
-    setState('loading');
     fetchVenues()
       .catch(() => bundledVenues())
       .then((list) => {
         if (!alive) return;
-        const found = list.find((x) => x.id === id) ?? null;
+        const found = list.find((x) => x.id === id) ?? v0(id);
         setV(found);
         setState(found ? 'ok' : 'missing');
       });
@@ -95,25 +99,26 @@ export default function VenuePage() {
     };
   }, [id]);
 
-  const now = useMemo(() => bkkNow(new Date(tick ?? 0)), [tick]);
+  const now = useMemo(() => bkkNow(new Date(tick ?? SNAPSHOT_TIME ?? 0)), [tick]);
+  const ready = tick != null || SNAPSHOT_TIME != null;
   const { events } = useEvents(tick == null ? null : now.date);
 
   // งานของสถานที่นี้ที่ยังไม่จบ: กำลังมีวันนี้ก่อน แล้วเรียงตามวันที่เริ่ม
   const here = useMemo(() => {
-    if (tick == null) return [];
+    if (!ready) return [];
     const rows = events
-      .filter((e) => e.venueId === id)
+      .filter((e) => e.venueId === id && e.endDate >= now.date)
       .map((e) => {
         const todayOn = runsOn(e, now.date);
         const s = todayOn ? statusToday(e, now) : null;
         const live = !!s && s.kind !== 'over';
         const d = nextDate(e, now.date);
-        return { e, live, s, d, over: todayOn && s?.kind === 'over' && !d };
+        return { e, live, s, d, today: live, over: todayOn && s?.kind === 'over' && !d };
       })
       .filter((r) => !r.over);
     rows.sort((a, b) => Number(b.live) - Number(a.live) || (a.d ?? '').localeCompare(b.d ?? '') || a.e.name.localeCompare(b.e.name, 'th'));
     return rows;
-  }, [events, id, now, tick]);
+  }, [events, id, now, ready]);
 
   const pageUrl = `${SITE_URL}/venue/${encodeURIComponent(id)}`;
   async function share() {
@@ -161,6 +166,15 @@ export default function VenuePage() {
       )}
     </View>
   );
+
+  if (Platform.OS === 'web' && state === 'ok' && v) {
+    return (
+      <>
+        {head}
+        <VenuePageWeb v={v} rows={here} now={now} onShare={share} copied={copied} onMaps={() => open(mapsUrl(v))} onWebsite={() => open(v.website)} />
+      </>
+    );
+  }
 
   if (state !== 'ok' || !v) {
     return (
