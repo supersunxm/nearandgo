@@ -2,13 +2,15 @@ import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { GenerateMetadataFunction } from 'expo-router/server';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EventRow } from '../components/EventRow';
 import { Hero } from '../components/Hero';
 import { Glass } from '../components/Glass';
 import { CrosshairIcon } from '../components/Icon';
 import { T } from '../components/T';
+import { HomeWeb } from '../components/web/HomeWeb';
+import { dx } from '../components/web/MobileOnly';
 import { GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
 import { distanceM, SIAM, type Point } from '../lib/geo';
 import { SITE_URL } from '../lib/detail';
@@ -43,7 +45,12 @@ function open(e: EventItem) {
   router.push(`/event/${encodeURIComponent(e.id)}`);
 }
 
-export default function NearMe() {
+/** เว็บใช้หน้าแบบเว็บ แอปใช้หน้าแบบเดิม */
+export default function Home() {
+  return Platform.OS === 'web' ? <HomeWeb /> : <NearMe />;
+}
+
+function NearMe() {
   const insets = useSafeAreaInsets();
   // ?at=2026-12-02T18:40 ใช้ทดสอบเวลาอื่น (เวลาไทย)
   const { at } = useLocalSearchParams<{ at?: string }>();
@@ -162,7 +169,7 @@ export default function NearMe() {
         <T size={13} color={C.sub} style={{ paddingHorizontal: 20, marginTop: -10 }}>{locError}</T>
       )}
 
-      <View style={{ paddingHorizontal: 16 }}>
+      <View {...dx({ nagCap: '1' })} style={{ paddingHorizontal: 16 }}>
         <View accessibilityRole="radiogroup" accessibilityLabel="ระยะ" style={{ flexDirection: 'row', padding: 3, borderRadius: 12, backgroundColor: C.fill }}>
           {RADII.map((r) => {
             const on = r.v === radius;
@@ -196,8 +203,13 @@ export default function NearMe() {
           </Pressable>
         </View>
       ) : (
-        <>
-          {hero && <Hero e={hero.e} meters={hero.m} radius={radius} badge={badge(hero.s)} live={hero.s.kind === 'live'} onPress={() => open(hero.e)} />}
+        <View {...dx({ nagSplit: '1' })} style={{ gap: 18 }}>
+          {hero && (
+            <View {...dx({ nagSplitSide: '1' })}>
+              <Hero e={hero.e} meters={hero.m} radius={radius} badge={badge(hero.s)} live={hero.s.kind === 'live'} onPress={() => open(hero.e)} />
+            </View>
+          )}
+          <View {...dx({ nagSplitMain: '1' })} style={{ gap: 18 }}>
 
           <View style={{ paddingHorizontal: 20, paddingTop: 6, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <T w={700} size={22} accessibilityRole="header">วันนี้ใกล้คุณ</T>
@@ -226,7 +238,7 @@ export default function NearMe() {
             })}
           </ScrollView>
 
-          <View style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 24, overflow: 'hidden' }}>
+          <View {...dx({ nagGrid: '2' })} style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 24, overflow: 'hidden' }}>
             {list.map((r, i) => (
               <EventRow
                 key={r.e.id}
@@ -257,7 +269,8 @@ export default function NearMe() {
               </View>
             )}
           </View>
-        </>
+          </View>
+        </View>
       )}
 
       <T size={12} color={C.sub} style={{ paddingHorizontal: 24, textAlign: 'center', lineHeight: 18 }}>

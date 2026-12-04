@@ -13,7 +13,9 @@ import { SITE_URL } from '../../lib/detail';
 import { groupOf, priceLabel, shortCategory } from '../../lib/events';
 import { eventsOfArtist, useSearchData, type Artist, type SearchEvent } from '../../lib/search';
 import { C, POSTER } from '../../lib/theme';
-import { bkkNow, whenText } from '../../lib/time';
+import { bkkNow, nextDate, runsOn, whenText } from '../../lib/time';
+import { ArtistPageWeb } from '../../components/web/PlacePageWeb';
+import { SNAPSHOT_TIME } from '../../lib/snapshot';
 
 /** ตอนสร้างเว็บ ทำหน้าของทุกศิลปินไว้ล่วงหน้า */
 export async function generateStaticParams(): Promise<{ id: string }[]> {
@@ -74,11 +76,12 @@ export default function ArtistPage() {
   }, []);
 
   // ข้อมูลโหลดสดทุกครั้ง (ข้อมูลตอน build ใช้แค่ทำลิงก์แชร์)
-  const now = useMemo(() => bkkNow(new Date(tick ?? 0)), [tick]);
+  // ก่อนเปิดในเบราว์เซอร์ใช้เวลาตอนสร้างเว็บ หน้าเว็บที่สร้างล่วงหน้าจึงมีตารางงานครบ
+  const now = useMemo(() => bkkNow(new Date(tick ?? SNAPSHOT_TIME ?? 0)), [tick]);
   const data = useSearchData(tick == null ? null : now.date);
   const a: Artist | null = data.artists.find((x) => x.id === id) ?? null;
   const state: 'loading' | 'ok' | 'missing' | 'offline' =
-    tick == null || data.state === 'loading' ? 'loading' : data.state === 'offline' ? 'offline' : a ? 'ok' : 'missing';
+    data.state === 'loading' ? 'loading' : data.state === 'offline' ? 'offline' : a ? 'ok' : 'missing';
 
   // งานที่ยังไม่จบ: กำลังจัด → วันนี้ → วันถัดไป
   const schedule = useMemo(() => {
@@ -89,6 +92,10 @@ export default function ArtistPage() {
   }, [a, data.events, now]);
 
   const pageUrl = `${SITE_URL}/artist/${encodeURIComponent(id)}`;
+  const webRows = useMemo(
+    () => schedule.map((x) => ({ ...x, d: runsOn(x.e, now.date) ? now.date : nextDate(x.e, now.date) })),
+    [schedule, now],
+  );
   async function share() {
     const title = a ? `${a.name} · ตารางงาน` : 'Near & GO';
     if (Platform.OS !== 'web') {
@@ -169,6 +176,20 @@ export default function ArtistPage() {
   }
 
   const img = photoFailed ? '' : photoUrl(a.profile_image_url, 900);
+
+  if (Platform.OS === 'web') {
+    const aka = a.aliases.filter((x) => x.trim() && x.trim().toLowerCase() !== a.name.trim().toLowerCase());
+    const webLinks = [
+      a.instagram_url ? { key: 'ig', label: 'Instagram', onPress: () => open(a.instagram_url!) } : null,
+      a.facebook_url ? { key: 'fb', label: 'Facebook', onPress: () => open(a.facebook_url!) } : null,
+    ].filter((x): x is { key: string; label: string; onPress: () => void } => x != null);
+    return (
+      <>
+        {head}
+        <ArtistPageWeb name={a.name} genre={a.genre} aka={aka} photo={photoUrl(a.profile_image_url, 300)} schedule={webRows} now={now} links={webLinks} onShare={share} copied={copied} />
+      </>
+    );
+  }
   const links = [
     a.instagram_url ? { key: 'ig', label: 'Instagram', url: a.instagram_url, bg: '#E1306C' } : null,
     a.facebook_url ? { key: 'fb', label: 'Facebook', url: a.facebook_url, bg: '#1877F2' } : null,

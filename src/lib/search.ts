@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { EVENTS, type EventItem } from './events';
 import { SUPABASE, toItem, type Row } from './supabase';
+import { SNAPSHOT, SNAPSHOT_DATE } from './snapshot';
 
 /** งานพร้อมข้อมูลที่ใช้ค้น (ศิลปิน ชื่อสถานที่ภาษาอังกฤษ ผู้จัด) */
 export type SearchEvent = EventItem & {
@@ -121,9 +122,26 @@ export type SearchData = {
 const bundled = (): SearchEvent[] =>
   EVENTS.map((e) => withHay({ ...e, artistIds: [], artistNames: [], venueEn: '', organizer: '', hay: { name: '', artists: '', venue: '', other: '' } }));
 
+/** ข้อมูลตอนสร้างเว็บ (snapshot) หน้าเว็บที่สร้างล่วงหน้าจึงมีเนื้อหาครบตั้งแต่แรก ถ้าไม่มีใช้ชุดที่ติดมากับแอป */
+let snapCache: SearchData | null = null;
+function fromSnapshot(): SearchData {
+  if (snapCache) return snapCache;
+  const events = (SNAPSHOT.events as FullRow[]).map(toSearch).filter((e): e is SearchEvent => e != null && e.endDate >= SNAPSHOT_DATE);
+  if (!events.length) return { events: bundled(), artists: [], venues: [], state: 'loading' };
+  const artists = SNAPSHOT.artists as Omit<Artist, 'key'>[];
+  const venues = SNAPSHOT.venues as Omit<Venue, 'key'>[];
+  snapCache = {
+    events,
+    artists: artists.map((a) => ({ ...a, aliases: a.aliases ?? [], key: norm([a.name, ...(a.aliases ?? [])].join(' ')) })),
+    venues: venues.map((v) => ({ ...v, aliases: v.aliases ?? [], key: norm([v.name_th, v.name_en ?? '', ...(v.aliases ?? []), v.id].join(' ')) })),
+    state: 'live',
+  };
+  return snapCache;
+}
+
 /** ข้อมูลทั้งหมดที่ใช้ค้น: งานที่ยังไม่จบ ศิลปิน และสถานที่ (โหลดครั้งเดียวตอนเปิดหน้า) */
 export function useSearchData(today: string | null): SearchData {
-  const [data, setData] = useState<SearchData>(() => ({ events: bundled(), artists: [], venues: [], state: 'loading' }));
+  const [data, setData] = useState<SearchData>(fromSnapshot);
   useEffect(() => {
     if (!today) return;
     let alive = true;

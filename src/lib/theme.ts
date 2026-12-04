@@ -1,12 +1,17 @@
+import { Platform } from 'react-native';
+
+// เว็บใช้หน้าตาแบบเว็บ (พื้นขาว เส้นบาง) ส่วนแอปใช้แบบเดิม
+const web = Platform.OS === 'web';
+
 export const C = {
-  bg: '#F2F2F7',
+  bg: web ? '#FFFFFF' : '#F2F2F7',
   card: '#FFFFFF',
-  ink: '#1C1C1E',
-  sub: '#6E6E73',
-  hair: '#E5E5EA',
+  ink: web ? '#16161A' : '#1C1C1E',
+  sub: web ? '#5E5E66' : '#6E6E73',
+  hair: web ? '#E6E4E0' : '#E5E5EA',
   accent: '#D9361A', // ส้มแดงของแบรนด์ (ผ่านคอนทราสต์บนพื้นขาว)
   live: '#FF5A36',
-  fill: 'rgba(118,118,128,0.12)',
+  fill: web ? '#F3F1EE' : 'rgba(118,118,128,0.12)',
 };
 
 /** โปสเตอร์สำรองตามหมวด ใช้ตอนรูปโหลดไม่ขึ้น */

@@ -11,3 +11,6 @@ export const SNAPSHOT = raw as unknown as Snapshot;
 
 /** เวลาที่ใช้วาดหน้ารอบแรก (เวลาที่ดึงข้อมูล) ให้ build กับเบราว์เซอร์ได้ผลตรงกัน */
 export const SNAPSHOT_TIME = SNAPSHOT.generatedAt ? Date.parse(SNAPSHOT.generatedAt) : null;
+
+/** วันที่ (เวลาไทย) ตอนสร้างเว็บ ใช้ตัดงานที่จบไปแล้วออกจากรายการ */
+export const SNAPSHOT_DATE = SNAPSHOT_TIME ? new Date(SNAPSHOT_TIME + 7 * 3600_000).toISOString().slice(0, 10) : '';

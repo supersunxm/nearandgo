@@ -11,6 +11,8 @@ import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, View } from 'react-native';
 import { TabBar } from '../components/TabBar';
+import { dx, ResponsiveStyle } from '../components/web/MobileOnly';
+import { SiteHeader } from '../components/web/SiteHeader';
 import { C } from '../lib/theme';
 
 export default function RootLayout() {
@@ -18,7 +20,8 @@ export default function RootLayout() {
   const path = usePathname();
   const wide = path.startsWith('/desk-7k4m2q');
   // หน้าที่ใช้หน้าตาเว็บแบบใหม่ เต็มความกว้างจอ พื้นขาว
-  const webFull = Platform.OS === 'web' && path.startsWith('/event/');
+  const web = Platform.OS === 'web';
+  const webFull = web && path.startsWith('/event/');
   const [loaded, error] = useFonts({
     NotoSansThai_400Regular,
     NotoSansThai_500Medium,
@@ -36,10 +39,15 @@ export default function RootLayout() {
         <meta name="description" content="ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม" />
       </Head>
       <StatusBar style="dark" />
-      {/* บนจอกว้าง (เดสก์ท็อป) จัดเป็นคอลัมน์กลางขนาดมือถือ */}
-      <View style={{ flex: 1, width: '100%', maxWidth: webFull ? undefined : wide ? 1180 : 520, alignSelf: 'center' }}>
+      {web && <ResponsiveStyle />}
+      {/* เว็บ (ทั้งคอมและมือถือ): แถบเมนูเว็บด้านบน ไม่มีแถบล่างแบบแอป */}
+      {web && !wide && !webFull && <SiteHeader />}
+      <View
+        {...(web && !wide && !webFull ? dx({ nagCol: '1' }) : {})}
+        style={{ flex: 1, width: '100%', maxWidth: webFull || web ? (wide ? 1180 : undefined) : 520, alignSelf: 'center' }}
+      >
         <Slot />
-        <TabBar />
+        {!web && <TabBar />}
       </View>
     </View>
   );

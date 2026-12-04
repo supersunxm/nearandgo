@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '../lib/theme';
 import { Glass } from './Glass';
+import { dx } from './web/MobileOnly';
 import { MapIcon, MusicIcon, NearIcon, SearchIcon, VenueIcon } from './Icon';
 import { T } from './T';
 
@@ -20,7 +21,8 @@ export function TabBar() {
   // หน้ารายละเอียดงานมีแถบปุ่มของตัวเองแทน
   if (path.startsWith('/event/') || path.startsWith('/venue/') || path.startsWith('/desk-7k4m2q')) return null;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom, flexDirection: 'row', gap: 10 }}>
+    // จอคอมซ่อนแถบนี้ (ใช้เมนูด้านบนแทน)
+    <View {...dx({ nagNarrow: '1' })} pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom, flexDirection: 'row', gap: 10 }}>
       <Glass style={{ flex: 1, height: 62 }}>
         <View accessibilityRole="tablist" style={{ flex: 1, flexDirection: 'row', padding: 5 }}>
           {TABS.map(({ href, label, Icon }) => {
