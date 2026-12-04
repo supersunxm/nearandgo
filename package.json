@@ -13,6 +13,7 @@
     "expo-location": "~58.0.23",
     "expo-router": "~58.0.33",
     "expo-status-bar": "~58.0.5",
+    "maplibre-gl": "^5.24.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -32,13 +33,14 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "data": "node scripts/csv-to-json.mjs",
-    "build:web": "expo export --platform web",
+    "build:web": "node scripts/snapshot.mjs && expo export --platform web",
     "typecheck": "tsc --noEmit",
     "db:seed-file": "node scripts/db/seed-to-import.mjs",
     "db:check": "node scripts/db/import.mjs",
     "db:import": "node scripts/db/import.mjs --apply",
     "db:merge-master": "node scripts/db/merge-master.mjs",
-    "db:sheet": "node scripts/db/sheet-to-csv.mjs"
+    "db:sheet": "node scripts/db/sheet-to-csv.mjs",
+    "snapshot": "node scripts/snapshot.mjs"
   },
   "private": true
 }

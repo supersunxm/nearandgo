@@ -2,7 +2,21 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npx expo export --platform web",
+  "buildCommand": "npm run build:web",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/event/:id",
+      "destination": "/event/[id]"
+    },
+    {
+      "source": "/venue/:id",
+      "destination": "/venue/[id]"
+    },
+    {
+      "source": "/artist/:id",
+      "destination": "/artist/[id]"
+    }
+  ]
 }

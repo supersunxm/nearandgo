@@ -67,3 +67,16 @@ export function minsText(m: number) {
   const r = m % 60;
   return r ? `${h} ชม. ${r} นาที` : `${h} ชม.`;
 }
+
+/** ข้อความเวลาแบบสั้นของงาน เทียบกับตอนนี้ (order ใช้เรียง: กำลังจัด → วันนี้ → วันถัดไป) */
+export function whenText(e: EventItem, now: BkkNow): { text: string; live: boolean; order: string } {
+  if (runsOn(e, now.date)) {
+    const s = statusToday(e, now);
+    if (s.kind === 'live') return { text: s.text, live: true, order: '0' };
+    if (s.kind === 'later') return { text: `วันนี้ ${s.text}`, live: false, order: '1' };
+    if (s.kind === 'allday') return { text: s.text, live: false, order: '0' };
+  }
+  const d = nextDate(e, now.date);
+  if (!d) return { text: `ถึง ${thaiDate(e.endDate)}`, live: false, order: '9' };
+  return { text: `${thaiDate(d)}${e.startTime ? ` ${e.startTime}` : ''}`, live: false, order: `2${d}` };
+}
