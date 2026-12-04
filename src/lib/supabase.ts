@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { EVENTS, type EventItem } from './events';
-import { SNAPSHOT } from './snapshot';
+import { SNAPSHOT, SNAPSHOT_DATE } from './snapshot';
 
 // กุญแจแบบ publishable เปิดเผยได้ (อ่านได้เฉพาะงานที่ "แสดง" ตามกฎในฐานข้อมูล)
 // เปลี่ยนได้ด้วยตัวแปร EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_KEY
@@ -76,7 +76,8 @@ export async function fetchEvents(today: string): Promise<EventItem[]> {
 let initial: EventItem[] | null = null;
 export function initialEvents(): EventItem[] {
   if (!initial) {
-    const snap = (SNAPSHOT.events as Row[]).map(toItem).filter((e): e is EventItem => e != null);
+    // snapshot เก็บงานย้อนหลังไว้ทำหน้างานเก่า แต่รายการแสดงเฉพาะงานที่ยังไม่จบ
+    const snap = (SNAPSHOT.events as Row[]).map(toItem).filter((e): e is EventItem => e != null && e.endDate >= SNAPSHOT_DATE);
     initial = snap.length ? snap : EVENTS;
   }
   return initial;

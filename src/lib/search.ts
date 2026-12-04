@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { EVENTS, type EventItem } from './events';
 import { SUPABASE, toItem, type Row } from './supabase';
-import { SNAPSHOT } from './snapshot';
+import { SNAPSHOT, SNAPSHOT_DATE } from './snapshot';
 
 /** งานพร้อมข้อมูลที่ใช้ค้น (ศิลปิน ชื่อสถานที่ภาษาอังกฤษ ผู้จัด) */
 export type SearchEvent = EventItem & {
@@ -126,7 +126,7 @@ const bundled = (): SearchEvent[] =>
 let snapCache: SearchData | null = null;
 function fromSnapshot(): SearchData {
   if (snapCache) return snapCache;
-  const events = (SNAPSHOT.events as FullRow[]).map(toSearch).filter((e): e is SearchEvent => e != null);
+  const events = (SNAPSHOT.events as FullRow[]).map(toSearch).filter((e): e is SearchEvent => e != null && e.endDate >= SNAPSHOT_DATE);
   if (!events.length) return { events: bundled(), artists: [], venues: [], state: 'loading' };
   const artists = SNAPSHOT.artists as Omit<Artist, 'key'>[];
   const venues = SNAPSHOT.venues as Omit<Venue, 'key'>[];
