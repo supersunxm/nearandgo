@@ -6,6 +6,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../components/Glass';
 import { CrosshairIcon, SearchIcon } from '../components/Icon';
+import { dx } from '../components/web/MobileOnly';
 import { T } from '../components/T';
 import { distText, distanceM, type Point } from '../lib/geo';
 import { useEvents } from '../lib/supabase';
@@ -121,7 +122,7 @@ export default function Venues() {
 
       {!!locError && <T size={13} color={C.sub} style={{ paddingHorizontal: 20, marginTop: -6 }}>{locError}</T>}
 
-      <View style={{ paddingHorizontal: 16 }}>
+      <View {...dx({ nagCap: '1' })} style={{ paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 14, backgroundColor: C.fill }}>
           <SearchIcon size={18} color={C.sub} />
           <TextInput
@@ -159,7 +160,7 @@ export default function Venues() {
         })}
       </ScrollView>
 
-      <View style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 24, overflow: 'hidden' }}>
+      <View {...dx({ nagGrid: '3' })} style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 24, overflow: 'hidden' }}>
         {list.map(({ v, n, today, m }, i) => (
           <Pressable
             key={v.id}

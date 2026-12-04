@@ -6,6 +6,7 @@ import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArtistPhoto } from '../components/ArtistPhoto';
 import { MusicIcon, SearchIcon, VenueIcon } from '../components/Icon';
+import { dx } from '../components/web/MobileOnly';
 import { T } from '../components/T';
 import { SITE_URL } from '../lib/detail';
 import { GROUPS, groupOf, priceLabel, shortCategory, VENUE_TH, type GroupId } from '../lib/events';
@@ -240,6 +241,7 @@ export default function SearchScreen() {
       {/* ช่องค้นหาติดด้านบนตอนเลื่อน ใช้พื้นทึบ (ไม่ใช้กระจกเบลอ) */}
       <View style={{ backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10 }}>
         <View
+          {...dx({ nagCap: 'in' })}
           style={{
             flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingLeft: 14, paddingRight: 6,
             borderRadius: 14, backgroundColor: C.card, borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)',
@@ -284,7 +286,7 @@ export default function SearchScreen() {
 
       <View style={{ gap: 14 }}>
         {/* ตัวกรอง: ช่วงวัน + หมวด */}
-        <View style={{ paddingHorizontal: 16 }}>
+        <View {...dx({ nagCap: '1' })} style={{ paddingHorizontal: 16 }}>
           <View accessibilityRole="radiogroup" accessibilityLabel="ช่วงวัน" style={{ flexDirection: 'row', padding: 3, borderRadius: 12, backgroundColor: C.fill }}>
             {WHENS.map((w) => {
               const on = w.v === when;
@@ -410,7 +412,7 @@ export default function SearchScreen() {
               <T size={14} color={C.sub}>{browse.soon.length} งาน</T>
             </View>
             {browse.soon.length ? (
-              <View style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 24, overflow: 'hidden', marginTop: -6 }}>
+              <View {...dx({ nagGrid: '2' })} style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 24, overflow: 'hidden', marginTop: -6 }}>
                 {(more.events ? browse.soon : browse.soon.slice(0, 10)).map((x, i, arr) => (
                   <SearchRow key={x.e.id} e={x.e} w={x.w} t={[]} last={i === arr.length - 1 && (more.events || browse.soon.length <= 10)} onPress={() => openEvent(x.e, q)} />
                 ))}
@@ -438,7 +440,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   return (
     <View style={{ gap: 6 }}>
       <T w={600} size={13} color={C.sub} style={{ paddingHorizontal: 32 }}>{title}</T>
-      <View style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 20, overflow: 'hidden' }}>{children}</View>
+      <View {...dx({ nagGrid: '2' })} style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 20, overflow: 'hidden' }}>{children}</View>
     </View>
   );
 }
@@ -569,7 +571,7 @@ function ListRow({ tile, tileColor, round, title, sub, dim, last, onPress }: { t
 
 function MoreRow({ n, onPress }: { n: number; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 46, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderColor: C.hair, backgroundColor: pressed ? '#F7F7FA' : C.card })}>
+    <Pressable {...dx({ nagFull: '1' })} onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 46, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderColor: C.hair, backgroundColor: pressed ? '#F7F7FA' : C.card })}>
       <T w={600} size={15} color={C.accent}>ดูทั้งหมด {n}</T>
     </Pressable>
   );

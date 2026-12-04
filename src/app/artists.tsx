@@ -4,6 +4,7 @@ import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArtistPhoto } from '../components/ArtistPhoto';
 import { SearchIcon } from '../components/Icon';
+import { dx } from '../components/web/MobileOnly';
 import { T } from '../components/T';
 import { GENRE_GROUPS } from '../lib/artists';
 import { eventsOfArtist, scoreKey, terms, useSearchData, type Artist, type SearchEvent } from '../lib/search';
@@ -90,7 +91,7 @@ export default function Artists() {
         </T>
       </View>
 
-      <View style={{ paddingHorizontal: 16 }}>
+      <View {...dx({ nagCap: '1' })} style={{ paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 14, backgroundColor: C.fill }}>
           <SearchIcon size={18} color={C.sub} />
           <TextInput
@@ -139,7 +140,7 @@ export default function Artists() {
           <T size={15} color={C.sub} style={{ textAlign: 'center' }}>โหลดรายชื่อศิลปินไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง</T>
         </View>
       ) : (
-        <View style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 24, overflow: 'hidden' }}>
+        <View {...dx({ nagGrid: '3' })} style={{ marginHorizontal: 16, backgroundColor: C.card, borderRadius: 24, overflow: 'hidden' }}>
           {list.map((r, i) => (
             <Row key={r.a.id} a={r.a} n={r.list.length} next={r.next} last={i === list.length - 1} />
           ))}
