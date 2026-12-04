@@ -51,3 +51,6 @@ export const TicketIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
 export const ExternalIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
   <Svg {...base(size, color)} strokeWidth={2.4}><Path d="M7 17 17 7M9 7h8v8" /></Svg>
 );
+export const ExpandIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2.2}><Path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></Svg>
+);
