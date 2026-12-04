@@ -418,9 +418,9 @@ export default function EventPage() {
             onPress={() => open(mapsUrl(e))}
             accessibilityRole="link"
             accessibilityLabel={`นำทางไป ${venue} ด้วย Google Maps`}
-            style={{ flex: 1.4, minHeight: 52, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: C.accent }}
+            style={{ flex: 1.4, minHeight: 52, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: C.lime }}
           >
-            <T w={700} size={16} color="#FFFFFF">นำทาง</T>
+            <T w={700} size={16} color={C.ink}>นำทาง</T>
           </Pressable>
         </Glass>
       </View>

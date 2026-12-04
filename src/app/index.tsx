@@ -159,8 +159,8 @@ function NearMe() {
           accessibilityLabel={here.label !== 'สยาม' ? 'กลับไปใช้ BTS สยาม' : 'ใช้ตำแหน่งของฉัน'}
           accessibilityState={{ selected: here.label !== 'สยาม' }}
         >
-          <Glass style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', ...(here.label !== 'สยาม' ? { backgroundColor: C.accent } : null) }}>
-            <CrosshairIcon color={here.label !== 'สยาม' ? '#FFFFFF' : C.accent} />
+          <Glass style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', ...(here.label !== 'สยาม' ? { backgroundColor: C.lime } : null) }}>
+            <CrosshairIcon color={C.ink} />
           </Glass>
         </Pressable>
       </View>
