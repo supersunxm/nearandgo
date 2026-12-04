@@ -47,7 +47,8 @@
         {
           "locationWhenInUsePermission": "ใช้ตำแหน่งเพื่อแสดงงานที่อยู่ใกล้คุณ (ไม่ส่งตำแหน่งขึ้นเซิร์ฟเวอร์)"
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ],
     "scheme": "nearandgo",
     "experiments": {
