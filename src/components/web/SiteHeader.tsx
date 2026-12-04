@@ -1,38 +1,123 @@
-import { Link, usePathname } from 'expo-router';
-import { View } from 'react-native';
+import { Link, router, usePathname } from 'expo-router';
+import { useState } from 'react';
+import { Platform, ScrollView, TextInput, View, type TextStyle } from 'react-native';
+import { SearchIcon } from '../Icon';
 import { T } from '../T';
+import { dx, NarrowOnly, WideOnly } from './MobileOnly';
 import { W } from './theme';
 
 const NAV = [
-  { href: '/', label: 'วันนี้' },
+  { href: '/', label: 'งานวันนี้' },
   { href: '/venues', label: 'ห้าง & สถานที่' },
   { href: '/artists', label: 'ศิลปิน' },
   { href: '/map', label: 'แผนที่' },
-  { href: '/search', label: 'ค้นหา' },
 ] as const;
 
-/** แถบบนสุดของเว็บ (จอคอมและมือถือ) ลิงก์เป็น <a> จริง Google ตามไปหน้าอื่นได้ */
+const isOn = (href: string, path: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href.replace(/s$/, '')}/`) || path.startsWith(`${href}/`);
+
+/** แท็บเมนู 1 อัน: หน้าที่เปิดอยู่มีเส้นใต้สีเข้ม */
+function Tab({ href, label, on, tall }: { href: string; label: string; on: boolean; tall?: boolean }) {
+  return (
+    <Link href={href} {...dx({ nagBlock: '1' })} aria-current={on ? 'page' : undefined}>
+      <View
+        style={{
+          height: tall ? 64 : 44, justifyContent: 'center', paddingHorizontal: 2,
+          borderBottomWidth: 3, borderColor: on ? W.ink : 'transparent',
+        }}
+      >
+        <T w={on ? 700 : 500} size={15} color={on ? W.ink : W.sub} numberOfLines={1}>{label}</T>
+      </View>
+    </Link>
+  );
+}
+
+function Logo() {
+  return (
+    <Link href="/" accessibilityLabel="Near & GO หน้าแรก">
+      <T w={800} size={22} style={{ letterSpacing: -0.4 }}>
+        Near<T w={800} size={22} color={W.accent}>&</T>GO
+      </T>
+    </Link>
+  );
+}
+
+/**
+ * แถบบนสุดของเว็บ ลิงก์เป็น <a> จริง Google ตามไปหน้าอื่นได้
+ * จอคอม: โลโก้ · แท็บ · ช่องค้นหา ในแถวเดียว
+ * มือถือ: โลโก้ + ปุ่มค้นหา แล้วแท็บเป็นแถวเดียวเลื่อนซ้ายขวาได้
+ */
 export function SiteHeader() {
   const path = usePathname();
+  const [q, setQ] = useState('');
+  const onSearch = path.startsWith('/search');
+  const go = () => {
+    const s = q.trim();
+    router.push(s ? `/search?q=${encodeURIComponent(s)}` : '/search');
+    setQ('');
+  };
+
   return (
     <View role="banner" style={{ borderBottomWidth: 1, borderColor: W.line, backgroundColor: W.bg }}>
-      <View style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter, paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 26, rowGap: 6 }}>
-        <Link href="/" accessibilityLabel="Near & GO หน้าแรก">
-          <T w={800} size={22} style={{ letterSpacing: -0.4 }}>
-            Near<T w={800} size={22} color={W.accent}>&</T>GO
-          </T>
-        </Link>
-        <View role="navigation" aria-label="เมนูหลัก" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 4 }}>
-          {NAV.map((n) => {
-            const on = n.href === '/' ? path === '/' : path.startsWith(n.href);
-            return (
-              <Link key={n.href} href={n.href}>
-                <T w={on ? 700 : 500} size={15} color={on ? W.accent : W.ink} style={{ lineHeight: 32 }}>{n.label}</T>
-              </Link>
-            );
-          })}
+      <View style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 32, minHeight: 56 }}>
+          <Logo />
+          <WideOnly style={{ flexDirection: 'row', gap: 26, alignSelf: 'stretch' }}>
+            <View role="navigation" aria-label="เมนูหลัก" style={{ flexDirection: 'row', gap: 26 }}>
+              {NAV.map((n) => <Tab key={n.href} href={n.href} label={n.label} on={isOn(n.href, path)} tall />)}
+            </View>
+          </WideOnly>
+          <View style={{ flex: 1 }} />
+
+          {/* จอคอม: พิมพ์ค้นหาได้จากทุกหน้า (หน้าค้นหามีช่องของตัวเองแล้ว) */}
+          {!onSearch && (
+            <WideOnly>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, width: 300, height: 42, paddingHorizontal: 14, borderRadius: 10, backgroundColor: W.soft }}>
+                <SearchIcon size={17} color={W.sub} />
+                <TextInput
+                  value={q}
+                  onChangeText={setQ}
+                  onSubmitEditing={go}
+                  placeholder="ค้นหางาน ศิลปิน ห้าง"
+                  placeholderTextColor={W.sub}
+                  accessibilityLabel="ค้นหางาน ศิลปิน หรือสถานที่"
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                  returnKeyType="search"
+                  enterKeyHint="search"
+                  style={{
+                    flex: 1, minWidth: 0, height: '100%', fontFamily: 'NotoSansThai_400Regular', fontSize: 15, color: W.ink,
+                    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null),
+                  }}
+                />
+              </View>
+            </WideOnly>
+          )}
+
+          {/* มือถือ: ปุ่มไปหน้าค้นหา */}
+          <NarrowOnly>
+            <Link href="/search" {...dx({ nagBlock: '1' })} accessibilityLabel="ค้นหา">
+              <View
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 12, borderRadius: 10,
+                  borderWidth: 1.5, borderColor: onSearch ? W.ink : W.line, backgroundColor: onSearch ? W.soft : W.bg,
+                }}
+              >
+                <SearchIcon size={16} color={W.ink} />
+                <T w={600} size={14}>ค้นหา</T>
+              </View>
+            </Link>
+          </NarrowOnly>
         </View>
       </View>
+
+      <NarrowOnly>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: W.gutter, gap: 22 }}>
+          <View role="navigation" aria-label="เมนูหลัก" style={{ flexDirection: 'row', gap: 22 }}>
+            {NAV.map((n) => <Tab key={n.href} href={n.href} label={n.label} on={isOn(n.href, path)} />)}
+          </View>
+        </ScrollView>
+      </NarrowOnly>
     </View>
   );
 }

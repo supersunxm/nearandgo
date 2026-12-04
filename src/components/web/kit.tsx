@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle, type ViewStyle } from 'react-native';
 import { groupOf, priceLabel, VENUE_TH, type EventItem } from '../../lib/events';
 import { POSTER } from '../../lib/theme';
+import { SearchIcon } from '../Icon';
 import { T } from '../T';
 import { dx } from './MobileOnly';
 import { W } from './theme';
@@ -136,8 +137,8 @@ export function SearchBox({ value, onChange, placeholder, label, onSubmit, input
   value: string; onChange: (s: string) => void; placeholder: string; label: string; onSubmit?: () => void; inputRef?: React.ComponentProps<typeof TextInput>['ref'];
 }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1.5, borderColor: W.ink, backgroundColor: W.bg, maxWidth: 640 }}>
-      <T size={18} color={W.sub}>⌕</T>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1.5, borderColor: W.ink, backgroundColor: W.bg, maxWidth: 720 }}>
+      <SearchIcon size={18} color={W.sub} />
       <TextInput
         ref={inputRef}
         value={value}
