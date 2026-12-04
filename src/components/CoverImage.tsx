@@ -56,15 +56,15 @@ export function CoverImage({ uri, alt, bg, style, children, buttonBottom = 12 }:
           onPress={() => setOpen(false)}
           accessibilityRole="button"
           accessibilityLabel="ปิดภาพ"
-          style={{ flex: 1, backgroundColor: 'rgba(24,24,27,0.55)', alignItems: 'center', justifyContent: 'center', padding: 20 }}
+          style={{ flex: 1, backgroundColor: 'rgba(24,24,27,0.55)', alignItems: 'center', justifyContent: 'center', padding: 32 }}
         >
           {/* กดที่ตัวภาพไม่ปิด */}
           <Pressable
             onPress={() => {}}
             accessible={false}
-            style={{ width: '100%', maxWidth: 560, borderRadius: 20, backgroundColor: '#FFFFFF', padding: 10, boxShadow: '0 24px 60px rgba(0,0,0,0.35)' }}
+            style={{ width: '100%', maxWidth: 400, borderRadius: 20, backgroundColor: '#FFFFFF', padding: 10, boxShadow: '0 24px 60px rgba(0,0,0,0.35)' }}
           >
-            <Image source={uri} contentFit="contain" style={{ width: '100%', height: Math.min(560, height * 0.6), borderRadius: 12, backgroundColor: '#F0EDE6' }} accessibilityLabel={`ภาพเต็ม ${alt}`} />
+            <Image source={uri} contentFit="contain" style={{ width: '100%', height: Math.min(360, height * 0.42), borderRadius: 12, backgroundColor: '#F0EDE6' }} accessibilityLabel={`ภาพเต็ม ${alt}`} />
             <Pressable
               onPress={() => setOpen(false)}
               accessibilityRole="button"
