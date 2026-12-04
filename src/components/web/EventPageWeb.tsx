@@ -182,13 +182,13 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
                     ))}
                     {calendar.map((c) => (
                       <View key={c.d} style={{ width: `${100 / 7}%`, padding: 3 }}>
-                        <View style={{ borderRadius: 8, paddingVertical: 7, backgroundColor: c.today ? W.accent : c.on ? W.soft : 'transparent' }}>
-                          <T w={c.today ? 700 : 500} size={14} color={c.today ? '#FFFFFF' : c.on ? W.ink : '#B5B2AC'} style={{ textAlign: 'center' }}>{c.n}</T>
+                        <View style={{ borderRadius: 8, paddingVertical: 7, backgroundColor: c.today ? W.lime : c.on ? W.soft : 'transparent' }}>
+                          <T w={c.today ? 700 : 500} size={14} color={c.today ? W.ink : c.on ? W.ink : '#B5B2AC'} style={{ textAlign: 'center' }}>{c.n}</T>
                         </View>
                       </View>
                     ))}
                   </View>
-                  <T size={13} color={W.sub}>สีเทา = วันที่งานเปิด{today ? ' · สีส้ม = วันนี้' : ''}</T>
+                  <T size={13} color={W.sub}>สีเทา = วันที่งานเปิด{today ? ' · สีไลม์ = วันนี้' : ''}</T>
                 </Section>
               ) : e.times.length > 1 ? (
                 <Section title="รอบทั้งหมด">
@@ -318,14 +318,14 @@ function BigButton({ children, onPress, primary }: { children: ReactNode; onPres
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 14,
-        backgroundColor: primary ? W.accent : hovered ? W.soft : W.bg,
-        borderWidth: primary ? 0 : 1.5,
+        backgroundColor: primary ? W.ink : hovered ? W.wash : W.card,
+        borderWidth: 1.5,
         borderColor: W.ink,
         opacity: primary && hovered ? 0.9 : 1,
       };
       }}
     >
-      <T w={600} size={16} color={primary ? '#FFFFFF' : W.ink} style={{ textAlign: 'center' }}>{children}</T>
+      <T w={600} size={16} color={primary ? W.lime : W.ink} style={{ textAlign: 'center' }}>{children}</T>
     </Pressable>
   );
 }

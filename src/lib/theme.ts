@@ -4,14 +4,14 @@ import { Platform } from 'react-native';
 const web = Platform.OS === 'web';
 
 export const C = {
-  bg: web ? '#FFFFFF' : '#F2F2F7',
+  bg: web ? '#FAF8F5' : '#F2F2F7',
   card: '#FFFFFF',
-  ink: web ? '#16161A' : '#1C1C1E',
-  sub: web ? '#5E5E66' : '#6E6E73',
-  hair: web ? '#E6E4E0' : '#E5E5EA',
-  accent: '#D9361A', // ส้มแดงของแบรนด์ (ผ่านคอนทราสต์บนพื้นขาว)
+  ink: web ? '#18181B' : '#1C1C1E',
+  sub: web ? '#5F5F66' : '#6E6E73',
+  hair: web ? '#E7E3DA' : '#E5E5EA',
+  accent: web ? '#18181B' : '#D9361A', // เว็บ: ตัวอักษรเน้นใช้ ink (สีไลม์ใช้เป็นพื้น) แอปใช้สีเดิมไปก่อน
   live: '#FF5A36',
-  fill: web ? '#F3F1EE' : 'rgba(118,118,128,0.12)',
+  fill: web ? '#F0EDE6' : 'rgba(118,118,128,0.12)',
 };
 
 /** โปสเตอร์สำรองตามหมวด ใช้ตอนรูปโหลดไม่ขึ้น */
