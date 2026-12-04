@@ -6,11 +6,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../../components/Glass';
+import { JsonLd } from '../../components/JsonLd';
+import { EventPageWeb } from '../../components/web/EventPageWeb';
 import { BackIcon, CalendarIcon, ExternalIcon, MusicIcon, PersonIcon, PriceIcon, ShareIcon, TicketIcon, TrainIcon, VenueIcon } from '../../components/Icon';
 import { T } from '../../components/T';
 import { groupOf, priceLabel, VENUE_TH } from '../../lib/events';
-import { norm } from '../../lib/search';
-import { bundledDetail, fetchDetail, loadAllForBuild, SITE_URL, type EventDetail } from '../../lib/detail';
+import { bundledDetail, fetchDetail, loadAllForBuild, SITE_URL, snapshotDetail, type EventDetail } from '../../lib/detail';
+import { daysBetween, eventJsonLd, host, mapsUrl, mergeArtists, open, timeText, whenShort } from '../../lib/eventView';
 import { C, POSTER } from '../../lib/theme';
 import { bkkNow, minsText, runsOn, statusToday, thaiDate } from '../../lib/time';
 
@@ -37,6 +39,7 @@ export const generateMetadata: GenerateMetadataFunction = async (_req, params) =
   return {
     title: `${e.name} · Near & GO`,
     description,
+    alternates: { canonical: url },
     openGraph: {
       title: e.name,
       description,
@@ -50,73 +53,13 @@ export const generateMetadata: GenerateMetadataFunction = async (_req, params) =
   };
 };
 
-const host = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return '';
-  }
-};
-
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400_000);
-
-/**
- * รายชื่อศิลปินของงาน: คนที่ผูกกับฐานข้อมูลแล้วกดไปหน้าศิลปินได้
- * ชื่อจากต้นทางที่ยังไม่ผูก (ไม่ตรงกับใครในฐานข้อมูล) แสดงเป็นข้อความเฉยๆ ตามลำดับเดิม
- */
-function mergeArtists(names: string[], linked: { id: string; name: string }[]): { name: string; id?: string }[] {
-  const used = new Set<string>();
-  const out: { name: string; id?: string }[] = [];
-  for (const n of names.flatMap((x) => x.split(/\s*[;,]\s*/)).filter(Boolean)) {
-    const k = norm(n);
-    const hit = linked.find((a) => !used.has(a.id) && k && (norm(a.name) === k || norm(a.name).includes(k) || k.includes(norm(a.name))));
-    if (hit) {
-      used.add(hit.id);
-      out.push({ name: hit.name, id: hit.id });
-    } else out.push({ name: n });
-  }
-  for (const a of linked) if (!used.has(a.id)) out.push({ name: a.name, id: a.id });
-  // กันชื่อซ้ำ
-  return out.filter((x, i) => out.findIndex((y) => y.name === x.name) === i);
-}
-
-function timeText(start: string | null, end: string | null) {
-  if (start && end) return `${start} – ${end === '00:00' ? '24:00' : end}`;
-  if (start) return `เริ่ม ${start}`;
-  if (end) return `ถึง ${end}`;
-  return 'ต้นทางไม่ระบุเวลา';
-}
-
-/** ข้อความวันเวลาแบบสั้น ใช้ในคำอธิบายลิงก์แชร์ */
-function whenShort(e: EventDetail) {
-  const first = e.times[0];
-  const last = e.times[e.times.length - 1];
-  if (!first) return '';
-  const range = first.start_date === last.end_date ? thaiDate(first.start_date) : `${thaiDate(first.start_date)} – ${thaiDate(last.end_date)}`;
-  return first.start_time ? `${range} ${first.start_time}` : range;
-}
-
-function mapsUrl(e: EventDetail) {
-  const place = VENUE_TH[e.venueId] ?? e.venue;
-  if (e.lat != null && e.lng != null) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}`;
-  }
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
-}
-
-function open(url: string) {
-  if (!url) return;
-  if (Platform.OS === 'web') window.open(url, '_blank', 'noopener');
-  else Linking.openURL(url);
-}
-
 export default function EventPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
 
-  // เนื้อหาบนหน้าโหลดสดจากฐานข้อมูลทุกครั้ง (ข้อมูลตอน build ใช้แค่ทำลิงก์แชร์)
-  const [e, setE] = useState<EventDetail | null>(null);
-  const [state, setState] = useState<'loading' | 'ok' | 'missing'>('loading');
+  // วาดรอบแรกจากข้อมูลตอนสร้างเว็บ (Google จึงเห็นเนื้อหาครบ) แล้วโหลดข้อมูลสดมาแทนที่
+  const [e, setE] = useState<EventDetail | null>(() => snapshotDetail(id));
+  const [state, setState] = useState<'loading' | 'ok' | 'missing'>(() => (snapshotDetail(id) ? 'ok' : 'loading'));
   const [tick, setTick] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -128,7 +71,9 @@ export default function EventPage() {
 
   useEffect(() => {
     let alive = true;
-    setState('loading');
+    const first = snapshotDetail(id);
+    setE(first);
+    setState(first ? 'ok' : 'loading');
     fetchDetail(id)
       .then((d) => {
         if (!alive) return;
@@ -137,7 +82,7 @@ export default function EventPage() {
       })
       .catch(() => {
         if (!alive) return;
-        const d = bundledDetail(id);
+        const d = first ?? bundledDetail(id);
         setE(d);
         setState(d ? 'ok' : 'missing');
       });
@@ -227,6 +172,17 @@ export default function EventPage() {
     );
   }
 
+  // เว็บใช้หน้าตาแบบใหม่ (ดีไซน์ Liquid Glass เดิมเก็บไว้ใช้กับแอป)
+  if (Platform.OS === 'web') {
+    return (
+      <View style={{ flex: 1 }}>
+        {head}
+        <JsonLd data={eventJsonLd(e, pageUrl)} />
+        <EventPageWeb e={e} now={now} pageUrl={pageUrl} onShare={share} copied={copied} />
+      </View>
+    );
+  }
+
   const label = priceLabel(e);
   // มีช่วงราคา แสดงต่ำสุด–สูงสุด
   const price =
@@ -293,6 +249,7 @@ export default function EventPage() {
   return (
     <View style={{ flex: 1 }}>
       {head}
+      <JsonLd data={eventJsonLd(e, pageUrl)} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
         <View style={{ height: 420, backgroundColor: POSTER[groupOf(e)] }}>
           <Image

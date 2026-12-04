@@ -1,4 +1,5 @@
 import { EVENTS, type EventItem } from './events';
+import { SNAPSHOT } from './snapshot';
 import { SUPABASE, toItem, type Row, type Time } from './supabase';
 
 /** ข้อมูลเต็มของงานหนึ่งงาน สำหรับหน้ารายละเอียด */
@@ -55,21 +56,17 @@ export async function fetchDetail(id: string): Promise<EventDetail | null> {
 }
 
 /**
- * ตอนสร้างเว็บ (build) ดึงทุกงานมาเก็บไว้ เพื่อทำหน้าของแต่ละงานล่วงหน้า
- * พร้อมชื่อและรูปปกสำหรับลิงก์แชร์ ถ้าดึงไม่ได้ใช้ชุดที่ติดมากับแอป
+ * ทุกงานจากข้อมูลตอนสร้างเว็บ (snapshot) ใช้ทำหน้าของแต่ละงานล่วงหน้า
+ * และวาดเนื้อหารอบแรกของหน้า ถ้า snapshot ว่าง ใช้ชุดที่ติดมากับแอป
  */
 let buildCache: Map<string, EventDetail> | null = null;
 
-export async function loadAllForBuild(): Promise<Map<string, EventDetail>> {
+export function snapshotDetails(): Map<string, EventDetail> {
   if (buildCache) return buildCache;
   const map = new Map<string, EventDetail>();
-  try {
-    for (const r of await query('select=*')) {
-      const d = toDetail(r);
-      if (d) map.set(d.id, d);
-    }
-  } catch {
-    // ฐานข้อมูลติดต่อไม่ได้ตอน build
+  for (const r of SNAPSHOT.events) {
+    const d = toDetail(r);
+    if (d) map.set(d.id, d);
   }
   if (!map.size) {
     for (const e of EVENTS) {
@@ -79,4 +76,10 @@ export async function loadAllForBuild(): Promise<Map<string, EventDetail>> {
   }
   buildCache = map;
   return map;
+}
+
+export const snapshotDetail = (id: string) => snapshotDetails().get(id) ?? null;
+
+export async function loadAllForBuild(): Promise<Map<string, EventDetail>> {
+  return snapshotDetails();
 }
