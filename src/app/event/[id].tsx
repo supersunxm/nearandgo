@@ -77,8 +77,10 @@ export default function EventPage() {
     fetchDetail(id)
       .then((d) => {
         if (!alive) return;
-        setE(d);
-        setState(d ? 'ok' : 'missing');
+        // ถ้าหาในฐานข้อมูลไม่เจอ แต่มีข้อมูลที่ติดมากับหน้า/แอป ก็แสดงอันนั้นไปก่อน
+        const shown = d ?? first ?? bundledDetail(id);
+        setE(shown);
+        setState(shown ? 'ok' : 'missing');
       })
       .catch(() => {
         if (!alive) return;

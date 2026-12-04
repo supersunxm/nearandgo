@@ -51,7 +51,10 @@ async function query(q: string): Promise<Row[]> {
 
 /** งานเดียวตามรหัส (เช่น BKK-2612-013) คืน null ถ้าไม่มีหรือถูกซ่อน */
 export async function fetchDetail(id: string): Promise<EventDetail | null> {
-  const rows = await query(`select=*&external_id=eq.${encodeURIComponent(id)}&limit=1`);
+  // งานที่ไม่มีรหัสภายนอก (external_id) ใช้รหัสในฐานข้อมูล (uuid) เป็นลิงก์แทน จึงต้องหาได้ทั้งสองแบบ
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const v = encodeURIComponent(id);
+  const rows = await query(`select=*&${uuid ? `or=(external_id.eq.${v},id.eq.${v})` : `external_id=eq.${v}`}&limit=1`);
   return rows[0] ? toDetail(rows[0]) : null;
 }
 
