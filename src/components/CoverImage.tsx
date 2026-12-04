@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ExpandIcon } from './Icon';
 import { T } from './T';
 
@@ -20,11 +19,11 @@ type Props = {
 
 /**
  * รูปปกงาน (ครอปให้พอดีกรอบ) + ปุ่มขยายมุมขวาล่าง
- * กดแล้วเห็นภาพเต็มไม่ครอป บนพื้นดำ กดที่ไหนก็ได้หรือกดปุ่มปิดเพื่อกลับ
+ * กดแล้วเด้งเป็นป๊อปอัปกลางจอ เห็นภาพเต็มไม่ครอป แตะนอกกรอบ/กดปุ่มปิด/Esc เพื่อปิด
  */
 export function CoverImage({ uri, alt, bg, style, children, buttonBottom = 12 }: Props) {
   const [open, setOpen] = useState(false);
-  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
 
   // เว็บ: กด Esc เพื่อปิด
   useEffect(() => {
@@ -52,22 +51,29 @@ export function CoverImage({ uri, alt, bg, style, children, buttonBottom = 12 }:
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
+        {/* ป๊อปอัป: ฉากหลังจาง แตะนอกกรอบเพื่อปิด */}
         <Pressable
           onPress={() => setOpen(false)}
           accessibilityRole="button"
           accessibilityLabel="ปิดภาพ"
-          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', justifyContent: 'center', paddingTop: insets.top + 56, paddingBottom: insets.bottom + 16, paddingHorizontal: 8 }}
+          style={{ flex: 1, backgroundColor: 'rgba(24,24,27,0.55)', alignItems: 'center', justifyContent: 'center', padding: 20 }}
         >
-          <Image source={uri} contentFit="contain" style={{ width: '100%', flex: 1 }} accessibilityLabel={`ภาพเต็ม ${alt}`} />
-        </Pressable>
-        <Pressable
-          onPress={() => setOpen(false)}
-          accessibilityRole="button"
-          accessibilityLabel="ปิด"
-          hitSlop={8}
-          style={{ position: 'absolute', top: insets.top + 12, right: 16, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' }}
-        >
-          <T w={600} size={22} color="#FFFFFF" style={{ lineHeight: 28 }}>✕</T>
+          {/* กดที่ตัวภาพไม่ปิด */}
+          <Pressable
+            onPress={() => {}}
+            accessible={false}
+            style={{ width: '100%', maxWidth: 560, borderRadius: 20, backgroundColor: '#FFFFFF', padding: 10, boxShadow: '0 24px 60px rgba(0,0,0,0.35)' }}
+          >
+            <Image source={uri} contentFit="contain" style={{ width: '100%', height: Math.min(560, height * 0.6), borderRadius: 12, backgroundColor: '#F0EDE6' }} accessibilityLabel={`ภาพเต็ม ${alt}`} />
+            <Pressable
+              onPress={() => setOpen(false)}
+              accessibilityRole="button"
+              accessibilityLabel="ปิด"
+              style={{ marginTop: 10, minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: '#18181B' }}
+            >
+              <T w={600} size={15} color="#FFFFFF">ปิด</T>
+            </Pressable>
+          </Pressable>
         </Pressable>
       </Modal>
     </View>
