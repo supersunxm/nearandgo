@@ -2,16 +2,16 @@ import { Text, type TextProps } from 'react-native';
 import { C } from '../lib/theme';
 
 const FAMILY = {
-  400: 'NotoSansThai_400Regular',
-  500: 'NotoSansThai_500Medium',
-  600: 'NotoSansThai_600SemiBold',
-  700: 'NotoSansThai_700Bold',
-  800: 'NotoSansThai_800ExtraBold',
+  400: 'Anuphan_400Regular',
+  500: 'Anuphan_500Medium',
+  600: 'Anuphan_600SemiBold',
+  700: 'Anuphan_700Bold',
+  800: 'Anuphan_700Bold', // Anuphan หนาสุดที่ 700
 } as const;
 
 type Props = TextProps & { w?: keyof typeof FAMILY; size?: number; color?: string };
 
-/** ข้อความทั้งแอปใช้ Noto Sans Thai ให้หน้าตาเหมือนกันทั้ง iOS, Android และเว็บ */
+/** ข้อความทั้งแอปใช้ Anuphan ให้หน้าตาเหมือนกันทั้ง iOS, Android และเว็บ */
 export function T({ w = 400, size = 15, color = C.ink, style, ...rest }: Props) {
   return (
     <Text

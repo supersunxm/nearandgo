@@ -179,7 +179,7 @@ export default function Venues() {
             accessibilityLabel="ค้นหาสถานที่"
             autoCorrect={false}
             returnKeyType="search"
-            style={{ flex: 1, fontFamily: 'NotoSansThai_500Medium', fontSize: 16, color: C.ink, paddingVertical: 10, outlineStyle: 'none' } as never}
+            style={{ flex: 1, fontFamily: 'Anuphan_500Medium', fontSize: 16, color: C.ink, paddingVertical: 10, outlineStyle: 'none' } as never}
           />
           {!!q && (
             <Pressable onPress={() => setQ('')} accessibilityRole="button" accessibilityLabel="ล้างคำค้น" hitSlop={8}>

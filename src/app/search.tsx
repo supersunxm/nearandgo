@@ -296,7 +296,7 @@ export default function SearchScreen() {
             onSubmitEditing={() => q.trim() && (remember(q.trim()), setRecent(readRecent()))}
             accessibilityLabel="ค้นหางาน ศิลปิน หรือสถานที่"
             style={{
-              flex: 1, minWidth: 0, height: '100%', fontFamily: 'NotoSansThai_400Regular', fontSize: 16, color: C.ink,
+              flex: 1, minWidth: 0, height: '100%', fontFamily: 'Anuphan_400Regular', fontSize: 16, color: C.ink,
               ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null),
             }}
           />

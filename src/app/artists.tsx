@@ -155,7 +155,7 @@ export default function Artists() {
             autoCapitalize="none"
             returnKeyType="search"
             style={({
-              flex: 1, minWidth: 0, fontFamily: 'NotoSansThai_500Medium', fontSize: 16, color: C.ink, paddingVertical: 10,
+              flex: 1, minWidth: 0, fontFamily: 'Anuphan_500Medium', fontSize: 16, color: C.ink, paddingVertical: 10,
               outlineStyle: 'none',
             } as unknown as TextStyle)}
           />
