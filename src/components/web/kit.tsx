@@ -152,7 +152,7 @@ export function SearchBox({ value, onChange, placeholder, label, onSubmit, input
         enterKeyHint="search"
         onSubmitEditing={onSubmit}
         style={{
-          flex: 1, minWidth: 0, fontFamily: 'NotoSansThai_400Regular', fontSize: 16, color: W.ink, paddingVertical: 10,
+          flex: 1, minWidth: 0, fontFamily: 'Anuphan_400Regular', fontSize: 16, color: W.ink, paddingVertical: 10,
           ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null),
         }}
       />

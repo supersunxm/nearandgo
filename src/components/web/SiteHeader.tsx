@@ -38,7 +38,14 @@ function Logo() {
     <Link href="/" accessibilityLabel="Near & GO หน้าแรก" {...dx({ nagBlock: '1' })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Image source={BRAND.logo} contentFit="contain" style={{ width: 36, height: 36 }} accessibilityLabel="โลโก้ Near & GO" />
-        <T w={800} size={21} style={{ letterSpacing: -0.4 }}>Near&GO</T>
+        {/* ตัวหนังสือแบรนด์ Near&GO: "&" สีดำบนแถบเลมอน (เลมอนล้วนบนพื้นขาวอ่านไม่ชัด) */}
+        <View accessible accessibilityLabel="Near and GO" style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <T w={600} size={21} style={{ letterSpacing: -0.4 }}>Near</T>
+          <View style={{ backgroundColor: W.lime, paddingHorizontal: 3, marginHorizontal: 2 }}>
+            <T w={700} size={21} style={{ letterSpacing: -0.4 }}>&</T>
+          </View>
+          <T w={700} size={21} style={{ letterSpacing: -0.4 }}>GO</T>
+        </View>
       </View>
     </Link>
   );
@@ -88,7 +95,7 @@ export function SiteHeader() {
                   returnKeyType="search"
                   enterKeyHint="search"
                   style={{
-                    flex: 1, minWidth: 0, height: '100%', fontFamily: 'NotoSansThai_400Regular', fontSize: 15, color: W.ink,
+                    flex: 1, minWidth: 0, height: '100%', fontFamily: 'Anuphan_400Regular', fontSize: 15, color: W.ink,
                     ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null),
                   }}
                 />

@@ -1,11 +1,10 @@
 import {
-  NotoSansThai_400Regular,
-  NotoSansThai_500Medium,
-  NotoSansThai_600SemiBold,
-  NotoSansThai_700Bold,
-  NotoSansThai_800ExtraBold,
+  Anuphan_400Regular,
+  Anuphan_500Medium,
+  Anuphan_600SemiBold,
+  Anuphan_700Bold,
   useFonts,
-} from '@expo-google-fonts/noto-sans-thai';
+} from '@expo-google-fonts/anuphan';
 import { Slot, usePathname } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
@@ -23,11 +22,10 @@ export default function RootLayout() {
   const web = Platform.OS === 'web';
   const webFull = web && path.startsWith('/event/');
   const [loaded, error] = useFonts({
-    NotoSansThai_400Regular,
-    NotoSansThai_500Medium,
-    NotoSansThai_600SemiBold,
-    NotoSansThai_700Bold,
-    NotoSansThai_800ExtraBold,
+    Anuphan_400Regular,
+    Anuphan_500Medium,
+    Anuphan_600SemiBold,
+    Anuphan_700Bold,
   });
   // บนเว็บแสดงผลทันทีแล้วค่อยสลับฟอนต์ บนมือถือรอฟอนต์ก่อน
   if (!loaded && !error && Platform.OS !== 'web') return null;

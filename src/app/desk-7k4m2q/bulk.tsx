@@ -81,7 +81,7 @@ function Template({ kind }: { kind: Kind }) {
   const s = SCHEMAS[kind];
   const header = kind === 'events' ? [...s.required, 'floor_zone', 'specific_dates', 'price_max_thb', 'price_note', 'registration', 'organizer', 'publish_status'] : [...s.required, 'aliases'];
   const href = `data:text/csv;charset=utf-8,${encodeURIComponent('﻿' + header.join(',') + '\n')}`;
-  return createElement('a', { href, download: `nearandgo-${kind}.csv`, style: { color: C.accent, fontWeight: 600, fontSize: 13, fontFamily: 'NotoSansThai_600SemiBold' } }, s.label);
+  return createElement('a', { href, download: `nearandgo-${kind}.csv`, style: { color: C.accent, fontWeight: 600, fontSize: 13, fontFamily: 'Anuphan_600SemiBold' } }, s.label);
 }
 
 // ---------------------------------------------------------------------------
@@ -207,13 +207,13 @@ function Box({ label, value, onChange }: { label: string; value: string; onChang
     <View style={{ gap: 4, flexGrow: 1, flexBasis: 260 }}>
       <T w={600} size={13}>{label}</T>
       <TextInput value={value} onChangeText={onChange} placeholder="https://…" placeholderTextColor="#A1A1A6" autoCapitalize="none"
-        style={{ fontFamily: 'NotoSansThai_400Regular', fontSize: 14, borderWidth: 1, borderColor: C.hair, borderRadius: 10, paddingHorizontal: 10, height: 40, backgroundColor: '#FAFAFC' }} />
+        style={{ fontFamily: 'Anuphan_400Regular', fontSize: 14, borderWidth: 1, borderColor: C.hair, borderRadius: 10, paddingHorizontal: 10, height: 40, backgroundColor: '#FAFAFC' }} />
     </View>
   );
 }
 
 function Cell({ col, value, onChange, list }: { col: Col; value: string; onChange: (v: string) => void; list?: string }) {
-  const style = { fontFamily: 'NotoSansThai_400Regular, system-ui', fontSize: 13, width: col.width, height: 36, border: `1px solid ${C.hair}`, borderRadius: 8, padding: '0 8px', boxSizing: 'border-box', background: '#FAFAFC', color: C.ink };
+  const style = { fontFamily: 'Anuphan_400Regular, system-ui', fontSize: 13, width: col.width, height: 36, border: `1px solid ${C.hair}`, borderRadius: 8, padding: '0 8px', boxSizing: 'border-box', background: '#FAFAFC', color: C.ink };
   if (Platform.OS === 'web') {
     return createElement('input', { type: col.type ?? 'text', value, list, placeholder: col.placeholder, onChange: (e: any) => onChange(e.target.value), style });
   }

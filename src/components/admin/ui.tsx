@@ -45,7 +45,7 @@ export function Field({ label, hint, value, onChange, placeholder, multiline, re
         onSubmitEditing={onSubmit}
         autoCapitalize="none"
         style={{
-          fontFamily: 'NotoSansThai_400Regular', fontSize: 15, color: C.ink, backgroundColor: '#FAFAFC',
+          fontFamily: 'Anuphan_400Regular', fontSize: 15, color: C.ink, backgroundColor: '#FAFAFC',
           borderWidth: 1, borderColor: error ? C.accent : C.hair, borderRadius: 10, paddingHorizontal: 12,
           paddingVertical: 9, minHeight: multiline ? 88 : 42, textAlignVertical: multiline ? 'top' : 'center',
           outlineStyle: 'none',
@@ -212,7 +212,7 @@ export function DateField({ label, value, onChange, type = 'date', required, err
       {createElement('input', {
         type, value, onChange: (e: any) => onChange(e.target.value),
         style: {
-          fontFamily: 'NotoSansThai_400Regular, system-ui', fontSize: 15, color: C.ink, background: '#FAFAFC',
+          fontFamily: 'Anuphan_400Regular, system-ui', fontSize: 15, color: C.ink, background: '#FAFAFC',
           border: `1px solid ${error ? C.accent : C.hair}`, borderRadius: 10, padding: '0 10px', height: 42, boxSizing: 'border-box',
         },
       })}
