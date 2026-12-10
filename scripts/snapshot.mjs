@@ -56,9 +56,19 @@ const urls = [
   ...snap.artists.map((a) => ({ loc: `/artist/${encodeURIComponent(a.id)}`, freq: 'daily', pri: '0.7' })),
 ];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// ภาษาของเว็บ: ภาษาแรกคือภาษาหลัก (ไม่มี prefix) ที่เหลืออยู่ใต้ /<ภาษา> ต้องตรงกับ src/i18n/index.tsx
+const LANGS = [{ tag: 'th', prefix: '' }, { tag: 'en', prefix: '/en' }];
+const loc = (l, path) => (path === '/' ? l.prefix || '/' : l.prefix + path);
+// ทุกหน้าลงทุกภาษา พร้อม hreflang ชี้หากัน (Google ต้องการให้ชี้กันทั้งสองทาง + x-default)
+const entry = (u, l) => {
+  const alt = LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x.tag}" href="${esc(SITE + loc(x, u.loc))}"/>`)
+    .concat(`<xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE + loc(LANGS[0], u.loc))}"/>`)
+    .join('');
+  return `  <url><loc>${esc(SITE + loc(l, u.loc))}</loc><lastmod>${u.mod || day}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority>${alt}</url>`;
+};
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${esc(SITE + u.loc)}</loc><lastmod>${u.mod || day}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.flatMap((u) => LANGS.map((l) => entry(u, l))).join('\n')}
 </urlset>
 `;
 mkdirSync(new globalThis.URL('../public/', import.meta.url), { recursive: true });
@@ -67,4 +77,4 @@ writeFileSync(
   new globalThis.URL('../public/robots.txt', import.meta.url),
   `User-agent: *\nAllow: /\nDisallow: /desk-7k4m2q\n\nSitemap: ${SITE}/sitemap.xml\n`,
 );
-console.log(`sitemap: ${urls.length} หน้า`);
+console.log(`sitemap: ${urls.length} หน้า × ${LANGS.length} ภาษา`);

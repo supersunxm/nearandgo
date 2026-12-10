@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export type Point = { lat: number; lng: number };
 
 /** BTS สยาม — จุดตั้งต้นจนกว่าผู้ใช้จะกดใช้ตำแหน่งจริง */
@@ -13,10 +14,10 @@ export function distanceM(a: Point, b: Point) {
 }
 
 export function distText(m: number) {
-  return m >= 1000 ? `${(m / 1000).toFixed(1)} กม.` : `${Math.round(m / 10) * 10} ม.`;
+  return m >= 1000 ? t('{d} กม.', { d: (m / 1000).toFixed(1) }) : t('{d} ม.', { d: Math.round(m / 10) * 10 });
 }
 
 /** เดินราว 75 ม./นาที (ระยะเส้นตรง จึงเป็นค่าประมาณ) */
 export function walkText(m: number) {
-  return `เดิน ${Math.max(1, Math.round(m / 75))} นาที`;
+  return t('เดิน {n} นาที', { n: Math.max(1, Math.round(m / 75)) });
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getLocale, t } from '../i18n';
 import { EVENTS } from './events';
 import { SNAPSHOT } from './snapshot';
 import { SUPABASE } from './supabase';
@@ -45,7 +46,12 @@ export const VENUE_TYPES: { id: VenueType; label: string; long: string }[] = [
   { id: 'other', label: 'อื่นๆ', long: 'ตลาด / ย่าน / อื่นๆ' },
 ];
 
-export const venueTypeLong = (t: VenueType) => VENUE_TYPES.find((x) => x.id === t)?.long ?? '';
+export const venueTypeLong = (type: VenueType) => t(VENUE_TYPES.find((x) => x.id === type)?.long ?? '');
+export const venueTypeLabel = (type: VenueType) => t(VENUE_TYPES.find((x) => x.id === type)?.label ?? '');
+
+/** ชื่อสถานที่ตามภาษา: อังกฤษใช้ name_en (ถ้ามี) · ชื่ออีกภาษาเป็นชื่อรอง */
+export const venueTitle = (v: { name: string; nameEn: string }) => (getLocale() !== 'th' && v.nameEn ? v.nameEn : v.name);
+export const venueAlt = (v: { name: string; nameEn: string }) => (getLocale() !== 'th' ? (v.nameEn ? v.name : '') : v.nameEn);
 
 /**
  * ฐานข้อมูลส่งพิกัด (PostGIS) มาเป็นรหัส EWKB ฐานสิบหก เช่น 0101000020E6100000…
@@ -65,7 +71,7 @@ export function parsePoint(hex: string | null): { lat: number; lng: number } | n
   return { lat, lng };
 }
 
-const asType = (t: string): VenueType => (VENUE_TYPES.some((x) => x.id === t) ? (t as VenueType) : 'other');
+const asType = (s: string): VenueType => (VENUE_TYPES.some((x) => x.id === s) ? (s as VenueType) : 'other');
 
 export function toVenue(r: VenueRow): Venue {
   const p = parsePoint(r.location);

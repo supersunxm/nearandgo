@@ -17,6 +17,18 @@
     {
       "source": "/artist/:id",
       "destination": "/artist/[id]"
+    },
+    {
+      "source": "/en/event/:id",
+      "destination": "/en/event/[id]"
+    },
+    {
+      "source": "/en/venue/:id",
+      "destination": "/en/venue/[id]"
+    },
+    {
+      "source": "/en/artist/:id",
+      "destination": "/en/artist/[id]"
     }
   ]
 }

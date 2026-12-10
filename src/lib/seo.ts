@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, getLocale, LOCALES, localeInfo, pathFor, stripLocale, t, type Locale } from '../i18n';
 import { SITE_URL } from './detail';
 
 /** รูปแชร์มาตรฐาน (1200×630) ใช้เมื่อหน้านั้นไม่มีรูปของตัวเอง */
@@ -8,36 +9,54 @@ export const SITE_NAME = 'Near & GO';
  * สร้าง metadata มาตรฐานของหน้า: ชื่อ คำอธิบาย canonical, Open Graph (LINE/Facebook) และ Twitter card
  * path = พาธของหน้า เช่น '/venues'  (ใช้ทำ canonical จาก EXPO_PUBLIC_SITE_URL)
  */
-export function pageMeta(o: { path: string; title: string; description: string; image?: string; type?: 'website' | 'profile' | 'article' }) {
-  const url = `${SITE_URL}${o.path === '/' ? '' : o.path}`;
+export function pageMeta(o: { path: string; title: string; description: string; image?: string; type?: 'website' | 'profile' | 'article'; locale?: Locale }) {
+  const locale = o.locale ?? getLocale();
+  const url = absUrl(o.path, locale);
   const image = o.image || OG_DEFAULT;
   return {
     title: o.title,
     description: o.description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: hreflangs(o.path) },
     openGraph: {
       title: o.title,
       description: o.description,
       url,
       siteName: SITE_NAME,
       type: o.type ?? 'website',
-      locale: 'th_TH',
+      locale: localeInfo(locale).og,
+      alternateLocale: LOCALES.filter((l) => l.id !== locale).map((l) => l.og),
       images: [{ url: image, alt: o.title }],
     },
     twitter: { card: 'summary_large_image' as const, title: o.title, description: o.description, images: [image] },
   };
 }
 
+/** ที่อยู่เต็มของหน้าในภาษาที่ระบุ (path = ที่อยู่ภาษาไทย/ไม่มี prefix) */
+export function absUrl(path: string, locale: Locale): string {
+  const p = pathFor(stripLocale(path), locale);
+  return `${SITE_URL}${p === '/' ? '' : p}`;
+}
+
+/** hreflang: บอก Google ว่าหน้านี้มีอีกภาษาที่ไหน (ต้องชี้หากันทั้งสองทาง + x-default) */
+export function hreflangs(path: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const l of LOCALES) out[l.tag] = absUrl(path, l.id);
+  out['x-default'] = absUrl(path, DEFAULT_LOCALE);
+  return out;
+}
+
 /** ข้อมูลโครงสร้างของทั้งเว็บ: ชื่อเว็บ + ช่องค้นหา + องค์กร (ใส่ในหน้าแรก) */
 export function siteJsonLd() {
+  const locale = getLocale();
+  const home = absUrl('/', locale);
   return [
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: SITE_NAME,
-      url: SITE_URL,
-      inLanguage: 'th',
-      potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
+      url: home,
+      inLanguage: localeInfo(locale).tag,
+      potentialAction: { '@type': 'SearchAction', target: `${absUrl('/search', locale)}?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
     },
     { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/brand/logo.png` },
   ];
@@ -60,7 +79,7 @@ export function venueJsonLd(v: { name: string; nameEn: string; type: string; add
     url,
     image: v.imageUrl || undefined,
     sameAs: v.website || undefined,
-    address: { '@type': 'PostalAddress', streetAddress: v.address || undefined, addressLocality: v.district || 'กรุงเทพมหานคร', addressRegion: 'กรุงเทพมหานคร', addressCountry: 'TH' },
+    address: { '@type': 'PostalAddress', streetAddress: v.address || undefined, addressLocality: v.district || t('กรุงเทพมหานคร'), addressRegion: t('กรุงเทพมหานคร'), addressCountry: 'TH' },
     geo: v.lat != null && v.lng != null ? { '@type': 'GeoCoordinates', latitude: v.lat, longitude: v.lng } : undefined,
   };
 }

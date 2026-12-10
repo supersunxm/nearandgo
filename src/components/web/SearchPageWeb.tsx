@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import { TextInput, View } from 'react-native';
+import { getLocale, t } from '../../i18n';
 import { photoUrl } from '../../lib/artists';
 import type { Artist, SearchEvent, Venue } from '../../lib/search';
 import { venueTypeLong, type VenueType } from '../../lib/venues';
@@ -41,7 +42,8 @@ export type SearchWebProps = {
   shortWhen: (e: SearchEvent) => string;
 };
 
-const count = (n: number, filtersOn: boolean) => (n ? `${n} งาน` : filtersOn ? 'ไม่มีงานตามตัวกรอง' : 'ยังไม่มีงาน');
+const count = (n: number, filtersOn: boolean) => (n ? t('{n} งาน', { n }) : filtersOn ? t('ไม่มีงานตามตัวกรอง') : t('ยังไม่มีงาน'));
+const vTitle = (v: Venue) => (getLocale() !== 'th' && v.name_en ? v.name_en : v.name_th);
 
 function ArtistTiles({ list }: { list: { a: Artist; right: string; line?: string }[] }) {
   return (
@@ -67,10 +69,10 @@ function VenueTiles({ list, filtersOn }: { list: { v: Venue; n: number }[]; filt
         <Tile
           key={v.id}
           href={`/venue/${encodeURIComponent(v.id)}`}
-          thumb={<Thumb text={v.name_th} size={56} />}
-          title={v.name_th}
+          thumb={<Thumb text={vTitle(v)} size={56} />}
+          title={vTitle(v)}
           lines={[{ text: [venueTypeLong(v.type as VenueType), v.district].filter(Boolean).join(' · ') }, { text: v.nearest_station ?? '' }]}
-          right={n ? `${n} งาน` : undefined}
+          right={n ? t('{n} งาน', { n }) : undefined}
           rightSub={n ? undefined : count(n, filtersOn)}
         />
       ))}
@@ -89,7 +91,7 @@ function Cards({ rows }: { rows: EvRow[] }) {
 function More({ n, onPress }: { n: number; onPress: () => void }) {
   return (
     <View style={{ alignItems: 'center', marginTop: 12 }}>
-      <Button small onPress={onPress}>ดูทั้งหมด {n} รายการ</Button>
+      <Button small onPress={onPress}>{t('ดูทั้งหมด {n} รายการ', { n })}</Button>
     </View>
   );
 }
@@ -108,61 +110,61 @@ export function SearchPageWeb(p: SearchWebProps) {
   const { results, browse } = p;
   return (
     <Page>
-      <PageTitle title="ค้นหา" sub="งาน ศิลปิน ห้างและสถานที่ในกรุงเทพฯ พิมพ์ได้ทั้งไทยและอังกฤษ" />
+      <PageTitle title={t('ค้นหา')} sub={t('งาน ศิลปิน ห้างและสถานที่ในกรุงเทพฯ พิมพ์ได้ทั้งไทยและอังกฤษ')} />
 
       <View style={{ marginTop: 18, gap: 12 }}>
         <SearchBox
           value={p.q}
           onChange={p.setQ}
-          placeholder="เช่น PP Krit, พารากอน, คริสต์มาส"
-          label="ค้นหางาน ศิลปิน หรือสถานที่"
+          placeholder={t('เช่น PP Krit, พารากอน, คริสต์มาส')}
+          label={t('ค้นหางาน ศิลปิน หรือสถานที่')}
           onSubmit={p.onSubmit}
           inputRef={p.inputRef}
         />
         <ChipRow>
-          {p.whens.map((w) => <Chip key={w.v} label={w.label} on={p.when === w.v} onPress={() => p.setWhen(w.v as never)} />)}
+          {p.whens.map((w) => <Chip key={w.v} label={t(w.label)} on={p.when === w.v} onPress={() => p.setWhen(w.v as never)} />)}
         </ChipRow>
         <ChipRow>
-          {p.chips.map(([id, label]) => <Chip key={id} label={label} on={p.filter === id} onPress={() => p.setFilter(id as never)} />)}
+          {p.chips.map(([id, label]) => <Chip key={id} label={t(label)} on={p.filter === id} onPress={() => p.setFilter(id as never)} />)}
         </ChipRow>
       </View>
 
       {p.loading ? (
         <View style={{ marginTop: 36 }}>
-          <T size={15} color={W.sub}>กำลังโหลดข้อมูล…</T>
+          <T size={15} color={W.sub}>{t('กำลังโหลดข้อมูล…')}</T>
         </View>
       ) : results ? (
         <>
           {results.events.length + results.artists.length + results.venues.length > 0 && (
             <T size={14} color={W.sub} style={{ marginTop: 22 }}>
-              ผลการค้นหา “{p.q.trim()}” ·{' '}
+              {t('ผลการค้นหา “{q}”', { q: p.q.trim() })} ·{' '}
               {[
-                `${results.events.length} งาน`,
-                results.artists.length ? `${results.artists.length} ศิลปิน` : '',
-                results.venues.length ? `${results.venues.length} สถานที่` : '',
+                t('{n} งาน', { n: results.events.length }),
+                results.artists.length ? t('{n} ศิลปิน', { n: results.artists.length }) : '',
+                results.venues.length ? t('{n} สถานที่', { n: results.venues.length }) : '',
               ].filter(Boolean).join(' · ')}
-              {p.filtersOn ? ' · ตามตัวกรอง' : ''}
+              {p.filtersOn ? ` · ${t('ตามตัวกรอง')}` : ''}
             </T>
           )}
 
           {results.artists.length > 0 && (
-            <Block title="ศิลปิน" right={`${results.artists.length}`}>
+            <Block title={t('ศิลปิน')} right={`${results.artists.length}`}>
               <ArtistTiles
-                list={(p.more.artists ? results.artists : results.artists.slice(0, 6)).map(({ a, n }) => ({ a, right: n ? `${n} งาน` : '' }))}
+                list={(p.more.artists ? results.artists : results.artists.slice(0, 6)).map(({ a, n }) => ({ a, right: n ? t('{n} งาน', { n }) : '' }))}
               />
               {!p.more.artists && results.artists.length > 6 && <More n={results.artists.length} onPress={() => p.showMore('artists')} />}
             </Block>
           )}
 
           {results.venues.length > 0 && (
-            <Block title="ห้าง & สถานที่" right={`${results.venues.length}`}>
+            <Block title={t('ห้าง & สถานที่')} right={`${results.venues.length}`}>
               <VenueTiles list={p.more.venues ? results.venues : results.venues.slice(0, 6)} filtersOn={p.filtersOn} />
               {!p.more.venues && results.venues.length > 6 && <More n={results.venues.length} onPress={() => p.showMore('venues')} />}
             </Block>
           )}
 
           {results.events.length > 0 && (
-            <Block title="งาน" right={`${results.events.length} งาน`}>
+            <Block title={t('งาน')} right={t('{n} งาน', { n: results.events.length })}>
               <Cards rows={p.more.events ? results.events : results.events.slice(0, 12)} />
               {!p.more.events && results.events.length > 12 && <More n={results.events.length} onPress={() => p.showMore('events')} />}
             </Block>
@@ -171,13 +173,13 @@ export function SearchPageWeb(p: SearchWebProps) {
           {results.events.length === 0 && (results.hidden > 0 || (!results.artists.length && !results.venues.length)) && (
             <View style={{ marginTop: 28 }}>
               <Empty
-                title={results.artists.length || results.venues.length ? 'ยังไม่มีงานที่ตรงกับคำค้น' : `ไม่พบ “${p.q.trim()}”`}
+                title={results.artists.length || results.venues.length ? t('ยังไม่มีงานที่ตรงกับคำค้น') : t('ไม่พบ “{q}”', { q: p.q.trim() })}
                 note={
                   results.hidden
-                    ? `มี ${results.hidden} งานที่ตรง แต่อยู่นอกตัวกรองที่เลือก`
-                    : 'ลองพิมพ์สั้นลง หรือใช้ชื่ออังกฤษ/ไทยอีกแบบ เช่น “พารากอน” หรือ “Paragon”'
+                    ? t('มี {n} งานที่ตรง แต่อยู่นอกตัวกรองที่เลือก', { n: results.hidden })
+                    : t('ลองพิมพ์สั้นลง หรือใช้ชื่ออังกฤษ/ไทยอีกแบบ เช่น “พารากอน” หรือ “Paragon”')
                 }
-                action={results.hidden ? { label: 'ดูทุกวันทุกหมวด', onPress: p.clearFilters } : undefined}
+                action={results.hidden ? { label: t('ดูทุกวันทุกหมวด'), onPress: p.clearFilters } : undefined}
               />
             </View>
           )}
@@ -187,8 +189,8 @@ export function SearchPageWeb(p: SearchWebProps) {
           {p.recent.length > 0 && (
             <View style={{ marginTop: 24, gap: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <T w={600} size={14} color={W.sub}>ค้นหาล่าสุด</T>
-                <T w={600} size={14} color={W.accent} onPress={p.clearRecent} accessibilityRole="button">ล้าง</T>
+                <T w={600} size={14} color={W.sub}>{t('ค้นหาล่าสุด')}</T>
+                <T w={600} size={14} color={W.accent} onPress={p.clearRecent} accessibilityRole="button">{t('ล้าง')}</T>
               </View>
               <ChipRow>
                 {p.recent.map((r) => <Chip key={r} label={r} on={false} onPress={() => p.setQ(r)} />)}
@@ -197,25 +199,25 @@ export function SearchPageWeb(p: SearchWebProps) {
           )}
 
           {browse.artists.length > 0 && (
-            <Block title="ศิลปินที่มีงานเร็ว ๆ นี้">
-              <ArtistTiles list={browse.artists.slice(0, 9).map(({ a, list }) => ({ a, right: `${list.length} งาน`, line: p.shortWhen(list[0].e) }))} />
+            <Block title={t('ศิลปินที่มีงานเร็ว ๆ นี้')}>
+              <ArtistTiles list={browse.artists.slice(0, 9).map(({ a, list }) => ({ a, right: t('{n} งาน', { n: list.length }), line: p.shortWhen(list[0].e) }))} />
             </Block>
           )}
 
           {browse.venues.length > 0 && (
-            <Block title="ห้าง & สถานที่ที่มีงานเยอะ">
+            <Block title={t('ห้าง & สถานที่ที่มีงานเยอะ')}>
               <VenueTiles list={browse.venues.slice(0, 6)} filtersOn={p.filtersOn} />
             </Block>
           )}
 
-          <Block title={p.when === 'today' ? 'วันนี้' : 'กำลังจัดและเร็ว ๆ นี้'} right={`${browse.soon.length} งาน`}>
+          <Block title={p.when === 'today' ? t('วันนี้') : t('กำลังจัดและเร็ว ๆ นี้')} right={t('{n} งาน', { n: browse.soon.length })}>
             {browse.soon.length ? (
               <>
                 <Cards rows={p.more.events ? browse.soon : browse.soon.slice(0, 12)} />
                 {!p.more.events && browse.soon.length > 12 && <More n={browse.soon.length} onPress={() => p.showMore('events')} />}
               </>
             ) : (
-              <Empty title="ไม่มีงานตามตัวกรองที่เลือก" action={{ label: 'ดูทุกวันทุกหมวด', onPress: p.clearFilters }} />
+              <Empty title={t('ไม่มีงานตามตัวกรองที่เลือก')} action={{ label: t('ดูทุกวันทุกหมวด'), onPress: p.clearFilters }} />
             )}
           </Block>
         </>

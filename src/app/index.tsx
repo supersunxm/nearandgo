@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { GenerateMetadataFunction } from 'expo-router/server';
+import { L } from '../i18n';
+import { staticMetaFn } from '../lib/pageMetas';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,18 +15,13 @@ import { dx } from '../components/web/MobileOnly';
 import { GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
 import { distanceM, SIAM, type Point } from '../lib/geo';
 import { JsonLd } from '../components/JsonLd';
-import { pageMeta, siteJsonLd } from '../lib/seo';
+import { siteJsonLd } from '../lib/seo';
 import { useEvents } from '../lib/supabase';
 import { C } from '../lib/theme';
 import { bkkNow, minsText, nextDate, runsOn, statusToday, thaiDate, type Status } from '../lib/time';
 
 /** ชื่อและคำอธิบายหน้าแรก สำหรับผลค้นหาและลิงก์แชร์ */
-export const generateMetadata: GenerateMetadataFunction = () =>
-  pageMeta({
-    path: '/',
-    title: 'Near & GO · งานและกิจกรรมใกล้ฉันตอนนี้ ในกรุงเทพฯ',
-    description: 'ดูว่าวันนี้มีงานอะไรใกล้คุณ คอนเสิร์ต อีเวนต์ฟรี งานในห้าง หอศิลป์ และตารางศิลปิน รอบสยามและทั่วกรุงเทพฯ',
-  });
+export const generateMetadata = staticMetaFn('/', 'th');
 
 const RADII = [
   { v: 500, label: '500 ม.' },
@@ -37,7 +33,7 @@ type Filter = 'all' | 'free' | GroupId;
 type Row = { e: EventItem; m: number; s: Exclude<Status, { kind: 'over' }> };
 
 function open(e: EventItem) {
-  router.push(`/event/${encodeURIComponent(e.id)}`);
+  router.push(L(`/event/${encodeURIComponent(e.id)}`) as never);
 }
 
 /** เว็บใช้หน้าแบบเว็บ แอปใช้หน้าแบบเดิม */

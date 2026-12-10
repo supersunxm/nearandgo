@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
+import { L, t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,13 +15,11 @@ import { distText, distanceM, type Point } from '../lib/geo';
 import { useEvents } from '../lib/supabase';
 import { C } from '../lib/theme';
 import { bkkNow, runsOn, statusToday } from '../lib/time';
-import { useVenues, venueTypeLong, VENUE_TYPES, type Venue, type VenueType } from '../lib/venues';
+import { useVenues, venueTitle, venueTypeLong, VENUE_TYPES, type Venue, type VenueType } from '../lib/venues';
 
-import type { GenerateMetadataFunction } from 'expo-router/server';
-import { pageMeta } from '../lib/seo';
+import { staticMetaFn } from '../lib/pageMetas';
 
-export const generateMetadata: GenerateMetadataFunction = () =>
-  pageMeta({ path: '/venues', title: 'ห้างและสถานที่จัดงานในกรุงเทพฯ · Near & GO', description: 'รวมห้างสรรพสินค้า หอศิลป์ ฮอลล์ และสวนที่จัดงานในกรุงเทพฯ ดูงานวันนี้และที่จะถึงของแต่ละที่' });
+export const generateMetadata = staticMetaFn('/venues', 'th');
 
 type Filter = 'all' | 'active' | VenueType;
 
@@ -74,7 +73,7 @@ export default function Venues() {
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       setMe({ lat: pos.coords.latitude, lng: pos.coords.longitude });
     } catch {
-      setLocError('เปิดตำแหน่งไม่ได้ ลองอนุญาตตำแหน่งในเบราว์เซอร์แล้วกดอีกครั้ง');
+      setLocError(t('เปิดตำแหน่งไม่ได้ ลองอนุญาตตำแหน่งในเบราว์เซอร์แล้วกดอีกครั้ง'));
     } finally {
       setLocating(false);
     }
@@ -101,47 +100,47 @@ export default function Venues() {
     return rows;
   }, [venues, counts, q, filter, me]);
 
-  const chips = [['all', 'ทั้งหมด'], ['active', 'มีงาน'], ...VENUE_TYPES.map((t) => [t.id, t.label])] as [Filter, string][];
+  const chips = [['all', 'ทั้งหมด'], ['active', 'มีงาน'], ...VENUE_TYPES.map((x) => [x.id, x.label])] as [Filter, string][];
   const withEvents = [...counts.values()].filter((c) => c.all > 0).length;
 
   if (Platform.OS === 'web') {
     return (
       <Page>
         <PageTitle
-          title="ห้าง & สถานที่จัดงาน"
-          sub={`${venues.length} แห่งในกรุงเทพฯ · ตอนนี้มีงานที่ ${withEvents} แห่ง`}
-          right={<Button small onPress={locate}>{locating ? 'กำลังหาตำแหน่ง…' : me ? 'เลิกเรียงตามระยะ' : '◎ เรียงจากใกล้ฉัน'}</Button>}
+          title={t('ห้าง & สถานที่จัดงาน')}
+          sub={t('{n} แห่งในกรุงเทพฯ · ตอนนี้มีงานที่ {m} แห่ง', { n: venues.length, m: withEvents })}
+          right={<Button small onPress={locate}>{locating ? t('กำลังหาตำแหน่ง…') : me ? t('เลิกเรียงตามระยะ') : t('◎ เรียงจากใกล้ฉัน')}</Button>}
         />
         {!!locError && <T size={14} color={C.sub} style={{ marginTop: 8 }}>{locError}</T>}
         <View style={{ marginTop: 18, gap: 10 }}>
-          <SearchBox value={q} onChange={setQ} placeholder="ค้นหาชื่อห้าง สถานที่ หรือเขต" label="ค้นหาสถานที่" />
+          <SearchBox value={q} onChange={setQ} placeholder={t('ค้นหาชื่อห้าง สถานที่ หรือเขต')} label={t('ค้นหาสถานที่')} />
           <ChipRow>
-            {chips.map(([id, label]) => <Chip key={id} label={label} on={filter === id} onPress={() => setFilter(id)} />)}
+            {chips.map(([id, label]) => <Chip key={id} label={t(label)} on={filter === id} onPress={() => setFilter(id)} />)}
           </ChipRow>
         </View>
-        <SectionHead title={filter === 'all' && !q ? 'ทั้งหมด' : 'ผลลัพธ์'} right={`${list.length} แห่ง`} note={me ? 'เรียงจากใกล้ไปไกล' : 'เรียงตามจำนวนงาน'} />
+        <SectionHead title={filter === 'all' && !q ? t('ทั้งหมด') : t('ผลลัพธ์')} right={t('{n} แห่ง', { n: list.length })} note={me ? t('เรียงจากใกล้ไปไกล') : t('เรียงตามจำนวนงาน')} />
         {list.length ? (
           <RowGrid cols={3}>
             {list.map(({ v, n, today, m }) => (
               <Tile
                 key={v.id}
                 href={`/venue/${encodeURIComponent(v.id)}`}
-                thumb={<Thumb uri={v.imageUrl} text={v.name} />}
-                title={v.name}
+                thumb={<Thumb uri={v.imageUrl} text={venueTitle(v)} />}
+                title={venueTitle(v)}
                 lines={[
                   { text: [venueTypeLong(v.type), v.district].filter(Boolean).join(' · ') },
-                  { text: m != null ? `ห่างจากคุณ ${distText(m)}` : v.station },
-                  { text: today > 0 ? `วันนี้มี ${today} งาน` : '', accent: true },
+                  { text: m != null ? t('ห่างจากคุณ {d}', { d: distText(m) }) : v.station },
+                  { text: today > 0 ? t('วันนี้มี {n} งาน', { n: today }) : '', accent: true },
                 ]}
-                right={n > 0 ? `${n} งาน` : undefined}
-                label={`${v.name} ${n ? `${n} งาน` : 'ยังไม่มีงาน'}`}
+                right={n > 0 ? t('{n} งาน', { n }) : undefined}
+                label={`${venueTitle(v)} ${n ? t('{n} งาน', { n }) : t('ยังไม่มีงาน')}`}
               />
             ))}
           </RowGrid>
         ) : (
-          <Empty title="ไม่พบสถานที่ที่ตรงกับที่ค้นหา" action={{ label: 'ล้างตัวกรอง', onPress: () => { setQ(''); setFilter('all'); } }} />
+          <Empty title={t('ไม่พบสถานที่ที่ตรงกับที่ค้นหา')} action={{ label: t('ล้างตัวกรอง'), onPress: () => { setQ(''); setFilter('all'); } }} />
         )}
-        <T size={13} color={C.sub} style={{ marginTop: 16 }}>จำนวนงานนับเฉพาะงานที่ยังไม่จบ · สถานที่ที่ยังไม่มีงานยังแสดงไว้ เผื่อมีงานใหม่</T>
+        <T size={13} color={C.sub} style={{ marginTop: 16 }}>{t('จำนวนงานนับเฉพาะงานที่ยังไม่จบ · สถานที่ที่ยังไม่มีงานยังแสดงไว้ เผื่อมีงานใหม่')}</T>
       </Page>
     );
   }
@@ -216,7 +215,7 @@ export default function Venues() {
         {list.map(({ v, n, today, m }, i) => (
           <Pressable
             key={v.id}
-            onPress={() => router.push(`/venue/${encodeURIComponent(v.id)}`)}
+            onPress={() => router.push(L(`/venue/${encodeURIComponent(v.id)}`) as never)}
             accessibilityRole="link"
             accessibilityLabel={`${v.name} ${n ? `${n} งาน` : 'ยังไม่มีงาน'}`}
             style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', paddingLeft: 10, paddingRight: 14, backgroundColor: pressed ? '#F7F7FA' : C.card })}
