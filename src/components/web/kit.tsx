@@ -21,7 +21,7 @@ export function Page({ children, bottomBar }: { children: ReactNode; bottomBar?:
   return (
     <View style={{ flex: 1, backgroundColor: W.bg }}>
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
-        <View role="main" style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter, paddingTop: 20, paddingBottom: bottomBar ? 110 : 24 }}>
+        <View role="main" {...dx({ nagWrap: '1' })} style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter, paddingTop: 20, paddingBottom: bottomBar ? 110 : 24 }}>
           {children}
           <Footer />
         </View>
@@ -107,6 +107,7 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
+      {...dx({ nagPress: on ? 'solid' : '1' })}
       style={{ minHeight: 38, paddingHorizontal: 14, borderRadius: 8, justifyContent: 'center', borderWidth: 1.5, borderColor: on ? W.solid : W.line, backgroundColor: on ? W.solid : W.card }}
     >
       <T w={600} size={14} color={on ? W.onSolid : W.ink}>{label}</T>
@@ -124,6 +125,7 @@ export function Button({ children, onPress, primary, small }: { children: ReactN
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      {...dx({ nagPress: primary ? 'solid' : '1' })}
       style={(state) => {
         const hovered = (state as { hovered?: boolean }).hovered;
         return {
@@ -171,9 +173,9 @@ export function SearchBox({ value, onChange, placeholder, label, onSubmit, input
 }
 
 /** กริดการ์ด: มือถือ 2 / แท็บเล็ต 3 / จอคอม 4 ใบต่อแถว */
-export function CardGrid({ children }: { children: ReactNode }) {
+export function CardGrid({ children, clip }: { children: ReactNode; clip?: boolean }) {
   return (
-    <View {...dx({ nagCards: '1' })} style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -8 }}>
+    <View {...dx(clip ? { nagCards: '1', nagClip: '1' } : { nagCards: '1' })} style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -8 }}>
       {children}
     </View>
   );
@@ -193,10 +195,10 @@ export function EventCard({ e, when, live }: { e: EventItem; when: string; live?
   const price = priceLabel(e);
   return (
     <View style={{ padding: 8 }}>
-      <Link href={`/event/${encodeURIComponent(e.id)}`} {...dx({ nagBlock: '1' })} accessibilityLabel={`${e.name} ${when}`}>
+      <Link href={`/event/${encodeURIComponent(e.id)}`} {...dx({ nagBlock: '1', nagCard: '1' })} accessibilityLabel={`${e.name} ${when}`}>
         <View style={{ gap: 4 }}>
-          <View style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 12, overflow: 'hidden', backgroundColor: POSTER[groupOf(e)], marginBottom: 6 }}>
-            <Image source={e.imageUrl || undefined} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel={t('รูปปกงาน {name}', { name: e.name })} />
+          <View {...dx({ nagMedia: '1' })} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 12, overflow: 'hidden', backgroundColor: POSTER[groupOf(e)], marginBottom: 6 }}>
+            <Image source={e.imageUrl || undefined} contentFit="cover" transition={250} style={{ width: '100%', height: '100%' }} accessibilityLabel={t('รูปปกงาน {name}', { name: e.name })} />
             {price.free && (
               <View style={{ position: 'absolute', top: 8, left: 8, backgroundColor: W.lime, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
                 <T w={700} size={12} color={W.onLime}>{t('ฟรี')}</T>
@@ -204,7 +206,7 @@ export function EventCard({ e, when, live }: { e: EventItem; when: string; live?
             )}
           </View>
           <When text={when} live={live} />
-          <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }}>{e.name}</T>
+          <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }} {...dx({ nagTitle: '1' })}>{e.name}</T>
           <T size={14} color={W.sub} numberOfLines={1}>
             {venueName(e.venueId, e.venue)}{price.free ? '' : ` · ${price.text}`}
           </T>
@@ -235,11 +237,11 @@ export function EventLine({ e, date, when, live, where }: { e: EventItem; date: 
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
             <When text={when} live={live} />
-            <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }}>{e.name}</T>
+            <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }} {...dx({ nagTitle: '1' })}>{e.name}</T>
             <T size={14} color={W.sub} numberOfLines={1}>{[where ?? venueName(e.venueId, e.venue), price.text].filter(Boolean).join(' · ')}</T>
           </View>
-          <View style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', backgroundColor: POSTER[groupOf(e)] }}>
-            <Image source={e.imageUrl || undefined} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
+          <View {...dx({ nagMedia: '1' })} style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', backgroundColor: POSTER[groupOf(e)] }}>
+            <Image source={e.imageUrl || undefined} contentFit="cover" transition={200} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
           </View>
         </View>
       </Link>
@@ -266,8 +268,9 @@ export function Empty({ title, note, action }: { title: string; note?: string; a
 export function When({ text, live }: { text: string; live?: boolean }) {
   if (!live) return <T w={600} size={13} color={W.sub} numberOfLines={1}>{text}</T>;
   return (
-    <View style={{ alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: W.lime, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 1 }}>
-      <T w={700} size={13} color={W.onLime} numberOfLines={1}>{text}</T>
+    <View style={{ alignSelf: 'flex-start', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: W.lime, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 1 }}>
+      <View {...dx({ nagPulse: '1' })} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: W.onLime }} />
+      <T w={700} size={13} color={W.onLime} numberOfLines={1} style={{ flexShrink: 1 }}>{text}</T>
     </View>
   );
 }
@@ -282,7 +285,7 @@ export function Tile({ href, thumb, title, lines, right, rightSub, label }: {
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: W.line }}>
           {thumb}
           <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-            <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }}>{title}</T>
+            <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }} {...dx({ nagTitle: '1' })}>{title}</T>
             {lines.filter((l) => l.text).map((l, i) => (
               <T key={i} size={14} w={l.accent ? 600 : 400} color={l.accent ? W.accent : W.sub} numberOfLines={1}>{l.text}</T>
             ))}
@@ -302,9 +305,9 @@ export function Tile({ href, thumb, title, lines, right, rightSub, label }: {
 /** รูปย่อสี่เหลี่ยม (มีรูปใช้รูป ไม่มีใช้ตัวอักษรแรก) */
 export function Thumb({ uri, text, round, size = 64 }: { uri?: string; text: string; round?: boolean; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: round ? size / 2 : 10, overflow: 'hidden', backgroundColor: W.soft, alignItems: 'center', justifyContent: 'center' }}>
+    <View {...dx({ nagMedia: '1' })} style={{ width: size, height: size, borderRadius: round ? size / 2 : 10, overflow: 'hidden', backgroundColor: W.soft, alignItems: 'center', justifyContent: 'center' }}>
       {uri ? (
-        <Image source={uri} contentFit="cover" style={{ width: size, height: size }} accessibilityIgnoresInvertColors />
+        <Image source={uri} contentFit="cover" transition={200} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />
       ) : (
         <T w={700} size={size / 3} color={W.sub}>{text.trim().slice(0, 1).toUpperCase()}</T>
       )}

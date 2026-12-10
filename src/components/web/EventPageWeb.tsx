@@ -10,7 +10,7 @@ import { POSTER } from '../../lib/theme';
 import { bkkNow, runsOn, statusToday, thaiDate, type BkkNow } from '../../lib/time';
 import { CoverImage } from '../CoverImage';
 import { T } from '../T';
-import { NarrowOnly, ResponsiveStyle, WideOnly } from './MobileOnly';
+import { dx, NarrowOnly, ResponsiveStyle, WideOnly } from './MobileOnly';
 import { SiteHeader } from './SiteHeader';
 import { W } from './theme';
 
@@ -130,7 +130,7 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
       <ResponsiveStyle />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 110 }}>
         <SiteHeader />
-        <View role="main" style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter, paddingTop: 18 }}>
+        <View role="main" {...dx({ nagWrap: '1' })} style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter, paddingTop: 18 }}>
           {/* เส้นทางหน้า */}
           <View role="navigation" aria-label="breadcrumb" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
             <Link href="/"><T size={14} color={W.sub}>{t('หน้าแรก')}</T></Link>
@@ -143,7 +143,9 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 48, rowGap: 24, alignItems: 'flex-start' }}>
             {/* คอลัมน์หลัก */}
             <View style={{ flexGrow: 999, flexShrink: 1, flexBasis: 560, minWidth: 0 }}>
-              <CoverImage uri={e.imageUrl} alt={e.name} bg={POSTER[groupOf(e)]} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 18 }} />
+              <View {...dx({ nagCover: '1' })}>
+                <CoverImage uri={e.imageUrl} alt={e.name} bg={POSTER[groupOf(e)]} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 18 }} />
+              </View>
 
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
                 {status && <Tag bg={status.live ? W.greenSoft : W.soft} fg={status.live ? W.green : W.ink}>{status.live ? '● ' : ''}{status.text}</Tag>}
@@ -226,8 +228,8 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
             </View>
 
             {/* คอลัมน์ขวา (จอคอม) */}
-            <WideOnly style={{ flexGrow: 1, flexShrink: 1, flexBasis: 340, minWidth: 0 }}>
-              <View style={{ borderWidth: 1.5, borderColor: W.edge, borderRadius: 18, padding: 24, gap: 18 }}>
+            <WideOnly data={{ nagEvSide: '1' }} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 340, minWidth: 0, alignSelf: 'stretch' }}>
+              <View {...dx({ nagSticky: '1' })} style={{ borderWidth: 1.5, borderColor: W.edge, borderRadius: 18, padding: 24, gap: 18 }}>
                 {facts}
                 {!!e.ticketUrl && !ended && <BigButton primary onPress={() => open(e.ticketUrl)}>{buyLabel} ↗</BigButton>}
                 <BigButton onPress={() => open(mapsUrl(e))}>{t('นำทางด้วย Google Maps')}</BigButton>
@@ -243,13 +245,13 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -10 }}>
                 {more.map((m) => (
                   <View key={m.id} style={{ flexGrow: 1, flexBasis: 240, maxWidth: 400, padding: 10 }}>
-                    <Link href={`/event/${encodeURIComponent(m.id)}`}>
+                    <Link href={`/event/${encodeURIComponent(m.id)}`} {...dx({ nagBlock: '1', nagCard: '1' })}>
                       <View style={{ gap: 6, width: '100%' }}>
-                        <View style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 12, overflow: 'hidden', backgroundColor: POSTER[groupOf(m)] }}>
+                        <View {...dx({ nagMedia: '1' })} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 12, overflow: 'hidden', backgroundColor: POSTER[groupOf(m)] }}>
                           <Image source={m.imageUrl} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel={t('รูปปกงาน {name}', { name: m.name })} />
                         </View>
                         <T w={600} size={13} color={W.accent}>{m.startDate > refDate ? t('เริ่ม {t}', { t: thaiDate(m.startDate) }) : t('ถึง {d}', { d: thaiDate(m.endDate) })}</T>
-                        <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }}>{m.name}</T>
+                        <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }} {...dx({ nagTitle: '1' })}>{m.name}</T>
                         <T size={14} color={W.sub} numberOfLines={1}>{[m.zone, priceLabel(m).text].filter(Boolean).join(' · ')}</T>
                       </View>
                     </Link>

@@ -109,11 +109,12 @@ export function HomeWeb() {
 
   const block = (key: string, rows: { e: EventItem; w: { text: string; live: boolean }; m: number | null }[], limit: number, empty: string) => {
     const open = more[key];
-    const list = open ? rows : rows.slice(0, limit);
+    // ยังไม่กดดูทั้งหมด: ส่งไป 12 ใบ แล้ว CSS ตัดให้แถวสุดท้ายเต็มตามจำนวนคอลัมน์ของจอ (อย่างน้อย 8 ใบ)
+    const list = open ? rows : rows.slice(0, 12);
     if (!rows.length) return <Empty title={empty} note={filter !== 'all' || me ? t('ลองเลือกหมวดอื่น หรือขยายระยะ') : undefined} />;
     return (
       <>
-        <CardGrid>
+        <CardGrid clip={!open}>
           {list.map(({ e, w, m }) => (
             <EventCard key={e.id} e={e} when={m != null ? `${w.text} · ${distText(m)}` : w.text} live={w.live} />
           ))}
