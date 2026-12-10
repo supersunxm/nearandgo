@@ -10,24 +10,14 @@ import { dx } from '../components/web/MobileOnly';
 import { SearchPageWeb } from '../components/web/SearchPageWeb';
 import { SNAPSHOT_TIME } from '../lib/snapshot';
 import { T } from '../components/T';
-import { SITE_URL } from '../lib/detail';
+import { pageMeta } from '../lib/seo';
 import { GROUPS, groupOf, priceLabel, shortCategory, VENUE_TH, type GroupId } from '../lib/events';
 import { eventsOfArtist, scoreEvent, scoreKey, terms, useSearchData, type Artist, type SearchEvent, type Venue } from '../lib/search';
 import { C, POSTER } from '../lib/theme';
 import { bkkNow, runsOn, statusToday, whenText, type BkkNow } from '../lib/time';
 
-export const generateMetadata: GenerateMetadataFunction = () => ({
-  title: 'ค้นหา · Near & GO',
-  description: 'ค้นหางาน ศิลปิน และสถานที่ในกรุงเทพฯ ทั้งชื่อไทยและอังกฤษ',
-  openGraph: {
-    title: 'ค้นหา · Near & GO',
-    description: 'ค้นหางาน ศิลปิน และสถานที่ในกรุงเทพฯ ทั้งชื่อไทยและอังกฤษ',
-    url: `${SITE_URL}/search`,
-    siteName: 'Near & GO',
-    type: 'website',
-    locale: 'th_TH',
-  },
-});
+export const generateMetadata: GenerateMetadataFunction = () =>
+  pageMeta({ path: '/search', title: 'ค้นหางาน ศิลปิน และสถานที่ · Near & GO', description: 'ค้นหางาน ศิลปิน และสถานที่ในกรุงเทพฯ ทั้งชื่อไทยและอังกฤษ' });
 
 type When = 'all' | 'today' | 'weekend' | 'week';
 type Filter = 'all' | 'free' | GroupId;

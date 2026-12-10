@@ -65,6 +65,6 @@ mkdirSync(new globalThis.URL('../public/', import.meta.url), { recursive: true }
 writeFileSync(new globalThis.URL('../public/sitemap.xml', import.meta.url), xml);
 writeFileSync(
   new globalThis.URL('../public/robots.txt', import.meta.url),
-  `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\nDisallow: /desk-7k4m2q\n\nSitemap: ${SITE}/sitemap.xml\n`,
 );
 console.log(`sitemap: ${urls.length} หน้า`);

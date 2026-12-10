@@ -13,6 +13,7 @@ import { T } from '../../components/T';
 import { groupOf, priceLabel, VENUE_TH } from '../../lib/events';
 import { bundledDetail, fetchDetail, loadAllForBuild, SITE_URL, snapshotDetail, type EventDetail } from '../../lib/detail';
 import { daysBetween, eventJsonLd, host, mapsUrl, mergeArtists, open, timeText, whenShort } from '../../lib/eventView';
+import { OG_DEFAULT } from '../../lib/seo';
 import { C, POSTER } from '../../lib/theme';
 import { bkkNow, minsText, runsOn, statusToday, thaiDate } from '../../lib/time';
 
@@ -47,9 +48,9 @@ export const generateMetadata: GenerateMetadataFunction = async (_req, params) =
       siteName: 'Near & GO',
       type: 'website',
       locale: 'th_TH',
-      images: e.imageUrl ? [{ url: e.imageUrl, alt: e.name }] : undefined,
+      images: [{ url: e.imageUrl || OG_DEFAULT, alt: e.name }],
     },
-    twitter: { card: 'summary_large_image', title: e.name, description, images: e.imageUrl ? [e.imageUrl] : undefined },
+    twitter: { card: 'summary_large_image', title: e.name, description, images: [e.imageUrl || OG_DEFAULT] },
   };
 };
 
