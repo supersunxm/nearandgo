@@ -13,24 +13,19 @@ import { HomeWeb } from '../components/web/HomeWeb';
 import { dx } from '../components/web/MobileOnly';
 import { GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
 import { distanceM, SIAM, type Point } from '../lib/geo';
-import { SITE_URL } from '../lib/detail';
+import { JsonLd } from '../components/JsonLd';
+import { pageMeta, siteJsonLd } from '../lib/seo';
 import { useEvents } from '../lib/supabase';
 import { C } from '../lib/theme';
 import { bkkNow, minsText, nextDate, runsOn, statusToday, thaiDate, type Status } from '../lib/time';
 
 /** ชื่อและคำอธิบายหน้าแรก สำหรับผลค้นหาและลิงก์แชร์ */
-export const generateMetadata: GenerateMetadataFunction = () => ({
-  title: 'Near & GO · งานใกล้ฉันตอนนี้',
-  description: 'ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม',
-  openGraph: {
-    title: 'Near & GO · งานใกล้ฉันตอนนี้',
-    description: 'ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม',
-    url: SITE_URL,
-    siteName: 'Near & GO',
-    type: 'website',
-    locale: 'th_TH',
-  },
-});
+export const generateMetadata: GenerateMetadataFunction = () =>
+  pageMeta({
+    path: '/',
+    title: 'Near & GO · งานและกิจกรรมใกล้ฉันตอนนี้ ในกรุงเทพฯ',
+    description: 'ดูว่าวันนี้มีงานอะไรใกล้คุณ คอนเสิร์ต อีเวนต์ฟรี งานในห้าง หอศิลป์ และตารางศิลปิน รอบสยามและทั่วกรุงเทพฯ',
+  });
 
 const RADII = [
   { v: 500, label: '500 ม.' },
@@ -47,7 +42,14 @@ function open(e: EventItem) {
 
 /** เว็บใช้หน้าแบบเว็บ แอปใช้หน้าแบบเดิม */
 export default function Home() {
-  return Platform.OS === 'web' ? <HomeWeb /> : <NearMe />;
+  return Platform.OS === 'web' ? (
+    <>
+      <JsonLd data={siteJsonLd()} />
+      <HomeWeb />
+    </>
+  ) : (
+    <NearMe />
+  );
 }
 
 function NearMe() {

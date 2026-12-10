@@ -15,6 +15,12 @@ import { useEvents } from '../lib/supabase';
 import { C, POSTER } from '../lib/theme';
 import { bkkNow, runsOn, statusToday, whenText, type BkkNow } from '../lib/time';
 
+import type { GenerateMetadataFunction } from 'expo-router/server';
+import { pageMeta } from '../lib/seo';
+
+export const generateMetadata: GenerateMetadataFunction = () =>
+  pageMeta({ path: '/map', title: 'แผนที่งานใกล้ฉัน · Near & GO', description: 'ดูงานและกิจกรรมบนแผนที่ รอบสยามและทั่วกรุงเทพฯ เลือกงานที่อยู่ใกล้คุณที่สุด' });
+
 type When = 'today' | 'week' | 'all';
 type Filter = 'all' | 'free' | GroupId;
 

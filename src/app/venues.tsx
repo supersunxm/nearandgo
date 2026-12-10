@@ -16,6 +16,12 @@ import { C } from '../lib/theme';
 import { bkkNow, runsOn, statusToday } from '../lib/time';
 import { useVenues, venueTypeLong, VENUE_TYPES, type Venue, type VenueType } from '../lib/venues';
 
+import type { GenerateMetadataFunction } from 'expo-router/server';
+import { pageMeta } from '../lib/seo';
+
+export const generateMetadata: GenerateMetadataFunction = () =>
+  pageMeta({ path: '/venues', title: 'ห้างและสถานที่จัดงานในกรุงเทพฯ · Near & GO', description: 'รวมห้างสรรพสินค้า หอศิลป์ ฮอลล์ และสวนที่จัดงานในกรุงเทพฯ ดูงานวันนี้และที่จะถึงของแต่ละที่' });
+
 type Filter = 'all' | 'active' | VenueType;
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');

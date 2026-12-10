@@ -14,6 +14,12 @@ import { eventsOfArtist, scoreKey, terms, useSearchData, type Artist, type Searc
 import { C } from '../lib/theme';
 import { bkkNow, whenText } from '../lib/time';
 
+import type { GenerateMetadataFunction } from 'expo-router/server';
+import { pageMeta } from '../lib/seo';
+
+export const generateMetadata: GenerateMetadataFunction = () =>
+  pageMeta({ path: '/artists', title: 'ศิลปินและตารางงาน · Near & GO', description: 'ตารางงานของศิลปินและวงดนตรีในกรุงเทพฯ ดูว่าใครแสดงที่ไหน เมื่อไหร่ ในงานที่จะถึง' });
+
 type Filter = 'all' | 'soon' | string;
 
 /** จำนวนวันที่นับเป็น "เร็วๆ นี้" (รวมวันนี้) */

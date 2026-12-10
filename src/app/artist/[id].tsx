@@ -10,6 +10,8 @@ import { BackIcon, ExternalIcon, ShareIcon } from '../../components/Icon';
 import { T } from '../../components/T';
 import { loadArtistsForBuild, photoUrl } from '../../lib/artists';
 import { SITE_URL } from '../../lib/detail';
+import { JsonLd } from '../../components/JsonLd';
+import { artistJsonLd, pageMeta } from '../../lib/seo';
 import { groupOf, priceLabel, shortCategory } from '../../lib/events';
 import { eventsOfArtist, useSearchData, type Artist, type SearchEvent } from '../../lib/search';
 import { C, POSTER } from '../../lib/theme';
@@ -29,22 +31,8 @@ export const generateMetadata: GenerateMetadataFunction = async (_req, params) =
   if (!a) {
     return { title: 'ศิลปิน · Near & GO', openGraph: { title: 'ศิลปิน · Near & GO', siteName: 'Near & GO', type: 'website' } };
   }
-  const description = [a.genre, 'ตารางงานที่จะถึงในกรุงเทพฯ'].filter(Boolean).join(' · ');
-  const img = photoUrl(a.profile_image_url, 1200);
-  return {
-    title: `${a.name} · Near & GO`,
-    description,
-    openGraph: {
-      title: `${a.name} · ตารางงาน`,
-      description,
-      url: `${SITE_URL}/artist/${encodeURIComponent(id)}`,
-      siteName: 'Near & GO',
-      type: 'profile',
-      locale: 'th_TH',
-      images: img ? [{ url: img, alt: a.name }] : undefined,
-    },
-    twitter: { card: img ? 'summary_large_image' : 'summary', title: a.name, description, images: img ? [img] : undefined },
-  };
+  const description = `ตารางงานและคอนเสิร์ตของ ${a.name}${a.genre ? ` (${a.genre})` : ''} ในกรุงเทพฯ งานที่จะถึงและวันเวลาล่าสุด`;
+  return pageMeta({ path: `/artist/${encodeURIComponent(id)}`, title: `${a.name} ตารางงาน · Near & GO`, description, image: photoUrl(a.profile_image_url, 1200) || undefined, type: 'profile' });
 };
 
 function open(url: string) {
@@ -121,7 +109,8 @@ export default function ArtistPage() {
 
   const head = (
     <Head>
-      <title>{a ? `${a.name} · Near & GO` : 'ศิลปิน · Near & GO'}</title>
+      <title>{a ? `${a.name} ตารางงาน · Near & GO` : 'ศิลปิน · Near & GO'}</title>
+      {a && <link rel="canonical" href={`${SITE_URL}/artist/${encodeURIComponent(a.id)}`} />}
     </Head>
   );
 
@@ -186,6 +175,7 @@ export default function ArtistPage() {
     return (
       <>
         {head}
+        <JsonLd data={artistJsonLd({ name: a.name, genre: a.genre, image: photoUrl(a.profile_image_url, 600), instagram: a.instagram_url, facebook: a.facebook_url }, `${SITE_URL}/artist/${encodeURIComponent(a.id)}`)} />
         <ArtistPageWeb name={a.name} genre={a.genre} aka={aka} photo={photoUrl(a.profile_image_url, 300)} schedule={webRows} now={now} links={webLinks} onShare={share} copied={copied} />
       </>
     );

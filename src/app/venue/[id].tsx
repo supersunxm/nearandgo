@@ -16,6 +16,8 @@ import { bundledVenues, fetchVenues, loadVenuesForBuild, snapshotVenues, venueTy
 import { VenuePageWeb } from '../../components/web/PlacePageWeb';
 import { SNAPSHOT_TIME } from '../../lib/snapshot';
 import { SITE_URL } from '../../lib/detail';
+import { JsonLd } from '../../components/JsonLd';
+import { pageMeta, venueJsonLd } from '../../lib/seo';
 
 /** ตอนสร้างเว็บ ทำหน้าของทุกสถานที่ไว้ล่วงหน้า */
 export async function generateStaticParams(): Promise<{ id: string }[]> {
@@ -29,21 +31,8 @@ export const generateMetadata: GenerateMetadataFunction = async (_req, params) =
   if (!v) {
     return { title: 'สถานที่ · Near & GO', openGraph: { title: 'สถานที่ · Near & GO', siteName: 'Near & GO', type: 'website' } };
   }
-  const description = [venueTypeLong(v.type), v.district, v.station].filter(Boolean).join(' · ');
-  return {
-    title: `${v.name} · Near & GO`,
-    description,
-    openGraph: {
-      title: v.name,
-      description,
-      url: `${SITE_URL}/venue/${encodeURIComponent(id)}`,
-      siteName: 'Near & GO',
-      type: 'website',
-      locale: 'th_TH',
-      images: v.imageUrl ? [{ url: v.imageUrl, alt: v.name }] : undefined,
-    },
-    twitter: { card: 'summary_large_image', title: v.name, description, images: v.imageUrl ? [v.imageUrl] : undefined },
-  };
+  const description = `${v.name} ${[venueTypeLong(v.type), v.district, v.station].filter(Boolean).join(' · ')} ดูงานและกิจกรรมวันนี้และที่จะถึง`;
+  return pageMeta({ path: `/venue/${encodeURIComponent(id)}`, title: `งานที่${v.name} · Near & GO`, description, image: v.imageUrl });
 };
 
 const host = (url: string) => {
@@ -146,7 +135,8 @@ export default function VenuePage() {
 
   const head = (
     <Head>
-      <title>{v ? `${v.name} · Near & GO` : 'สถานที่ · Near & GO'}</title>
+      <title>{v ? `งานที่${v.name} · Near & GO` : 'สถานที่ · Near & GO'}</title>
+      {v && <link rel="canonical" href={`${SITE_URL}/venue/${encodeURIComponent(v.id)}`} />}
     </Head>
   );
 
@@ -171,6 +161,7 @@ export default function VenuePage() {
     return (
       <>
         {head}
+        <JsonLd data={venueJsonLd(v, `${SITE_URL}/venue/${encodeURIComponent(v.id)}`)} />
         <VenuePageWeb v={v} rows={here} now={now} onShare={share} copied={copied} onMaps={() => open(mapsUrl(v))} onWebsite={() => open(v.website)} />
       </>
     );
