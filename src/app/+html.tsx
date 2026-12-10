@@ -1,5 +1,6 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
+import { THEME_CSS, THEME_SCRIPT } from '../lib/themeTokens';
 
 /**
  * โครง HTML ของทุกหน้าบนเว็บ (ใช้ตอนสร้างหน้าเว็บล่วงหน้าเท่านั้น)
@@ -17,6 +18,9 @@ export default function Root({ children }: PropsWithChildren) {
         {/* โลโก้ (ร่าง) อยู่ที่ public/brand/ เปลี่ยนไฟล์เพื่อเปลี่ยนไอคอนแท็บและไอคอนหน้าจอโฮม */}
         <link rel="icon" type="image/png" href="/brand/logo.png" />
         <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+        {/* ธีมสว่าง/มืด: ตั้งก่อนวาดหน้าเพื่อไม่ให้กะพริบผิดสี */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
         <ScrollViewStyleReset />
         {headNodes}
       </head>

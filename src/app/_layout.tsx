@@ -36,7 +36,7 @@ export default function RootLayout() {
   if (!loaded && !error && Platform.OS !== 'web') return null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: webFull ? '#FFFFFF' : C.bg }}>
+    <View style={{ flex: 1, backgroundColor: C.bg }} {...(web && wide ? dx({ nagLight: '1' }) : {})}>
       <Head>
         <title>{t('Near & GO · งานใกล้ฉันตอนนี้')}</title>
         <meta name="description" content={t('ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม')} />

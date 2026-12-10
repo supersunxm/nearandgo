@@ -18,6 +18,12 @@ export const MusicIcon = ({ size = 24, color = '#000' }: P) => (
 export const VenueIcon = ({ size = 24, color = '#000' }: P) => (
   <Svg {...base(size, color)}><Path d="M4 21V8l8-5 8 5v13" /><Path d="M9 21v-6h6v6" /></Svg>
 );
+export const SunIcon = ({ size = 20, color = '#000' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2}><Circle cx={12} cy={12} r={4} /><Path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></Svg>
+);
+export const MoonIcon = ({ size = 20, color = '#000' }: P) => (
+  <Svg {...base(size, color)} strokeWidth={2}><Path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></Svg>
+);
 export const SearchIcon = ({ size = 24, color = '#000' }: P) => (
   <Svg {...base(size, color)} strokeWidth={2.2}><Circle cx={11} cy={11} r={7} /><Path d="m20 20-3.5-3.5" /></Svg>
 );

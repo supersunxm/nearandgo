@@ -50,7 +50,7 @@ export function VenuePageWeb({ v, rows, now, onShare, copied, onMaps, onWebsite 
               <Image source={v.imageUrl} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel={t('รูปของ {name}', { name: venueTitle(v) })} />
             </View>
           )}
-          <NarrowOnly style={{ marginTop: 18, borderWidth: 1.5, borderColor: W.ink, borderRadius: 16, padding: 18, gap: 16 }}>
+          <NarrowOnly style={{ marginTop: 18, borderWidth: 1.5, borderColor: W.edge, borderRadius: 16, padding: 18, gap: 16 }}>
             {facts}
             {actions}
           </NarrowOnly>
@@ -81,7 +81,7 @@ export function VenuePageWeb({ v, rows, now, onShare, copied, onMaps, onWebsite 
         </View>
 
         <WideOnly style={{ flexGrow: 1, flexShrink: 1, flexBasis: 320, minWidth: 0, marginTop: 12 }}>
-          <View style={{ borderWidth: 1.5, borderColor: W.ink, borderRadius: 16, padding: 22, gap: 18 }}>
+          <View style={{ borderWidth: 1.5, borderColor: W.edge, borderRadius: 16, padding: 22, gap: 18 }}>
             {facts}
             {actions}
           </View>
@@ -133,7 +133,7 @@ export function ArtistPageWeb({ name, genre, aka, photo, schedule, now, links, o
           )}
         </View>
         <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 300, minWidth: 0, marginTop: 36 }}>
-          <View style={{ borderWidth: 1.5, borderColor: W.ink, borderRadius: 16, padding: 20, gap: 16, alignItems: 'stretch' }}>
+          <View style={{ borderWidth: 1.5, borderColor: W.edge, borderRadius: 16, padding: 20, gap: 16, alignItems: 'stretch' }}>
             <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
               <View style={{ width: 88, height: 88, borderRadius: 44, overflow: 'hidden', backgroundColor: W.soft, alignItems: 'center', justifyContent: 'center' }}>
                 {photo ? (

@@ -170,7 +170,7 @@ export default function MapScreen() {
                       onPress={() => setWhen(w.v)}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: on }}
-                      style={{ flex: 1, minHeight: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? '#FFFFFF' : 'transparent', boxShadow: on ? '0 2px 6px rgba(0,0,0,0.12)' : undefined }}
+                      style={{ flex: 1, minHeight: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.card : 'transparent', boxShadow: on ? '0 2px 6px rgba(0,0,0,0.12)' : undefined }}
                     >
                       <T w={on ? 600 : 500} size={13}>{t(w.label)}</T>
                     </Pressable>
@@ -186,8 +186,8 @@ export default function MapScreen() {
             const on = id === filter;
             return (
               <Pressable key={id} onPress={() => setFilter(id)} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                <View style={{ minHeight: 36, paddingHorizontal: 15, justifyContent: 'center', borderRadius: 999, backgroundColor: on ? C.ink : '#FFFFFF', borderWidth: 1, borderColor: on ? C.ink : 'rgba(0,0,0,0.08)' }}>
-                  <T w={on ? 600 : 500} size={14} color={on ? '#FFFFFF' : C.ink}>{label}</T>
+                <View style={{ minHeight: 36, paddingHorizontal: 15, justifyContent: 'center', borderRadius: 999, backgroundColor: on ? C.ink : C.card, borderWidth: 1, borderColor: on ? C.ink : C.panelLine }}>
+                  <T w={on ? 600 : 500} size={14} color={on ? C.onInk : C.ink}>{label}</T>
                 </View>
               </Pressable>
             );
@@ -228,7 +228,7 @@ export default function MapScreen() {
             accessibilityLabel={me ? t('ไปที่ตำแหน่งของฉัน') : t('ใช้ตำแหน่งของฉัน')}
           >
             <Panel style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: Platform.OS === 'web' ? C.accent : C.lime } : null) }}>
-              <CrosshairIcon color={me && Platform.OS === 'web' ? '#FFFFFF' : C.accent} />
+              <CrosshairIcon color={me && Platform.OS === 'web' ? C.onInk : C.accent} />
             </Panel>
           </Pressable>
 
@@ -286,7 +286,7 @@ function MiniCard({ e, when, live, wide }: { e: EventItem; when: string; live: b
         gap: 12,
         padding: 8,
         borderRadius: 20,
-        backgroundColor: pressed ? '#F2F2F5' : '#FFFFFF',
+        backgroundColor: pressed ? C.fill : C.card,
       })}
     >
       <Image

@@ -10,6 +10,7 @@ export const en: Record<string, string | [string, string]> = {
   'ศิลปิน': 'Artists',
   'แผนที่': 'Map',
   'ค้นหา': 'Search',
+  'สลับโหมดสว่าง/มืด': 'Switch light/dark mode',
   'เมนูหลัก': 'Main menu',
   'Near & GO หน้าแรก': 'Near & GO home',
   'โลโก้ Near & GO': 'Near & GO logo',
