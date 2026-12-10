@@ -12,7 +12,7 @@
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readCsvFile } from './csv.mjs';
 
@@ -503,7 +503,7 @@ async function main() {
 
   const master = [join(IMPORT_DIR, 'venues.csv'), join(IMPORT_DIR, 'artists.csv')].filter(existsSync);
   const files = [];
-  for (const p of [...master, ...paths.map((p) => join(process.cwd(), p))]) {
+  for (const p of [...master, ...paths.map((p) => resolve(p))]) {
     if (!existsSync(p)) { console.error(`ไม่พบไฟล์ ${p}`); process.exit(1); }
     if (files.some((f) => f.path === p)) continue;
     const { header, rows } = readCsvFile(p);

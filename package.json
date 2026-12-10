@@ -43,6 +43,7 @@
     "db:check": "node scripts/db/import.mjs",
     "db:import": "node scripts/db/import.mjs --apply",
     "db:merge-master": "node scripts/db/merge-master.mjs",
+    "db:sheet": "node scripts/db/sheet-to-csv.mjs",
     "snapshot": "node scripts/snapshot.mjs"
   },
   "private": true
