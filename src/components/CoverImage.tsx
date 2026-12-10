@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { t } from '../i18n';
 import { ExpandIcon } from './Icon';
 import { T } from './T';
 
@@ -37,17 +38,17 @@ export function CoverImage({ uri, alt, bg, style, children, buttonBottom = 12 }:
 
   return (
     <View style={[{ backgroundColor: bg, overflow: 'hidden' }, style]}>
-      <Image source={uri} contentFit="cover" transition={200} style={StyleSheet.absoluteFill} accessibilityLabel={`รูปปกงาน ${alt}`} />
+      <Image source={uri} contentFit="cover" transition={200} style={StyleSheet.absoluteFill} accessibilityLabel={t('รูปปกงาน {name}', { name: alt })} />
       {children}
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel="ขยายภาพปก"
+        accessibilityLabel={t('ขยายภาพปก')}
         hitSlop={8}
         style={{ position: 'absolute', right: 12, bottom: buttonBottom, minHeight: 40, paddingHorizontal: 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(24,24,27,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }}
       >
         <ExpandIcon size={16} />
-        <T w={600} size={13} color="#FFFFFF" style={{ lineHeight: 18 }}>ขยาย</T>
+        <T w={600} size={13} color="#FFFFFF" style={{ lineHeight: 18 }}>{t('ขยาย')}</T>
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
@@ -55,7 +56,7 @@ export function CoverImage({ uri, alt, bg, style, children, buttonBottom = 12 }:
         <Pressable
           onPress={() => setOpen(false)}
           accessibilityRole="button"
-          accessibilityLabel="ปิดภาพ"
+          accessibilityLabel={t('ปิดภาพ')}
           style={{ flex: 1, backgroundColor: 'rgba(24,24,27,0.55)', alignItems: 'center', justifyContent: 'center', padding: 32 }}
         >
           {/* กดที่ตัวภาพไม่ปิด */}
@@ -68,10 +69,10 @@ export function CoverImage({ uri, alt, bg, style, children, buttonBottom = 12 }:
             <Pressable
               onPress={() => setOpen(false)}
               accessibilityRole="button"
-              accessibilityLabel="ปิด"
+              accessibilityLabel={t('ปิด')}
               style={{ marginTop: 10, minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: '#18181B' }}
             >
-              <T w={600} size={15} color="#FFFFFF">ปิด</T>
+              <T w={600} size={15} color="#FFFFFF">{t('ปิด')}</T>
             </Pressable>
           </Pressable>
         </Pressable>

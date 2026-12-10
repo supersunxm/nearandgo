@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { L, t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,10 +10,15 @@ import { Chip, ChipRow, Empty, Page, PageTitle, RowGrid, SearchBox, SectionHead,
 import { photoUrl } from '../lib/artists';
 import { SNAPSHOT_TIME } from '../lib/snapshot';
 import { T } from '../components/T';
+import { venueName } from '../lib/events';
 import { GENRE_GROUPS } from '../lib/artists';
 import { eventsOfArtist, scoreKey, terms, useSearchData, type Artist, type SearchEvent } from '../lib/search';
 import { C } from '../lib/theme';
 import { bkkNow, whenText } from '../lib/time';
+
+import { staticMetaFn } from '../lib/pageMetas';
+
+export const generateMetadata = staticMetaFn('/artists', 'th');
 
 type Filter = 'all' | 'soon' | string;
 
@@ -86,20 +92,20 @@ export default function Artists() {
     return (
       <Page>
         <PageTitle
-          title="ศิลปิน & ตารางงาน"
-          sub={data.state === 'live' ? `${data.artists.length} ศิลปิน · มีงานที่จะถึง ${withEvents} ศิลปิน` : 'ตารางงาน คอนเสิร์ต มีตแอนด์กรีต'}
+          title={t('ศิลปิน & ตารางงาน')}
+          sub={data.state === 'live' ? t('{n} ศิลปิน · มีงานที่จะถึง {m} ศิลปิน', { n: data.artists.length, m: withEvents }) : t('ตารางงาน คอนเสิร์ต มีตแอนด์กรีต')}
         />
         <View style={{ marginTop: 18, gap: 10 }}>
-          <SearchBox value={q} onChange={setQ} placeholder="ค้นหาชื่อศิลปิน ไทยหรืออังกฤษ" label="ค้นหาศิลปิน" />
+          <SearchBox value={q} onChange={setQ} placeholder={t('ค้นหาชื่อศิลปิน ไทยหรืออังกฤษ')} label={t('ค้นหาศิลปิน')} />
           <ChipRow>
-            {chips.map(([id, label]) => <Chip key={id} label={label} on={filter === id} onPress={() => setFilter(id)} />)}
+            {chips.map(([id, label]) => <Chip key={id} label={t(label)} on={filter === id} onPress={() => setFilter(id)} />)}
           </ChipRow>
         </View>
-        <SectionHead title={filter === 'all' && !q ? 'ศิลปินทั้งหมด' : 'ผลลัพธ์'} right={`${list.length} ศิลปิน`} note="มีงานเร็วที่สุดขึ้นก่อน" />
+        <SectionHead title={filter === 'all' && !q ? t('ศิลปินทั้งหมด') : t('ผลลัพธ์')} right={t('{n} ศิลปิน', { n: list.length })} note={t('มีงานเร็วที่สุดขึ้นก่อน')} />
         {loading ? (
-          <Empty title="กำลังโหลดรายชื่อศิลปิน…" />
+          <Empty title={t('กำลังโหลดรายชื่อศิลปิน…')} />
         ) : data.state === 'offline' && !rows.length ? (
-          <Empty title="โหลดรายชื่อศิลปินไม่ได้" note="ลองเปิดหน้านี้ใหม่อีกครั้ง" />
+          <Empty title={t('โหลดรายชื่อศิลปินไม่ได้')} note={t('ลองเปิดหน้านี้ใหม่อีกครั้ง')} />
         ) : list.length ? (
           <RowGrid cols={3}>
             {list.map(({ a, list: l, next }) => (
@@ -110,20 +116,20 @@ export default function Artists() {
                 title={a.name}
                 lines={[
                   { text: a.genre ?? '' },
-                  next ? { text: `${next.w.text}${next.e.venue ? ` · ${next.e.venue}` : ''}`, accent: next.w.live } : { text: 'ยังไม่มีงานที่จะถึง' },
+                  next ? { text: `${next.w.text}${next.e.venue ? ` · ${venueName(next.e.venueId, next.e.venue)}` : ''}`, accent: next.w.live } : { text: t('ยังไม่มีงานที่จะถึง') },
                 ]}
-                right={l.length ? `${l.length} งาน` : undefined}
-                label={`${a.name} ${l.length ? `${l.length} งาน` : 'ยังไม่มีงาน'}`}
+                right={l.length ? t('{n} งาน', { n: l.length }) : undefined}
+                label={`${a.name} ${l.length ? t('{n} งาน', { n: l.length }) : t('ยังไม่มีงาน')}`}
               />
             ))}
           </RowGrid>
         ) : (
           <Empty
-            title={filter === 'soon' && !q ? 'ยังไม่มีศิลปินที่มีงานใน 7 วันนี้' : 'ไม่พบศิลปินที่ตรงกับที่ค้นหา'}
-            action={{ label: 'ดูศิลปินทั้งหมด', onPress: () => { setQ(''); setFilter('all'); } }}
+            title={filter === 'soon' && !q ? t('ยังไม่มีศิลปินที่มีงานใน 7 วันนี้') : t('ไม่พบศิลปินที่ตรงกับที่ค้นหา')}
+            action={{ label: t('ดูศิลปินทั้งหมด'), onPress: () => { setQ(''); setFilter('all'); } }}
           />
         )}
-        <T size={13} color={C.sub} style={{ marginTop: 16 }}>จำนวนงานนับเฉพาะงานที่ยังไม่จบ · ศิลปินที่ยังไม่มีงานยังแสดงไว้ เผื่อมีงานใหม่</T>
+        <T size={13} color={C.sub} style={{ marginTop: 16 }}>{t('จำนวนงานนับเฉพาะงานที่ยังไม่จบ · ศิลปินที่ยังไม่มีงานยังแสดงไว้ เผื่อมีงานใหม่')}</T>
       </Page>
     );
   }
@@ -230,7 +236,7 @@ function Row({ a, n, next, last }: { a: Artist; n: number; next?: { e: SearchEve
   const place = next ? next.e.venue : '';
   return (
     <Pressable
-      onPress={() => router.push(`/artist/${encodeURIComponent(a.id)}`)}
+      onPress={() => router.push(L(`/artist/${encodeURIComponent(a.id)}`) as never)}
       accessibilityRole="link"
       accessibilityLabel={`${a.name} ${n ? `${n} งาน` : 'ยังไม่มีงาน'}`}
       style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', paddingLeft: 12, paddingRight: 14, backgroundColor: pressed ? '#F7F7FA' : C.card })}

@@ -1,10 +1,12 @@
 import { Image } from 'expo-image';
-import { Link, router, usePathname } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from 'react-native';
+import { L, Link, stripLocale, t } from '../../i18n';
 import { useThemeToggle } from '../../lib/useTheme';
 import { MoonIcon, SearchIcon, SunIcon } from '../Icon';
 import { T } from '../T';
+import { LanguageSwitch } from './LanguageSwitch';
 import { dx, NarrowOnly, WideOnly } from './MobileOnly';
 import { BRAND, W } from './theme';
 
@@ -28,7 +30,7 @@ function Tab({ href, label, on, tall }: { href: string; label: string; on: boole
           borderBottomWidth: 3, borderColor: on ? W.ink : 'transparent',
         }}
       >
-        <T w={on ? 700 : 500} size={15} color={on ? W.ink : W.sub} numberOfLines={1}>{label}</T>
+        <T w={on ? 700 : 500} size={15} color={on ? W.ink : W.sub} numberOfLines={1}>{t(label)}</T>
       </View>
     </Link>
   );
@@ -36,9 +38,9 @@ function Tab({ href, label, on, tall }: { href: string; label: string; on: boole
 
 function Logo() {
   return (
-    <Link href="/" accessibilityLabel="Near & GO หน้าแรก" {...dx({ nagBlock: '1' })}>
+    <Link href="/" accessibilityLabel={t('Near & GO หน้าแรก')} {...dx({ nagBlock: '1' })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Image source={BRAND.logo} contentFit="contain" style={{ width: 36, height: 36 }} accessibilityLabel="โลโก้ Near & GO" />
+        <Image source={BRAND.logo} contentFit="contain" style={{ width: 36, height: 36 }} accessibilityLabel={t('โลโก้ Near & GO')} />
         {/* ตัวหนังสือแบรนด์ Near&GO: "&" สีดำบนแถบเลมอน (เลมอนล้วนบนพื้นขาวอ่านไม่ชัด) */}
         <View accessible accessibilityLabel="Near and GO" style={{ flexDirection: 'row', alignItems: 'center' }}>
           <T w={600} size={21} style={{ letterSpacing: -0.4 }}>Near</T>
@@ -59,7 +61,7 @@ function ThemeToggle() {
     <Pressable
       onPress={toggle}
       accessibilityRole="button"
-      accessibilityLabel="สลับโหมดสว่าง/มืด"
+      accessibilityLabel={t('สลับโหมดสว่าง/มืด')}
       style={{ width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
     >
       <View {...dx({ nagToDark: '1' })}><MoonIcon size={20} color={W.ink} /></View>
@@ -74,12 +76,13 @@ function ThemeToggle() {
  * มือถือ: โลโก้ + ปุ่มค้นหา แล้วแท็บเป็นแถวเดียวเลื่อนซ้ายขวาได้
  */
 export function SiteHeader() {
-  const path = usePathname();
+  const rawPath = usePathname();
+  const path = stripLocale(rawPath);
   const [q, setQ] = useState('');
   const onSearch = path.startsWith('/search');
   const go = () => {
     const s = q.trim();
-    router.push(s ? `/search?q=${encodeURIComponent(s)}` : '/search');
+    router.push(L(s ? `/search?q=${encodeURIComponent(s)}` : '/search') as never);
     setQ('');
   };
 
@@ -89,7 +92,7 @@ export function SiteHeader() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, minHeight: 56 }}>
           <Logo />
           <WideOnly style={{ flexDirection: 'row', gap: 26, alignSelf: 'stretch' }}>
-            <View role="navigation" aria-label="เมนูหลัก" style={{ flexDirection: 'row', gap: 26 }}>
+            <View role="navigation" aria-label={t('เมนูหลัก')} style={{ flexDirection: 'row', gap: 26 }}>
               {NAV.map((n) => <Tab key={n.href} href={n.href} label={n.label} on={isOn(n.href, path)} tall />)}
             </View>
           </WideOnly>
@@ -104,9 +107,9 @@ export function SiteHeader() {
                   value={q}
                   onChangeText={setQ}
                   onSubmitEditing={go}
-                  placeholder="ค้นหางาน ศิลปิน ห้าง"
+                  placeholder={t('ค้นหางาน ศิลปิน ห้าง')}
                   placeholderTextColor={W.sub}
-                  accessibilityLabel="ค้นหางาน ศิลปิน หรือสถานที่"
+                  accessibilityLabel={t('ค้นหางาน ศิลปิน หรือสถานที่')}
                   autoCorrect={false}
                   autoCapitalize="none"
                   returnKeyType="search"
@@ -119,29 +122,34 @@ export function SiteHeader() {
               </View>
             </WideOnly>
           )}
+          <WideOnly>
+            <LanguageSwitch />
+          </WideOnly>
 
           <ThemeToggle />
 
           {/* มือถือ: ปุ่มไปหน้าค้นหา */}
           <NarrowOnly>
-            <Link href="/search" {...dx({ nagBlock: '1' })} accessibilityLabel="ค้นหา">
+            <Link href="/search" {...dx({ nagBlock: '1' })} accessibilityLabel={t('ค้นหา')}>
               <View
                 style={{
-                  flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 12, borderRadius: 10,
+                  flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 38, width: 40, borderRadius: 10,
                   borderWidth: 1.5, borderColor: onSearch ? W.ink : W.line, backgroundColor: onSearch ? W.soft : W.card,
                 }}
               >
                 <SearchIcon size={16} color={W.ink} />
-                <T w={600} size={14}>ค้นหา</T>
               </View>
             </Link>
+          </NarrowOnly>
+          <NarrowOnly>
+            <LanguageSwitch />
           </NarrowOnly>
         </View>
       </View>
 
       <NarrowOnly>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: W.gutter, gap: 22 }}>
-          <View role="navigation" aria-label="เมนูหลัก" style={{ flexDirection: 'row', gap: 22 }}>
+          <View role="navigation" aria-label={t('เมนูหลัก')} style={{ flexDirection: 'row', gap: 22 }}>
             {NAV.map((n) => <Tab key={n.href} href={n.href} label={n.label} on={isOn(n.href, path)} />)}
           </View>
         </ScrollView>

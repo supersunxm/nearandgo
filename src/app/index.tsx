@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { GenerateMetadataFunction } from 'expo-router/server';
+import { L } from '../i18n';
+import { staticMetaFn } from '../lib/pageMetas';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,24 +14,14 @@ import { HomeWeb } from '../components/web/HomeWeb';
 import { dx } from '../components/web/MobileOnly';
 import { GROUPS, groupOf, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
 import { distanceM, SIAM, type Point } from '../lib/geo';
-import { SITE_URL } from '../lib/detail';
+import { JsonLd } from '../components/JsonLd';
+import { siteJsonLd } from '../lib/seo';
 import { useEvents } from '../lib/supabase';
 import { C } from '../lib/theme';
 import { bkkNow, minsText, nextDate, runsOn, statusToday, thaiDate, type Status } from '../lib/time';
 
 /** ชื่อและคำอธิบายหน้าแรก สำหรับผลค้นหาและลิงก์แชร์ */
-export const generateMetadata: GenerateMetadataFunction = () => ({
-  title: 'Near & GO · งานใกล้ฉันตอนนี้',
-  description: 'ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม',
-  openGraph: {
-    title: 'Near & GO · งานใกล้ฉันตอนนี้',
-    description: 'ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม',
-    url: SITE_URL,
-    siteName: 'Near & GO',
-    type: 'website',
-    locale: 'th_TH',
-  },
-});
+export const generateMetadata = staticMetaFn('/', 'th');
 
 const RADII = [
   { v: 500, label: '500 ม.' },
@@ -42,12 +33,19 @@ type Filter = 'all' | 'free' | GroupId;
 type Row = { e: EventItem; m: number; s: Exclude<Status, { kind: 'over' }> };
 
 function open(e: EventItem) {
-  router.push(`/event/${encodeURIComponent(e.id)}`);
+  router.push(L(`/event/${encodeURIComponent(e.id)}`) as never);
 }
 
 /** เว็บใช้หน้าแบบเว็บ แอปใช้หน้าแบบเดิม */
 export default function Home() {
-  return Platform.OS === 'web' ? <HomeWeb /> : <NearMe />;
+  return Platform.OS === 'web' ? (
+    <>
+      <JsonLd data={siteJsonLd()} />
+      <HomeWeb />
+    </>
+  ) : (
+    <NearMe />
+  );
 }
 
 function NearMe() {

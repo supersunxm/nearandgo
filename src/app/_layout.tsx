@@ -9,6 +9,7 @@ import { Slot, usePathname } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, View } from 'react-native';
+import { localeOfPath, setLocale, stripLocale, t } from '../i18n';
 import { TabBar } from '../components/TabBar';
 import { dx, ResponsiveStyle } from '../components/web/MobileOnly';
 import { SiteHeader } from '../components/web/SiteHeader';
@@ -16,7 +17,11 @@ import { C } from '../lib/theme';
 
 export default function RootLayout() {
   // หน้า admin ใช้จอกว้างเต็มที่ ไม่จำกัดขนาดมือถือ
-  const path = usePathname();
+  const rawPath = usePathname();
+  // ภาษามาจากที่อยู่หน้า (/en/... = อังกฤษ) ตั้งก่อนลูกๆ วาด เพื่อให้ทุกข้อความแปลตามภาษา
+  const locale = localeOfPath(rawPath);
+  setLocale(locale);
+  const path = stripLocale(rawPath);
   const wide = path.startsWith('/desk-7k4m2q');
   // หน้าที่ใช้หน้าตาเว็บแบบใหม่ เต็มความกว้างจอ พื้นขาว
   const web = Platform.OS === 'web';
@@ -33,8 +38,8 @@ export default function RootLayout() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }} {...(web && wide ? dx({ nagLight: '1' }) : {})}>
       <Head>
-        <title>Near & GO · งานใกล้ฉันตอนนี้</title>
-        <meta name="description" content="ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม" />
+        <title>{t('Near & GO · งานใกล้ฉันตอนนี้')}</title>
+        <meta name="description" content={t('ดูว่าตอนนี้มีงานอะไรใกล้คุณ ในห้าง หอศิลป์ และรอบสยาม')} />
       </Head>
       <StatusBar style="dark" />
       {web && <ResponsiveStyle />}

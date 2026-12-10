@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { L, t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,11 +10,15 @@ import type { Pin } from '../components/EventMap.types';
 import { Panel } from '../components/Glass';
 import { CrosshairIcon } from '../components/Icon';
 import { T } from '../components/T';
-import { GROUPS, groupOf, priceLabel, shortCategory, VENUE_TH, type EventItem, type GroupId } from '../lib/events';
+import { GROUPS, groupOf, priceLabel, shortCategory, venueName, type EventItem, type GroupId } from '../lib/events';
 import { distText, distanceM, type Point } from '../lib/geo';
 import { useEvents } from '../lib/supabase';
 import { C, POSTER } from '../lib/theme';
 import { bkkNow, runsOn, statusToday, whenText, type BkkNow } from '../lib/time';
+
+import { staticMetaFn } from '../lib/pageMetas';
+
+export const generateMetadata = staticMetaFn('/map', 'th');
 
 type When = 'today' | 'week' | 'all';
 type Filter = 'all' | 'free' | GroupId;
@@ -35,7 +40,7 @@ function inWindow(e: EventItem, when: When, now: BkkNow) {
   return false;
 }
 
-const placeName = (e: EventItem) => VENUE_TH[e.venueId] ?? e.venue;
+const placeName = (e: EventItem) => venueName(e.venueId, e.venue);
 
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
@@ -76,10 +81,10 @@ export default function MapScreen() {
       setMe(p);
       // อยู่นอกพื้นที่ที่มีข้อมูล (ไกลจากทุกหมุดเกิน 50 กม.) ตอนเปิดหน้า = ไม่บินไป เพื่อไม่ให้เจอแผนที่ว่าง
       const far = EVENTS.every((e) => e.lat == null || distanceM(p, { lat: e.lat, lng: e.lng! }) > 50_000);
-      if (auto && far) setLocError('คุณอยู่นอกพื้นที่ที่เรามีข้อมูล (ตอนนี้ครอบคลุมกรุงเทพฯ) เลยแสดงภาพรวมไว้ก่อน');
+      if (auto && far) setLocError(t('คุณอยู่นอกพื้นที่ที่เรามีข้อมูล (ตอนนี้ครอบคลุมกรุงเทพฯ) เลยแสดงภาพรวมไว้ก่อน'));
       else setFocus({ p, zoom: 14, key: Date.now() });
     } catch {
-      setLocError('เปิดตำแหน่งไม่ได้ ลองอนุญาตตำแหน่งในเบราว์เซอร์แล้วกดอีกครั้ง');
+      setLocError(t('เปิดตำแหน่งไม่ได้ ลองอนุญาตตำแหน่งในเบราว์เซอร์แล้วกดอีกครั้ง'));
     } finally {
       setLocating(false);
     }
@@ -131,7 +136,7 @@ export default function MapScreen() {
   const tabBar = Math.max(insets.bottom, 14) + 8 + 62;
   const headerH = insets.top + 168;
   // ชิปใช้พื้นทึบ ไม่ใช้กระจกเบลอ: เบลอบนแถบที่เลื่อนได้ทำให้เห็นเส้นถนนเป็นแถบฟุ้งๆ ด้านหลัง
-  const chips = [['all', 'ทั้งหมด'], ['free', 'ฟรี'], ...GROUPS.map((g) => [g.id, g.label])] as [Filter, string][];
+  const chips = [['all', t('ทั้งหมด')], ['free', t('ฟรี')], ...GROUPS.map((g) => [g.id, t(g.label)])] as [Filter, string][];
 
   return (
     <View style={{ flex: 1 }}>
@@ -151,12 +156,12 @@ export default function MapScreen() {
           <Panel radius={24} style={{ flex: 1 }}>
             <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, gap: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                <T w={800} size={24} accessibilityRole="header" style={{ letterSpacing: -0.3, lineHeight: 30 }}>แผนที่</T>
+                <T w={800} size={24} accessibilityRole="header" style={{ letterSpacing: -0.3, lineHeight: 30 }}>{t('แผนที่')}</T>
                 <T w={500} size={13} color={C.sub} numberOfLines={1} style={{ flex: 1 }}>
-                  {tick == null ? ' ' : `${shown.length} งาน · ${pins.length} สถานที่`}
+                  {tick == null ? ' ' : `${t('{n} งาน', { n: shown.length })} · ${t('{n} สถานที่', { n: pins.length })}`}
                 </T>
               </View>
-              <View accessibilityRole="radiogroup" accessibilityLabel="ช่วงเวลา" style={{ flexDirection: 'row', padding: 3, borderRadius: 11, backgroundColor: C.fill }}>
+              <View accessibilityRole="radiogroup" accessibilityLabel={t('ช่วงเวลา')} style={{ flexDirection: 'row', padding: 3, borderRadius: 11, backgroundColor: C.fill }}>
                 {WHENS.map((w) => {
                   const on = w.v === when;
                   return (
@@ -167,7 +172,7 @@ export default function MapScreen() {
                       accessibilityState={{ checked: on }}
                       style={{ flex: 1, minHeight: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.card : 'transparent', boxShadow: on ? '0 2px 6px rgba(0,0,0,0.12)' : undefined }}
                     >
-                      <T w={on ? 600 : 500} size={13}>{w.label}</T>
+                      <T w={on ? 600 : 500} size={13}>{t(w.label)}</T>
                     </Pressable>
                   );
                 })}
@@ -202,10 +207,10 @@ export default function MapScreen() {
       {tick != null && shown.length === 0 && (
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom: tabBar + 12 }}>
           <Panel radius={22} style={{ padding: 16, gap: 6 }}>
-            <T w={600} size={15}>ไม่มีงานตรงตัวกรองนี้{when === 'today' ? 'ในวันนี้' : when === 'week' ? 'ใน 7 วันนี้' : ''}</T>
+            <T w={600} size={15}>{when === 'today' ? t('ไม่มีงานตรงตัวกรองนี้ในวันนี้') : when === 'week' ? t('ไม่มีงานตรงตัวกรองนี้ใน 7 วันนี้') : t('ไม่มีงานตรงตัวกรองนี้')}</T>
             {when !== 'all' && (
               <Pressable onPress={() => setWhen(when === 'today' ? 'week' : 'all')} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
-                <T w={600} size={14} color={C.accent}>{when === 'today' ? 'ดู 7 วันนี้' : 'ดูทั้งหมด'}</T>
+                <T w={600} size={14} color={C.accent}>{when === 'today' ? t('ดู 7 วันนี้') : t('ดูทั้งหมด')}</T>
               </Pressable>
             )}
           </Panel>
@@ -220,7 +225,7 @@ export default function MapScreen() {
             onPress={() => locate()}
             disabled={locating}
             accessibilityRole="button"
-            accessibilityLabel={me ? 'ไปที่ตำแหน่งของฉัน' : 'ใช้ตำแหน่งของฉัน'}
+            accessibilityLabel={me ? t('ไปที่ตำแหน่งของฉัน') : t('ใช้ตำแหน่งของฉัน')}
           >
             <Panel style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...(me ? { backgroundColor: Platform.OS === 'web' ? C.accent : C.lime } : null) }}>
               <CrosshairIcon color={me && Platform.OS === 'web' ? C.onInk : C.accent} />
@@ -236,13 +241,13 @@ export default function MapScreen() {
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <T w={700} size={17} numberOfLines={1}>{placeName(picked[0])}</T>
                   <T size={13} color={C.sub} numberOfLines={1}>
-                    {picked.length} งาน{me ? ` · ห่างจากคุณ ${distText(distanceM(me, { lat: picked[0].lat!, lng: picked[0].lng! }))}` : ''}
+                    {t('{n} งาน', { n: picked.length })}{me ? ` · ${t('ห่างจากคุณ {d}', { d: distText(distanceM(me, { lat: picked[0].lat!, lng: picked[0].lng! })) })}` : ''}
                   </T>
                 </View>
                 <Pressable
                   onPress={() => setSelected(null)}
                   accessibilityRole="button"
-                  accessibilityLabel="ปิด"
+                  accessibilityLabel={t('ปิด')}
                   hitSlop={8}
                   style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C.fill, alignItems: 'center', justifyContent: 'center' }}
                 >
@@ -272,7 +277,7 @@ function MiniCard({ e, when, live, wide }: { e: EventItem; when: string; live: b
   const price = priceLabel(e);
   return (
     <Pressable
-      onPress={() => router.push(`/event/${encodeURIComponent(e.id)}`)}
+      onPress={() => router.push(L(`/event/${encodeURIComponent(e.id)}`) as never)}
       accessibilityRole="link"
       accessibilityLabel={`${e.name} ${when} ${price.text}`}
       style={({ pressed }) => ({

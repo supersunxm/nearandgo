@@ -1,11 +1,13 @@
 import { Image } from 'expo-image';
-import { Link } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle, type ViewStyle } from 'react-native';
-import { groupOf, priceLabel, VENUE_TH, type EventItem } from '../../lib/events';
+import { Link, t } from '../../i18n';
+import { groupOf, priceLabel, venueName, type EventItem } from '../../lib/events';
+import { monthNames } from '../../lib/time';
 import { POSTER } from '../../lib/theme';
 import { SearchIcon } from '../Icon';
 import { T } from '../T';
+import { LanguageSwitch } from './LanguageSwitch';
 import { dx } from './MobileOnly';
 import { W } from './theme';
 
@@ -36,20 +38,23 @@ function Footer() {
         Near&GO
       </T>
       <T size={13} color={W.sub} style={{ lineHeight: 20, maxWidth: 640 }}>
-        รวมงานในห้าง หอศิลป์ คอนเสิร์ต และงานฟรีในกรุงเทพฯ ข้อมูลรวบรวมจากประกาศของผู้จัดและสถานที่ ควรเช็กกับต้นทางก่อนไป
+        {t('รวมงานในห้าง หอศิลป์ คอนเสิร์ต และงานฟรีในกรุงเทพฯ ข้อมูลรวบรวมจากประกาศของผู้จัดและสถานที่ ควรเช็กกับต้นทางก่อนไป')}
       </T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, marginTop: 4 }}>
         {[
-          ['/', 'งานวันนี้'],
-          ['/venues', 'ห้าง & สถานที่'],
-          ['/artists', 'ศิลปิน'],
-          ['/map', 'แผนที่'],
-          ['/search', 'ค้นหา'],
+          ['/', t('งานวันนี้')],
+          ['/venues', t('ห้าง & สถานที่')],
+          ['/artists', t('ศิลปิน')],
+          ['/map', t('แผนที่')],
+          ['/search', t('ค้นหา')],
         ].map(([href, label]) => (
           <Link key={href} href={href}>
             <T size={13} color={W.sub} style={{ lineHeight: 28 }}>{label}</T>
           </Link>
         ))}
+      </View>
+      <View style={{ marginTop: 4, alignSelf: 'flex-start' }}>
+        <LanguageSwitch />
       </View>
     </View>
   );
@@ -157,8 +162,8 @@ export function SearchBox({ value, onChange, placeholder, label, onSubmit, input
         }}
       />
       {!!value && (
-        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel="ล้างคำค้น" hitSlop={8} style={{ minHeight: 36, justifyContent: 'center' }}>
-          <T w={600} size={14} color={W.sub}>ล้าง</T>
+        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={t('ล้างคำค้น')} hitSlop={8} style={{ minHeight: 36, justifyContent: 'center' }}>
+          <T w={600} size={14} color={W.sub}>{t('ล้าง')}</T>
         </Pressable>
       )}
     </View>
@@ -191,17 +196,17 @@ export function EventCard({ e, when, live }: { e: EventItem; when: string; live?
       <Link href={`/event/${encodeURIComponent(e.id)}`} {...dx({ nagBlock: '1' })} accessibilityLabel={`${e.name} ${when}`}>
         <View style={{ gap: 4 }}>
           <View style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 12, overflow: 'hidden', backgroundColor: POSTER[groupOf(e)], marginBottom: 6 }}>
-            <Image source={e.imageUrl || undefined} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel={`รูปปกงาน ${e.name}`} />
+            <Image source={e.imageUrl || undefined} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel={t('รูปปกงาน {name}', { name: e.name })} />
             {price.free && (
               <View style={{ position: 'absolute', top: 8, left: 8, backgroundColor: W.lime, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
-                <T w={700} size={12} color={W.onLime}>ฟรี</T>
+                <T w={700} size={12} color={W.onLime}>{t('ฟรี')}</T>
               </View>
             )}
           </View>
           <When text={when} live={live} />
           <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }}>{e.name}</T>
           <T size={14} color={W.sub} numberOfLines={1}>
-            {VENUE_TH[e.venueId] ?? e.venue}{price.free ? '' : ` · ${price.text}`}
+            {venueName(e.venueId, e.venue)}{price.free ? '' : ` · ${price.text}`}
           </T>
         </View>
       </Link>
@@ -213,7 +218,7 @@ export function EventCard({ e, when, live }: { e: EventItem; when: string; live?
 export function EventLine({ e, date, when, live, where }: { e: EventItem; date: string | null; when: string; live?: boolean; where?: string }) {
   const price = priceLabel(e);
   const [, m, d] = (date ?? '').split('-').map(Number);
-  const MONTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const MONTH = monthNames();
   return (
     <View style={{ paddingHorizontal: 10 }}>
       <Link href={`/event/${encodeURIComponent(e.id)}`} {...dx({ nagBlock: '1', nagHover: '1' })} accessibilityLabel={`${e.name} ${when}`}>
@@ -225,13 +230,13 @@ export function EventLine({ e, date, when, live, where }: { e: EventItem; date: 
                 <T w={600} size={12} color={live ? W.onLime : W.sub} style={{ lineHeight: 16 }}>{MONTH[m - 1]}</T>
               </>
             ) : (
-              <T w={700} size={13} color={live ? W.onLime : W.ink} style={{ lineHeight: 42 }}>ตอนนี้</T>
+              <T w={700} size={13} color={live ? W.onLime : W.ink} style={{ lineHeight: 42 }}>{t('ตอนนี้')}</T>
             )}
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
             <When text={when} live={live} />
             <T w={600} size={16} numberOfLines={2} style={{ lineHeight: 22 }}>{e.name}</T>
-            <T size={14} color={W.sub} numberOfLines={1}>{[where ?? VENUE_TH[e.venueId] ?? e.venue, price.text].filter(Boolean).join(' · ')}</T>
+            <T size={14} color={W.sub} numberOfLines={1}>{[where ?? venueName(e.venueId, e.venue), price.text].filter(Boolean).join(' · ')}</T>
           </View>
           <View style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', backgroundColor: POSTER[groupOf(e)] }}>
             <Image source={e.imageUrl || undefined} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />

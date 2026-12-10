@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { t } from '../../i18n';
 import type { EventItem } from '../../lib/events';
 import { type BkkNow, thaiDate, whenText } from '../../lib/time';
-import { venueTypeLong, type Venue } from '../../lib/venues';
+import { venueAlt, venueTitle, venueTypeLong, type Venue } from '../../lib/venues';
 import { T } from '../T';
 import { Button, CardGrid, Empty, EventCard, EventLine, Page, PageTitle, SectionHead } from './kit';
 import { NarrowOnly, WideOnly } from './MobileOnly';
@@ -19,18 +20,18 @@ export function VenuePageWeb({ v, rows, now, onShare, copied, onMaps, onWebsite 
   const later = rows.filter((r) => !r.today);
   const facts = (
     <View style={{ gap: 14 }}>
-      {!!v.address && <Fact k="ที่อยู่" v={v.address} />}
-      {!!v.district && <Fact k="เขต" v={v.district} />}
-      {!!v.station && <Fact k="เดินทาง" v={v.station} />}
-      {!!v.hours && <Fact k="เวลาเปิด" v={v.hours} />}
+      {!!v.address && <Fact k={t('ที่อยู่')} v={v.address} />}
+      {!!v.district && <Fact k={t('เขต')} v={v.district} />}
+      {!!v.station && <Fact k={t('เดินทาง')} v={v.station} />}
+      {!!v.hours && <Fact k={t('เวลาเปิด')} v={v.hours} />}
     </View>
   );
   const actions = (
     <View style={{ gap: 8 }}>
-      <Button primary onPress={onMaps}>นำทางด้วย Google Maps</Button>
+      <Button primary onPress={onMaps}>{t('นำทางด้วย Google Maps')}</Button>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {!!v.website && <View style={{ flex: 1 }}><Button small onPress={onWebsite}>เว็บไซต์ ↗</Button></View>}
-        <View style={{ flex: 1 }}><Button small onPress={onShare}>{copied ? 'คัดลอกลิงก์แล้ว' : 'แชร์'}</Button></View>
+        {!!v.website && <View style={{ flex: 1 }}><Button small onPress={onWebsite}>{t('เว็บไซต์')} ↗</Button></View>}
+        <View style={{ flex: 1 }}><Button small onPress={onShare}>{copied ? t('คัดลอกลิงก์แล้ว') : t('แชร์')}</Button></View>
       </View>
     </View>
   );
@@ -38,15 +39,15 @@ export function VenuePageWeb({ v, rows, now, onShare, copied, onMaps, onWebsite 
   return (
     <Page>
       <PageTitle
-        crumbs={[['/', 'หน้าแรก'], ['/venues', 'ห้าง & สถานที่']]}
-        title={v.name}
-        sub={[venueTypeLong(v.type), v.nameEn, v.district].filter(Boolean).join(' · ')}
+        crumbs={[['/', t('หน้าแรก')], ['/venues', t('ห้าง & สถานที่')]]}
+        title={venueTitle(v)}
+        sub={[venueTypeLong(v.type), venueAlt(v), v.district].filter(Boolean).join(' · ')}
       />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 40, rowGap: 0, alignItems: 'flex-start', marginTop: 8 }}>
         <View style={{ flexGrow: 999, flexShrink: 1, flexBasis: 560, minWidth: 0 }}>
           {!!v.imageUrl && (
             <View style={{ width: '100%', aspectRatio: 21 / 9, borderRadius: 16, overflow: 'hidden', backgroundColor: W.soft, marginTop: 12 }}>
-              <Image source={v.imageUrl} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel={`รูปของ ${v.name}`} />
+              <Image source={v.imageUrl} contentFit="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel={t('รูปของ {name}', { name: venueTitle(v) })} />
             </View>
           )}
           <NarrowOnly style={{ marginTop: 18, borderWidth: 1.5, borderColor: W.edge, borderRadius: 16, padding: 18, gap: 16 }}>
@@ -54,7 +55,7 @@ export function VenuePageWeb({ v, rows, now, onShare, copied, onMaps, onWebsite 
             {actions}
           </NarrowOnly>
 
-          <SectionHead title={`วันนี้ที่${v.name}`} right={`${today.length} งาน`} note={thaiDate(now.date)} />
+          <SectionHead title={t('วันนี้ที่{name}', { name: venueTitle(v) })} right={t('{n} งาน', { n: today.length })} note={thaiDate(now.date)} />
           {today.length ? (
             <CardGrid>
               {today.map(({ e }) => {
@@ -63,10 +64,10 @@ export function VenuePageWeb({ v, rows, now, onShare, copied, onMaps, onWebsite 
               })}
             </CardGrid>
           ) : (
-            <Empty title={`วันนี้ยังไม่มีงานที่${v.name}`} note={later.length ? 'ดูงานที่จะถึงด้านล่าง' : undefined} />
+            <Empty title={t('วันนี้ยังไม่มีงานที่{name}', { name: venueTitle(v) })} note={later.length ? t('ดูงานที่จะถึงด้านล่าง') : undefined} />
           )}
 
-          <SectionHead title="งานที่จะถึง" right={`${later.length} งาน`} />
+          <SectionHead title={t('งานที่จะถึง')} right={t('{n} งาน', { n: later.length })} />
           {later.length ? (
             <View style={{ marginHorizontal: -10 }}>
               {later.map(({ e, d }) => {
@@ -75,7 +76,7 @@ export function VenuePageWeb({ v, rows, now, onShare, copied, onMaps, onWebsite 
               })}
             </View>
           ) : (
-            <Empty title="ยังไม่มีงานที่ประกาศล่วงหน้า" />
+            <Empty title={t('ยังไม่มีงานที่ประกาศล่วงหน้า')} />
           )}
         </View>
 
@@ -87,7 +88,7 @@ export function VenuePageWeb({ v, rows, now, onShare, copied, onMaps, onWebsite 
         </WideOnly>
       </View>
       <T size={13} color={W.sub} style={{ marginTop: 18 }}>
-        ข้อมูลสถานที่จากเว็บของสถานที่นั้นเอง · เวลาเปิดอาจเปลี่ยนตามช่วงเทศกาล ควรเช็กกับต้นทางก่อนไป
+        {t('ข้อมูลสถานที่จากเว็บของสถานที่นั้นเอง · เวลาเปิดอาจเปลี่ยนตามช่วงเทศกาล ควรเช็กกับต้นทางก่อนไป')}
       </T>
     </Page>
   );
@@ -113,13 +114,13 @@ export function ArtistPageWeb({ name, genre, aka, photo, schedule, now, links, o
   const live = schedule.filter((x) => x.w.live).length;
   return (
     <Page>
-      <PageTitle crumbs={[['/', 'หน้าแรก'], ['/artists', 'ศิลปิน']]} title={`${name} ตารางงาน`} sub={[genre, ...aka].filter(Boolean).join(' · ')} />
+      <PageTitle crumbs={[['/', t('หน้าแรก')], ['/artists', t('ศิลปิน')]]} title={t('{name} ตารางงาน', { name })} sub={[genre, ...aka].filter(Boolean).join(' · ')} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 40, alignItems: 'flex-start', marginTop: 8 }}>
         <View style={{ flexGrow: 999, flexShrink: 1, flexBasis: 560, minWidth: 0 }}>
           <SectionHead
-            title="งานที่จะถึง"
-            right={schedule.length ? (live ? `กำลังจัด ${live} · ทั้งหมด ${schedule.length} งาน` : `${schedule.length} งาน`) : ''}
-            note={`อัปเดต ${thaiDate(now.date)} · แสดงเฉพาะงานที่ยังไม่จบ`}
+            title={t('งานที่จะถึง')}
+            right={schedule.length ? (live ? t('กำลังจัด {live} · ทั้งหมด {n} งาน', { live, n: schedule.length }) : t('{n} งาน', { n: schedule.length })) : ''}
+            note={t('อัปเดต {d} · แสดงเฉพาะงานที่ยังไม่จบ', { d: thaiDate(now.date) })}
           />
           {schedule.length ? (
             <View style={{ marginHorizontal: -10 }}>
@@ -128,7 +129,7 @@ export function ArtistPageWeb({ name, genre, aka, photo, schedule, now, links, o
               ))}
             </View>
           ) : (
-            <Empty title={`ตอนนี้ยังไม่มีงานที่จะถึงของ ${name}`} note="งานใหม่จะขึ้นที่นี่ทันทีที่ผู้จัดประกาศ" />
+            <Empty title={t('ตอนนี้ยังไม่มีงานที่จะถึงของ {name}', { name })} note={t('งานใหม่จะขึ้นที่นี่ทันทีที่ผู้จัดประกาศ')} />
           )}
         </View>
         <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 300, minWidth: 0, marginTop: 36 }}>
@@ -136,7 +137,7 @@ export function ArtistPageWeb({ name, genre, aka, photo, schedule, now, links, o
             <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
               <View style={{ width: 88, height: 88, borderRadius: 44, overflow: 'hidden', backgroundColor: W.soft, alignItems: 'center', justifyContent: 'center' }}>
                 {photo ? (
-                  <Image source={photo} contentFit="cover" contentPosition="top" style={{ width: 88, height: 88 }} accessibilityLabel={`รูปของ ${name}`} />
+                  <Image source={photo} contentFit="cover" contentPosition="top" style={{ width: 88, height: 88 }} accessibilityLabel={t('รูปของ {name}', { name })} />
                 ) : (
                   <T w={800} size={32} color={W.sub}>{name.trim().slice(0, 1).toUpperCase()}</T>
                 )}
@@ -149,12 +150,12 @@ export function ArtistPageWeb({ name, genre, aka, photo, schedule, now, links, o
             {links.map((l) => (
               <Button key={l.key} small onPress={l.onPress}>{l.label} ↗</Button>
             ))}
-            <Button small onPress={onShare}>{copied ? 'คัดลอกลิงก์แล้ว' : 'แชร์ตารางงานนี้'}</Button>
+            <Button small onPress={onShare}>{copied ? t('คัดลอกลิงก์แล้ว') : t('แชร์ตารางงานนี้')}</Button>
           </View>
         </View>
       </View>
       <T size={13} color={W.sub} style={{ marginTop: 18 }}>
-        ตารางงานรวบรวมจากประกาศของผู้จัดและสถานที่ · เวลาอาจเปลี่ยน ควรเช็กกับต้นทางก่อนไป
+        {t('ตารางงานรวบรวมจากประกาศของผู้จัดและสถานที่ · เวลาอาจเปลี่ยน ควรเช็กกับต้นทางก่อนไป')}
       </T>
     </Page>
   );
