@@ -23,14 +23,11 @@ const isOn = (href: string, path: string) =>
 /** แท็บเมนู 1 อัน: หน้าที่เปิดอยู่มีเส้นใต้สีเข้ม */
 function Tab({ href, label, on, tall }: { href: string; label: string; on: boolean; tall?: boolean }) {
   return (
-    <Link href={href} {...dx({ nagBlock: '1' })} aria-current={on ? 'page' : undefined}>
-      <View
-        style={{
-          height: tall ? 64 : 44, justifyContent: 'center', paddingHorizontal: 2,
-          borderBottomWidth: 3, borderColor: on ? W.ink : 'transparent',
-        }}
-      >
-        <T w={on ? 700 : 500} size={15} color={on ? W.ink : W.sub} numberOfLines={1}>{t(label)}</T>
+    <Link href={href} {...dx({ nagBlock: '1', nagTab: '1' })} aria-current={on ? 'page' : undefined}>
+      <View style={{ height: tall ? 64 : 44, justifyContent: 'center', paddingHorizontal: 2 }}>
+        <T w={on ? 700 : 500} size={15} color={on ? W.ink : W.sub} numberOfLines={1} {...dx({ nagLabel: '1' })}>{t(label)}</T>
+        {/* เส้นใต้แท็บ: CSS ทำให้ยืดออกตอน hover และเต็มเมื่อเป็นหน้าปัจจุบัน */}
+        <View {...dx({ nagBar: on ? 'on' : '1' })} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: W.ink }} />
       </View>
     </Link>
   );
@@ -60,6 +57,7 @@ function ThemeToggle() {
   return (
     <Pressable
       onPress={toggle}
+      {...dx({ nagPress: '0' })}
       accessibilityRole="button"
       accessibilityLabel={t('สลับโหมดสว่าง/มืด')}
       style={{ width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
@@ -88,7 +86,7 @@ export function SiteHeader() {
 
   return (
     <View role="banner" style={{ borderBottomWidth: 1, borderColor: W.line, backgroundColor: W.bg }}>
-      <View style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter }}>
+      <View {...dx({ nagWrap: '1' })} style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, minHeight: 56 }}>
           <Logo />
           <WideOnly style={{ flexDirection: 'row', gap: 26, alignSelf: 'stretch' }}>
