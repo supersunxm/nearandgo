@@ -1,4 +1,5 @@
 import { BlurView } from 'expo-blur';
+import { C } from '../lib/theme';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 type Props = { style?: StyleProp<ViewStyle>; children?: React.ReactNode; dark?: boolean; radius?: number };
@@ -45,9 +46,9 @@ export function Panel({ style, children, radius = 999 }: { style?: StyleProp<Vie
         {
           borderRadius: radius,
           overflow: 'hidden',
-          backgroundColor: 'rgba(255,255,255,0.96)',
+          backgroundColor: C.panel,
           borderWidth: 1,
-          borderColor: 'rgba(0,0,0,0.06)',
+          borderColor: C.panelLine,
           boxShadow: '0 6px 18px rgba(20,20,40,0.14)',
         },
         style,

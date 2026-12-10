@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
 import { Link, router, usePathname } from 'expo-router';
 import { useState } from 'react';
-import { Platform, ScrollView, TextInput, View, type TextStyle } from 'react-native';
-import { SearchIcon } from '../Icon';
+import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from 'react-native';
+import { useThemeToggle } from '../../lib/useTheme';
+import { MoonIcon, SearchIcon, SunIcon } from '../Icon';
 import { T } from '../T';
 import { dx, NarrowOnly, WideOnly } from './MobileOnly';
 import { BRAND, W } from './theme';
@@ -41,13 +42,29 @@ function Logo() {
         {/* ตัวหนังสือแบรนด์ Near&GO: "&" สีดำบนแถบเลมอน (เลมอนล้วนบนพื้นขาวอ่านไม่ชัด) */}
         <View accessible accessibilityLabel="Near and GO" style={{ flexDirection: 'row', alignItems: 'center' }}>
           <T w={600} size={21} style={{ letterSpacing: -0.4 }}>Near</T>
-          <View style={{ backgroundColor: W.lime, paddingHorizontal: 3, marginHorizontal: 2 }}>
-            <T w={700} size={21} style={{ letterSpacing: -0.4 }}>&</T>
+          <View style={{ backgroundColor: W.ampBg, paddingHorizontal: 3, marginHorizontal: 2 }}>
+            <T w={700} size={21} color={W.amp} style={{ letterSpacing: -0.4 }}>&</T>
           </View>
           <T w={700} size={21} style={{ letterSpacing: -0.4 }}>GO</T>
         </View>
       </View>
     </Link>
+  );
+}
+
+/** ปุ่มสลับโหมดสว่าง/มืด: แสดงไอคอนของโหมดที่จะสลับไป (CSS เลือกอันที่แสดงตามธีมปัจจุบัน จึงไม่กะพริบตอนโหลด) */
+function ThemeToggle() {
+  const toggle = useThemeToggle();
+  return (
+    <Pressable
+      onPress={toggle}
+      accessibilityRole="button"
+      accessibilityLabel="สลับโหมดสว่าง/มืด"
+      style={{ width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <View {...dx({ nagToDark: '1' })}><MoonIcon size={20} color={W.ink} /></View>
+      <View {...dx({ nagToLight: '1' })}><SunIcon size={20} color={W.ink} /></View>
+    </Pressable>
   );
 }
 
@@ -69,7 +86,7 @@ export function SiteHeader() {
   return (
     <View role="banner" style={{ borderBottomWidth: 1, borderColor: W.line, backgroundColor: W.bg }}>
       <View style={{ width: '100%', maxWidth: W.max, alignSelf: 'center', paddingHorizontal: W.gutter }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 32, minHeight: 56 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, minHeight: 56 }}>
           <Logo />
           <WideOnly style={{ flexDirection: 'row', gap: 26, alignSelf: 'stretch' }}>
             <View role="navigation" aria-label="เมนูหลัก" style={{ flexDirection: 'row', gap: 26 }}>
@@ -102,6 +119,8 @@ export function SiteHeader() {
               </View>
             </WideOnly>
           )}
+
+          <ThemeToggle />
 
           {/* มือถือ: ปุ่มไปหน้าค้นหา */}
           <NarrowOnly>

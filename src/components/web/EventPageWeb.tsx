@@ -155,7 +155,7 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
               </T>
 
               {/* ข้อมูลหลัก + ปุ่ม บนมือถืออยู่ตรงนี้ บนจอคอมอยู่คอลัมน์ขวา */}
-              <NarrowOnly style={{ marginTop: 20, borderWidth: 1.5, borderColor: W.ink, borderRadius: 18, padding: 18, gap: 16 }}>
+              <NarrowOnly style={{ marginTop: 20, borderWidth: 1.5, borderColor: W.edge, borderRadius: 18, padding: 18, gap: 16 }}>
                 {facts}
                 <ActionLinks calUrl={calUrl} lineUrl={lineUrl} onShare={onShare} copied={copied} />
               </NarrowOnly>
@@ -182,7 +182,7 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
                     {calendar.map((c) => (
                       <View key={c.d} style={{ width: `${100 / 7}%`, padding: 3 }}>
                         <View style={{ borderRadius: 8, paddingVertical: 7, backgroundColor: c.today ? W.lime : c.on ? W.soft : 'transparent' }}>
-                          <T w={c.today ? 700 : 500} size={14} color={c.today ? W.ink : c.on ? W.ink : '#B5B2AC'} style={{ textAlign: 'center' }}>{c.n}</T>
+                          <T w={c.today ? 700 : 500} size={14} color={c.today ? W.onLime : c.on ? W.ink : W.faint} style={{ textAlign: 'center' }}>{c.n}</T>
                         </View>
                       </View>
                     ))}
@@ -224,7 +224,7 @@ export function EventPageWeb({ e, now, pageUrl, onShare, copied }: Props) {
 
             {/* คอลัมน์ขวา (จอคอม) */}
             <WideOnly style={{ flexGrow: 1, flexShrink: 1, flexBasis: 340, minWidth: 0 }}>
-              <View style={{ borderWidth: 1.5, borderColor: W.ink, borderRadius: 18, padding: 24, gap: 18 }}>
+              <View style={{ borderWidth: 1.5, borderColor: W.edge, borderRadius: 18, padding: 24, gap: 18 }}>
                 {facts}
                 {!!e.ticketUrl && !ended && <BigButton primary onPress={() => open(e.ticketUrl)}>{buyLabel} ↗</BigButton>}
                 <BigButton onPress={() => open(mapsUrl(e))}>นำทางด้วย Google Maps</BigButton>
@@ -317,14 +317,14 @@ function BigButton({ children, onPress, primary }: { children: ReactNode; onPres
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 14,
-        backgroundColor: primary ? W.ink : hovered ? W.wash : W.card,
+        backgroundColor: primary ? W.solid : hovered ? W.wash : W.card,
         borderWidth: 1.5,
-        borderColor: W.ink,
+        borderColor: primary ? W.solid : W.edge,
         opacity: primary && hovered ? 0.9 : 1,
       };
       }}
     >
-      <T w={600} size={16} color={primary ? W.lime : W.ink} style={{ textAlign: 'center' }}>{children}</T>
+      <T w={600} size={16} color={primary ? W.onSolid : W.ink} style={{ textAlign: 'center' }}>{children}</T>
     </Pressable>
   );
 }
@@ -335,7 +335,7 @@ function ActionLinks({ calUrl, lineUrl, onShare, copied }: { calUrl: string; lin
       key={label}
       onPress={onPress}
       accessibilityRole="button"
-      style={{ flexGrow: 1, flexBasis: 100, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: '#CFCBC5', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}
+      style={{ flexGrow: 1, flexBasis: 100, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: W.edge2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}
     >
       <T w={600} size={14}>{label}</T>
     </Pressable>

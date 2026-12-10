@@ -23,7 +23,7 @@ const CSS = [
   `@media (min-width:1080px){[data-nag-rows="3"]>*{width:33.333%}}`,
   // ลิงก์ของ expo-router เป็น inline: ให้การ์ดเต็มกล่อง
   `[data-nag-block]{display:flex!important;flex-direction:column}`,
-  `[data-nag-hover]:hover{background-color:#F3F9D2}`,
+  `[data-nag-hover]:hover{background-color:var(--nag-wash,#F3F9D2)}`,
   // รายการที่จอคอมแสดงเป็นหลายคอลัมน์
   `${WIDE}{[data-nag-grid]{flex-direction:row!important;flex-wrap:wrap!important}[data-nag-grid]>*{width:50%!important}[data-nag-grid="3"]>*{width:33.333%!important}[data-nag-grid]>[data-nag-full]{width:100%!important}}`,
   // จอคอม: แบ่งซ้าย (การ์ดใหญ่ ติดอยู่ตอนเลื่อน) และขวา (รายการ)

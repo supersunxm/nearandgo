@@ -4,10 +4,18 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SIAM } from '../lib/geo';
 import { C } from '../lib/theme';
+import { currentTheme, onThemeChange } from '../lib/useTheme';
 import type { EventMapProps, Pin } from './EventMap.types';
 
 // แผนที่ฟรี ไม่ต้องใช้คีย์: OpenFreeMap (ข้อมูล OpenStreetMap)
-const STYLE = 'https://tiles.openfreemap.org/styles/positron';
+// แผนที่สว่าง (positron) กับมืด (dark) ของ OpenFreeMap สลับตามธีมของเว็บ
+const STYLES = { light: 'https://tiles.openfreemap.org/styles/positron', dark: 'https://tiles.openfreemap.org/styles/dark' } as const;
+
+/** สีหมุดตามธีม (ค่าจริง ใช้ var() บนผืนแผนที่ไม่ได้) */
+const PALETTE = {
+  light: { groupFill: '#FFFFFF', groupLine: '#18181B', groupText: '#18181B', pin: '#18181B', pinLine: '#FFFFFF', pinText: '#FFFFFF', sel: '#18181B', selLine: '#FFFFFF', selText: '#FFFFFF', name: '#18181B', halo: '#FFFFFF' },
+  dark: { groupFill: '#18181B', groupLine: '#D4F34A', groupText: '#F4F4F5', pin: '#D4F34A', pinLine: '#18181B', pinText: '#18181B', sel: '#FFFFFF', selLine: '#D4F34A', selText: '#18181B', name: '#F4F4F5', halo: '#18181B' },
+} as const;
 // ฟอนต์เดียวกับที่สไตล์แผนที่ใช้ (มีตัวอักษรไทย)
 const FONT = ['Noto Sans Bold'];
 
@@ -35,9 +43,12 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
   const box = useRef<HTMLElement | null>(null);
   const map = useRef<MLMap | null>(null);
   const lib = useRef<typeof import('maplibre-gl') | null>(null);
+  const themeOff = useRef<(() => void) | null>(null);
   const select = useRef(onSelect);
   select.current = onSelect;
   const [ready, setReady] = useState(false);
+  // เพิ่มทุกครั้งที่เปลี่ยนสไตล์แผนที่ (สลับธีม) เพื่อส่งข้อมูลหมุดเข้าใหม่
+  const [rev, setRev] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -53,7 +64,7 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
       lib.current = ml;
       const m = new ml.Map({
         container: el,
-        style: STYLE,
+        style: STYLES[currentTheme()],
         center: [SIAM.lng, SIAM.lat],
         zoom: 12,
         attributionControl: { compact: true },
@@ -64,8 +75,8 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
       });
       m.touchZoomRotate.disableRotation();
 
-      m.on('load', () => {
-        if (!alive) return;
+      const build = () => {
+        const P = PALETTE[currentTheme()];
         // หมุดที่รวมกลุ่มให้อัตโนมัติ (ห่างกันไม่ถึง 40px) พร้อมรวมจำนวนงาน
         m.addSource('pins', { type: 'geojson', data: empty as never, cluster: true, clusterRadius: 40, clusterMaxZoom: 17, clusterProperties: { sum: ['+', ['get', 'count']] } });
         m.addSource('sel', { type: 'geojson', data: empty as never });
@@ -82,27 +93,40 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
 
         // กลุ่ม (วงขาวขอบดำ)
         m.addLayer({ id: 'group-shadow', type: 'circle', source: 'pins', filter: isCluster, paint: { ...shadow, 'circle-radius': 19 } });
-        m.addLayer({ id: 'group', type: 'circle', source: 'pins', filter: isCluster, paint: { 'circle-radius': 17, 'circle-color': '#FFFFFF', 'circle-stroke-width': 2, 'circle-stroke-color': C.ink } });
-        m.addLayer({ id: 'group-n', type: 'symbol', source: 'pins', filter: isCluster, layout: { ...label, 'text-field': ['to-string', ['get', 'sum']] }, paint: { 'text-color': C.ink } });
+        m.addLayer({ id: 'group', type: 'circle', source: 'pins', filter: isCluster, paint: { 'circle-radius': 17, 'circle-color': P.groupFill, 'circle-stroke-width': 2, 'circle-stroke-color': P.groupLine } });
+        m.addLayer({ id: 'group-n', type: 'symbol', source: 'pins', filter: isCluster, layout: { ...label, 'text-field': ['to-string', ['get', 'sum']] }, paint: { 'text-color': P.groupText } });
 
         // หมุดสถานที่ (วงดำขอบขาว)
         m.addLayer({ id: 'pin-shadow', type: 'circle', source: 'pins', filter: notCluster, paint: { ...shadow, 'circle-radius': 17 } });
-        m.addLayer({ id: 'pin', type: 'circle', source: 'pins', filter: notCluster, paint: { 'circle-radius': 15, 'circle-color': C.ink, 'circle-stroke-width': 2, 'circle-stroke-color': '#FFFFFF' } });
-        m.addLayer({ id: 'pin-n', type: 'symbol', source: 'pins', filter: notCluster, layout: { ...label, 'text-field': ['to-string', ['get', 'count']] }, paint: { 'text-color': '#FFFFFF' } });
+        m.addLayer({ id: 'pin', type: 'circle', source: 'pins', filter: notCluster, paint: { 'circle-radius': 15, 'circle-color': P.pin, 'circle-stroke-width': 2, 'circle-stroke-color': P.pinLine } });
+        m.addLayer({ id: 'pin-n', type: 'symbol', source: 'pins', filter: notCluster, layout: { ...label, 'text-field': ['to-string', ['get', 'count']] }, paint: { 'text-color': P.pinText } });
 
         // หมุดที่เลือก (สีส้ม ใหญ่กว่า)
         m.addLayer({ id: 'sel-shadow', type: 'circle', source: 'sel', paint: { ...shadow, 'circle-radius': 22 } });
-        m.addLayer({ id: 'sel', type: 'circle', source: 'sel', paint: { 'circle-radius': 19, 'circle-color': C.accent, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#FFFFFF' } });
-        m.addLayer({ id: 'sel-n', type: 'symbol', source: 'sel', layout: { ...label, 'text-size': 14, 'text-field': ['to-string', ['get', 'count']] }, paint: { 'text-color': '#FFFFFF' } });
+        m.addLayer({ id: 'sel', type: 'circle', source: 'sel', paint: { 'circle-radius': 19, 'circle-color': P.sel, 'circle-stroke-width': 2.5, 'circle-stroke-color': P.selLine } });
+        m.addLayer({ id: 'sel-n', type: 'symbol', source: 'sel', layout: { ...label, 'text-size': 14, 'text-field': ['to-string', ['get', 'count']] }, paint: { 'text-color': P.selText } });
 
         // ซูมใกล้พอ (>= 15) แล้วโชว์ชื่อสถานที่ข้างหมุดเลย
         const nameLayout = { 'text-font': FONT, 'text-field': ['get', 'label'], 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.7, 'text-max-width': 12 } as never;
-        const namePaint = { 'text-color': C.ink, 'text-halo-color': '#FFFFFF', 'text-halo-width': 2.2 };
+        const namePaint = { 'text-color': P.name, 'text-halo-color': P.halo, 'text-halo-width': 2.2 };
         m.addLayer({ id: 'pin-name', type: 'symbol', source: 'pins', minzoom: 15, filter: notCluster, layout: nameLayout, paint: namePaint });
         m.addLayer({ id: 'sel-name', type: 'symbol', source: 'sel', minzoom: 15, layout: { ...(nameLayout as object), 'text-allow-overlap': true } as never, paint: namePaint });
 
         setReady(true);
+        setRev((v) => v + 1);
+      };
+
+      m.on('load', () => {
+        if (!alive) return;
+        build();
       });
+      // สลับธีม: โหลดสไตล์แผนที่ใหม่ แล้ววาดหมุดกลับเข้าไป
+      const stopTheme = onThemeChange((t) => {
+        if (!alive) return;
+        m.once('style.load', () => alive && build());
+        m.setStyle(STYLES[t]);
+      });
+      themeOff.current = stopTheme;
 
       // แตะ: หมุด → เลือก, กลุ่ม → ซูมเข้า, พื้นที่ว่าง → ปิดการ์ด (เผื่อพื้นที่แตะรอบหมุด ~12px ให้กดง่ายด้วยนิ้ว)
       m.on('click', (ev: MapMouseEvent) => {
@@ -128,6 +152,7 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
     });
     return () => {
       alive = false;
+      themeOff.current?.();
       map.current?.remove();
       map.current = null;
     };
@@ -139,7 +164,7 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
     if (!ready || !m) return;
     (m.getSource('pins') as GeoJSONSource).setData(toFC(pins.filter((p) => p.id !== selectedId)));
     (m.getSource('sel') as GeoJSONSource).setData(toFC(pins.filter((p) => p.id === selectedId)));
-  }, [pins, selectedId, ready]);
+  }, [pins, selectedId, ready, rev]);
 
   // เลื่อนให้หมุดที่เลือกอยู่เหนือการ์ดด้านล่าง ถ้าโดนบัง
   useEffect(() => {
@@ -182,5 +207,5 @@ export function EventMap({ pins, selectedId, onSelect, me, fitKey, focus, paddin
     m.flyTo({ center: [focus.p.lng, focus.p.lat], zoom: focus.zoom, padding: { top: padding.top, bottom: padding.base, left: 0, right: 0 }, duration: 700 });
   }, [focus?.key, ready]);
 
-  return <View ref={box as never} style={{ position: 'absolute', inset: 0, backgroundColor: '#EEF0F2' }} />;
+  return <View ref={box as never} style={{ position: 'absolute', inset: 0, backgroundColor: C.mapBg }} />;
 }
