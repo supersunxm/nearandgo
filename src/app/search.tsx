@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { GenerateMetadataFunction } from 'expo-router/server';
+import { L } from '../i18n';
+import { staticMetaFn } from '../lib/pageMetas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,14 +11,12 @@ import { dx } from '../components/web/MobileOnly';
 import { SearchPageWeb } from '../components/web/SearchPageWeb';
 import { SNAPSHOT_TIME } from '../lib/snapshot';
 import { T } from '../components/T';
-import { pageMeta } from '../lib/seo';
-import { GROUPS, groupOf, priceLabel, shortCategory, VENUE_TH, type GroupId } from '../lib/events';
+import { GROUPS, groupOf, priceLabel, shortCategory, venueName, type GroupId } from '../lib/events';
 import { eventsOfArtist, scoreEvent, scoreKey, terms, useSearchData, type Artist, type SearchEvent, type Venue } from '../lib/search';
 import { C, POSTER } from '../lib/theme';
 import { bkkNow, runsOn, statusToday, whenText, type BkkNow } from '../lib/time';
 
-export const generateMetadata: GenerateMetadataFunction = () =>
-  pageMeta({ path: '/search', title: 'ค้นหางาน ศิลปิน และสถานที่ · Near & GO', description: 'ค้นหางาน ศิลปิน และสถานที่ในกรุงเทพฯ ทั้งชื่อไทยและอังกฤษ' });
+export const generateMetadata = staticMetaFn('/search', 'th');
 
 type When = 'all' | 'today' | 'weekend' | 'week';
 type Filter = 'all' | 'free' | GroupId;
@@ -63,11 +62,11 @@ function shortWhen(e: SearchEvent, now: BkkNow) {
   return w.text;
 }
 
-const placeName = (e: SearchEvent) => VENUE_TH[e.venueId] ?? e.venue;
+const placeName = (e: SearchEvent) => venueName(e.venueId, e.venue);
 
 function openEvent(e: SearchEvent, q: string) {
   if (q.trim()) remember(q.trim());
-  router.push(`/event/${encodeURIComponent(e.id)}`);
+  router.push(L(`/event/${encodeURIComponent(e.id)}`) as never);
 }
 
 // คำค้นล่าสุด เก็บในเครื่อง (เฉพาะเว็บ) ใช้ไม่ได้ก็ข้ามไป
@@ -213,12 +212,12 @@ export default function SearchScreen() {
   const enter = (kind: 'artist' | 'venue', id: string) => {
     if (q.trim()) remember(q.trim());
     // ศิลปินและสถานที่มีหน้าของตัวเอง
-    router.push(`/${kind}/${encodeURIComponent(id)}`);
+    router.push(L(`/${kind}/${encodeURIComponent(id)}`) as never);
   };
   // ลิงก์เก่าแบบ /search?artist=<id> หรือ ?venue=<id> ส่งต่อไปหน้าของตัวเอง
   useEffect(() => {
-    if (params.artist) router.replace(`/artist/${encodeURIComponent(params.artist)}`);
-    else if (params.venue) router.replace(`/venue/${encodeURIComponent(params.venue)}`);
+    if (params.artist) router.replace(L(`/artist/${encodeURIComponent(params.artist)}`) as never);
+    else if (params.venue) router.replace(L(`/venue/${encodeURIComponent(params.venue)}`) as never);
   }, [params.artist, params.venue]);
   const leaveScope = () => router.setParams({ artist: undefined, venue: undefined });
 

@@ -1,4 +1,6 @@
 import raw from '../data/events.json';
+import { getLocale, num, t } from '../i18n';
+import { SNAPSHOT } from './snapshot';
 
 export type EventItem = {
   id: string;
@@ -52,16 +54,19 @@ export function groupOf(e: EventItem): GroupId {
   return (GROUPS.find((g) => (g.cats as readonly string[]).includes(e.category))?.id ?? 'fest') as GroupId;
 }
 
-/** ชื่อหมวดสั้นๆ สำหรับแสดงในแถว */
+/** ชื่อหมวดสั้นๆ สำหรับแสดงในแถว (แปลตามภาษา) */
 export function shortCategory(e: EventItem) {
-  return e.category.split('/')[0];
+  return t(e.category.split('/')[0]);
 }
 
+/** ชื่อหมวดเต็ม (แปลตามภาษา) */
+export const categoryLabel = (e: EventItem) => t(e.category);
+
 export function priceLabel(e: EventItem): { text: string; free: boolean } {
-  if (e.isFree === true) return { text: 'ฟรี', free: true };
-  if (e.priceMin != null) return { text: `฿${e.priceMin.toLocaleString('th-TH')}`, free: false };
-  if (e.isFree === false) return { text: 'มีค่าเข้า', free: false };
-  return { text: 'ไม่ระบุ', free: false };
+  if (e.isFree === true) return { text: t('ฟรี'), free: true };
+  if (e.priceMin != null) return { text: `฿${num(e.priceMin)}`, free: false };
+  if (e.isFree === false) return { text: t('มีค่าเข้า'), free: false };
+  return { text: t('ไม่ระบุ'), free: false };
 }
 
 /** ชื่อสถานที่แบบที่คนไทยเรียก */
@@ -74,3 +79,21 @@ export const VENUE_TH: Record<string, string> = {
   centralembassy: 'เซ็นทรัล เอ็มบาสซี',
   bacc: 'หอศิลปกรุงเทพฯ',
 };
+
+/** ชื่อสถานที่แบบอังกฤษของสถานที่หลัก (ที่ไม่มีในนี้ใช้ name_en จากฐานข้อมูล) */
+export const VENUE_EN: Record<string, string> = {
+  paragon: 'Siam Paragon',
+  siamcenter: 'Siam Center',
+  siamdiscovery: 'Siam Discovery',
+  mbk: 'MBK Center',
+  centralworld: 'CentralWorld',
+  centralembassy: 'Central Embassy',
+  bacc: 'Bangkok Art and Culture Centre',
+};
+
+/** ชื่อสถานที่ตามภาษาปัจจุบัน: ไทย = ชื่อที่คนไทยเรียก · อังกฤษ = name_en (ถ้ายังไม่มีใช้ชื่อไทยแทน) */
+export function venueName(venueId: string, fallback = ''): string {
+  if (getLocale() === 'th') return VENUE_TH[venueId] ?? fallback;
+  const hit = (SNAPSHOT.venues as { id: string; name_en?: string | null }[]).find((v) => v.id === venueId);
+  return VENUE_EN[venueId] ?? hit?.name_en ?? VENUE_TH[venueId] ?? fallback;
+}

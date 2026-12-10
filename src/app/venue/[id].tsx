@@ -1,7 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { getLocale, t } from '../../i18n';
+import { absUrl } from '../../lib/seo';
+import { L } from '../../i18n';
 import Head from 'expo-router/head';
-import type { GenerateMetadataFunction } from 'expo-router/server';
+import { venueMetaFn } from '../../lib/pageMetas';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,12 +15,11 @@ import { groupOf, priceLabel, shortCategory, type EventItem } from '../../lib/ev
 import { useEvents } from '../../lib/supabase';
 import { C, POSTER } from '../../lib/theme';
 import { bkkNow, nextDate, runsOn, statusToday, thaiDate } from '../../lib/time';
-import { bundledVenues, fetchVenues, loadVenuesForBuild, snapshotVenues, venueTypeLong, type Venue } from '../../lib/venues';
+import { bundledVenues, fetchVenues, loadVenuesForBuild, snapshotVenues, venueTitle, venueTypeLong, type Venue } from '../../lib/venues';
 import { VenuePageWeb } from '../../components/web/PlacePageWeb';
 import { SNAPSHOT_TIME } from '../../lib/snapshot';
-import { SITE_URL } from '../../lib/detail';
 import { JsonLd } from '../../components/JsonLd';
-import { pageMeta, venueJsonLd } from '../../lib/seo';
+import { venueJsonLd } from '../../lib/seo';
 
 /** ตอนสร้างเว็บ ทำหน้าของทุกสถานที่ไว้ล่วงหน้า */
 export async function generateStaticParams(): Promise<{ id: string }[]> {
@@ -25,15 +27,7 @@ export async function generateStaticParams(): Promise<{ id: string }[]> {
 }
 
 /** ชื่อ คำอธิบาย และรูปปก ที่ LINE / Facebook ใช้แสดงตัวอย่างเวลาแชร์ลิงก์ */
-export const generateMetadata: GenerateMetadataFunction = async (_req, params) => {
-  const id = String(params.id ?? '');
-  const v = (await loadVenuesForBuild()).get(id);
-  if (!v) {
-    return { title: 'สถานที่ · Near & GO', openGraph: { title: 'สถานที่ · Near & GO', siteName: 'Near & GO', type: 'website' } };
-  }
-  const description = `${v.name} ${[venueTypeLong(v.type), v.district, v.station].filter(Boolean).join(' · ')} ดูงานและกิจกรรมวันนี้และที่จะถึง`;
-  return pageMeta({ path: `/venue/${encodeURIComponent(id)}`, title: `งานที่${v.name} · Near & GO`, description, image: v.imageUrl });
-};
+export const generateMetadata = venueMetaFn('th');
 
 const host = (url: string) => {
   try {
@@ -109,7 +103,7 @@ export default function VenuePage() {
     return rows;
   }, [events, id, now, ready]);
 
-  const pageUrl = `${SITE_URL}/venue/${encodeURIComponent(id)}`;
+  const pageUrl = absUrl(`/venue/${encodeURIComponent(id)}`, getLocale());
   async function share() {
     const title = v?.name ?? 'Near & GO';
     if (Platform.OS !== 'web') {
@@ -130,27 +124,27 @@ export default function VenuePage() {
 
   function back() {
     if (router.canGoBack()) router.back();
-    else router.replace('/venues');
+    else router.replace(L('/venues') as never);
   }
 
   const head = (
     <Head>
-      <title>{v ? `งานที่${v.name} · Near & GO` : 'สถานที่ · Near & GO'}</title>
-      {v && <link rel="canonical" href={`${SITE_URL}/venue/${encodeURIComponent(v.id)}`} />}
+      <title>{v ? t('งานที่{name} · Near & GO', { name: venueTitle(v) }) : t('สถานที่ · Near & GO')}</title>
+      {v && <link rel="canonical" href={pageUrl} />}
     </Head>
   );
 
   const topBar = (
     <View style={{ position: 'absolute', top: insets.top + 12, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="ย้อนกลับ">
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t('ย้อนกลับ')}>
         <Glass style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <BackIcon />
         </Glass>
       </Pressable>
       {state === 'ok' && (
-        <Pressable onPress={share} accessibilityRole="button" accessibilityLabel="แชร์สถานที่นี้">
+        <Pressable onPress={share} accessibilityRole="button" accessibilityLabel={t('แชร์สถานที่นี้')}>
           <Glass style={{ height: 44, minWidth: 44, paddingHorizontal: copied ? 14 : 0, alignItems: 'center', justifyContent: 'center' }}>
-            {copied ? <T w={600} size={14}>คัดลอกลิงก์แล้ว</T> : <ShareIcon />}
+            {copied ? <T w={600} size={14}>{t('คัดลอกลิงก์แล้ว')}</T> : <ShareIcon />}
           </Glass>
         </Pressable>
       )}
@@ -161,7 +155,7 @@ export default function VenuePage() {
     return (
       <>
         {head}
-        <JsonLd data={venueJsonLd(v, `${SITE_URL}/venue/${encodeURIComponent(v.id)}`)} />
+        <JsonLd data={venueJsonLd(v, pageUrl)} />
         <VenuePageWeb v={v} rows={here} now={now} onShare={share} copied={copied} onMaps={() => open(mapsUrl(v))} onWebsite={() => open(v.website)} />
       </>
     );
@@ -182,14 +176,14 @@ export default function VenuePage() {
           </View>
         ) : (
           <View style={{ flex: 1, padding: 24, paddingTop: insets.top + 90, gap: 10 }}>
-            <T w={700} size={22}>ไม่พบสถานที่นี้</T>
-            <T size={15} color={C.sub}>ลิงก์อาจไม่ถูกต้อง ลองเลือกจากรายการสถานที่แทน</T>
+            <T w={700} size={22}>{t('ไม่พบสถานที่นี้')}</T>
+            <T size={15} color={C.sub}>{t('ลิงก์อาจไม่ถูกต้อง ลองเลือกจากรายการสถานที่แทน')}</T>
             <Pressable
-              onPress={() => router.replace('/venues')}
+              onPress={() => router.replace(L('/venues') as never)}
               accessibilityRole="button"
               style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 18, borderRadius: 999, backgroundColor: C.ink, justifyContent: 'center', marginTop: 6 }}
             >
-              <T w={600} size={15} color="#FFFFFF">ดูสถานที่ทั้งหมด</T>
+              <T w={600} size={15} color="#FFFFFF">{t('ดูสถานที่ทั้งหมด')}</T>
             </Pressable>
           </View>
         )}
@@ -319,7 +313,7 @@ function HereRow({ e, live, text, last }: { e: EventItem; live: boolean; text: s
   const price = priceLabel(e);
   return (
     <Pressable
-      onPress={() => router.push(`/event/${encodeURIComponent(e.id)}`)}
+      onPress={() => router.push(L(`/event/${encodeURIComponent(e.id)}`) as never)}
       accessibilityRole="link"
       accessibilityLabel={`${e.name} ${text} ${price.text}`}
       style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', paddingLeft: 10, paddingRight: 14, backgroundColor: pressed ? '#F7F7FA' : C.card })}

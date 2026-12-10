@@ -1,7 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { getLocale, t } from '../../i18n';
+import { absUrl } from '../../lib/seo';
+import { L } from '../../i18n';
 import Head from 'expo-router/head';
-import type { GenerateMetadataFunction } from 'expo-router/server';
+import { artistMetaFn } from '../../lib/pageMetas';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,9 +12,8 @@ import { Glass } from '../../components/Glass';
 import { BackIcon, ExternalIcon, ShareIcon } from '../../components/Icon';
 import { T } from '../../components/T';
 import { loadArtistsForBuild, photoUrl } from '../../lib/artists';
-import { SITE_URL } from '../../lib/detail';
 import { JsonLd } from '../../components/JsonLd';
-import { artistJsonLd, pageMeta } from '../../lib/seo';
+import { artistJsonLd } from '../../lib/seo';
 import { groupOf, priceLabel, shortCategory } from '../../lib/events';
 import { eventsOfArtist, useSearchData, type Artist, type SearchEvent } from '../../lib/search';
 import { C, POSTER } from '../../lib/theme';
@@ -25,15 +27,7 @@ export async function generateStaticParams(): Promise<{ id: string }[]> {
 }
 
 /** ชื่อ คำอธิบาย และรูป ที่ LINE / Facebook ใช้แสดงตัวอย่างเวลาแชร์ลิงก์ */
-export const generateMetadata: GenerateMetadataFunction = async (_req, params) => {
-  const id = String(params.id ?? '');
-  const a = (await loadArtistsForBuild()).get(id);
-  if (!a) {
-    return { title: 'ศิลปิน · Near & GO', openGraph: { title: 'ศิลปิน · Near & GO', siteName: 'Near & GO', type: 'website' } };
-  }
-  const description = `ตารางงานและคอนเสิร์ตของ ${a.name}${a.genre ? ` (${a.genre})` : ''} ในกรุงเทพฯ งานที่จะถึงและวันเวลาล่าสุด`;
-  return pageMeta({ path: `/artist/${encodeURIComponent(id)}`, title: `${a.name} ตารางงาน · Near & GO`, description, image: photoUrl(a.profile_image_url, 1200) || undefined, type: 'profile' });
-};
+export const generateMetadata = artistMetaFn('th');
 
 function open(url: string) {
   if (!url) return;
@@ -79,13 +73,13 @@ export default function ArtistPage() {
       .sort((x, y) => x.w.order.localeCompare(y.w.order) || x.e.name.localeCompare(y.e.name, 'th'));
   }, [a, data.events, now]);
 
-  const pageUrl = `${SITE_URL}/artist/${encodeURIComponent(id)}`;
+  const pageUrl = absUrl(`/artist/${encodeURIComponent(id)}`, getLocale());
   const webRows = useMemo(
     () => schedule.map((x) => ({ ...x, d: runsOn(x.e, now.date) ? now.date : nextDate(x.e, now.date) })),
     [schedule, now],
   );
   async function share() {
-    const title = a ? `${a.name} · ตารางงาน` : 'Near & GO';
+    const title = a ? t('{name} · ตารางงาน', { name: a.name }) : 'Near & GO';
     if (Platform.OS !== 'web') {
       Share.share({ message: `${title}\n${pageUrl}` });
       return;
@@ -104,27 +98,27 @@ export default function ArtistPage() {
 
   function back() {
     if (router.canGoBack()) router.back();
-    else router.replace('/artists');
+    else router.replace(L('/artists') as never);
   }
 
   const head = (
     <Head>
-      <title>{a ? `${a.name} ตารางงาน · Near & GO` : 'ศิลปิน · Near & GO'}</title>
-      {a && <link rel="canonical" href={`${SITE_URL}/artist/${encodeURIComponent(a.id)}`} />}
+      <title>{a ? t('{name} ตารางงาน · Near & GO', { name: a.name }) : t('ศิลปิน · Near & GO')}</title>
+      {a && <link rel="canonical" href={pageUrl} />}
     </Head>
   );
 
   const topBar = (
     <View style={{ position: 'absolute', top: insets.top + 12, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="ย้อนกลับ">
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t('ย้อนกลับ')}>
         <Glass style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <BackIcon />
         </Glass>
       </Pressable>
       {state === 'ok' && (
-        <Pressable onPress={share} accessibilityRole="button" accessibilityLabel="แชร์หน้าศิลปินนี้">
+        <Pressable onPress={share} accessibilityRole="button" accessibilityLabel={t('แชร์หน้าศิลปินนี้')}>
           <Glass style={{ height: 44, minWidth: 44, paddingHorizontal: copied ? 14 : 0, alignItems: 'center', justifyContent: 'center' }}>
-            {copied ? <T w={600} size={14}>คัดลอกลิงก์แล้ว</T> : <ShareIcon />}
+            {copied ? <T w={600} size={14}>{t('คัดลอกลิงก์แล้ว')}</T> : <ShareIcon />}
           </Glass>
         </Pressable>
       )}
@@ -146,16 +140,16 @@ export default function ArtistPage() {
           </View>
         ) : (
           <View style={{ flex: 1, padding: 24, paddingTop: insets.top + 90, gap: 10 }}>
-            <T w={700} size={22}>{state === 'offline' ? 'โหลดข้อมูลไม่ได้' : 'ไม่พบศิลปินนี้'}</T>
+            <T w={700} size={22}>{state === 'offline' ? t('โหลดข้อมูลไม่ได้') : t('ไม่พบศิลปินนี้')}</T>
             <T size={15} color={C.sub}>
-              {state === 'offline' ? 'ลองเปิดหน้านี้ใหม่อีกครั้ง' : 'ลิงก์อาจไม่ถูกต้อง ลองเลือกจากรายชื่อศิลปินแทน'}
+              {state === 'offline' ? t('ลองเปิดหน้านี้ใหม่อีกครั้ง') : t('ลิงก์อาจไม่ถูกต้อง ลองเลือกจากรายชื่อศิลปินแทน')}
             </T>
             <Pressable
-              onPress={() => router.replace('/artists')}
+              onPress={() => router.replace(L('/artists') as never)}
               accessibilityRole="button"
               style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 18, borderRadius: 999, backgroundColor: C.ink, justifyContent: 'center', marginTop: 6 }}
             >
-              <T w={600} size={15} color="#FFFFFF">ดูศิลปินทั้งหมด</T>
+              <T w={600} size={15} color="#FFFFFF">{t('ดูศิลปินทั้งหมด')}</T>
             </Pressable>
           </View>
         )}
@@ -175,7 +169,7 @@ export default function ArtistPage() {
     return (
       <>
         {head}
-        <JsonLd data={artistJsonLd({ name: a.name, genre: a.genre, image: photoUrl(a.profile_image_url, 600), instagram: a.instagram_url, facebook: a.facebook_url }, `${SITE_URL}/artist/${encodeURIComponent(a.id)}`)} />
+        <JsonLd data={artistJsonLd({ name: a.name, genre: a.genre, image: photoUrl(a.profile_image_url, 600), instagram: a.instagram_url, facebook: a.facebook_url }, pageUrl)} />
         <ArtistPageWeb name={a.name} genre={a.genre} aka={aka} photo={photoUrl(a.profile_image_url, 300)} schedule={webRows} now={now} links={webLinks} onShare={share} copied={copied} />
       </>
     );
@@ -274,7 +268,7 @@ function EventRow({ e, w, last }: { e: SearchEvent; w: { text: string; live: boo
   const price = priceLabel(e);
   return (
     <Pressable
-      onPress={() => router.push(`/event/${encodeURIComponent(e.id)}`)}
+      onPress={() => router.push(L(`/event/${encodeURIComponent(e.id)}`) as never)}
       accessibilityRole="link"
       accessibilityLabel={`${e.name} ${w.text} ${e.venue} ${price.text}`}
       style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', paddingLeft: 10, paddingRight: 14, backgroundColor: pressed ? '#F7F7FA' : C.card })}

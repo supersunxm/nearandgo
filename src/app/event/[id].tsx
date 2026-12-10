@@ -1,6 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { getLocale, t } from '../../i18n';
+import { absUrl } from '../../lib/seo';
+import { L } from '../../i18n';
 import Head from 'expo-router/head';
-import type { GenerateMetadataFunction } from 'expo-router/server';
+import { eventMetaFn } from '../../lib/pageMetas';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,10 +13,9 @@ import { JsonLd } from '../../components/JsonLd';
 import { EventPageWeb } from '../../components/web/EventPageWeb';
 import { BackIcon, CalendarIcon, ExternalIcon, MusicIcon, PersonIcon, PriceIcon, ShareIcon, TicketIcon, TrainIcon, VenueIcon } from '../../components/Icon';
 import { T } from '../../components/T';
-import { groupOf, priceLabel, VENUE_TH } from '../../lib/events';
-import { bundledDetail, fetchDetail, loadAllForBuild, SITE_URL, snapshotDetail, type EventDetail } from '../../lib/detail';
-import { daysBetween, eventJsonLd, host, mapsUrl, mergeArtists, open, timeText, whenShort } from '../../lib/eventView';
-import { OG_DEFAULT } from '../../lib/seo';
+import { groupOf, priceLabel, venueName } from '../../lib/events';
+import { bundledDetail, fetchDetail, loadAllForBuild, snapshotDetail, type EventDetail } from '../../lib/detail';
+import { daysBetween, eventJsonLd, host, mapsUrl, mergeArtists, open, timeText } from '../../lib/eventView';
 import { C, POSTER } from '../../lib/theme';
 import { bkkNow, minsText, runsOn, statusToday, thaiDate } from '../../lib/time';
 
@@ -24,35 +26,7 @@ export async function generateStaticParams(): Promise<{ id: string }[]> {
 }
 
 /** ชื่อ คำอธิบาย และรูปปก ที่ LINE / Facebook ใช้แสดงตัวอย่างเวลาแชร์ลิงก์ */
-export const generateMetadata: GenerateMetadataFunction = async (_req, params) => {
-  const id = String(params.id ?? '');
-  const url = `${SITE_URL}/event/${encodeURIComponent(id)}`;
-  const e = (await loadAllForBuild()).get(id);
-  if (!e) {
-    return {
-      title: 'รายละเอียดงาน · Near & GO',
-      openGraph: { title: 'รายละเอียดงาน · Near & GO', siteName: 'Near & GO', type: 'website' },
-    };
-  }
-  const venue = VENUE_TH[e.venueId] ?? e.venue;
-  const price = priceLabel(e).text;
-  const description = [whenShort(e), [e.zone, venue].filter(Boolean).join(' '), price === 'ไม่ระบุ' ? '' : price].filter(Boolean).join(' · ');
-  return {
-    title: `${e.name} · Near & GO`,
-    description,
-    alternates: { canonical: url },
-    openGraph: {
-      title: e.name,
-      description,
-      url,
-      siteName: 'Near & GO',
-      type: 'website',
-      locale: 'th_TH',
-      images: [{ url: e.imageUrl || OG_DEFAULT, alt: e.name }],
-    },
-    twitter: { card: 'summary_large_image', title: e.name, description, images: [e.imageUrl || OG_DEFAULT] },
-  };
-};
+export const generateMetadata = eventMetaFn('th');
 
 export default function EventPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -95,7 +69,7 @@ export default function EventPage() {
   }, [id]);
 
   const now = useMemo(() => (tick == null ? null : bkkNow(new Date(tick))), [tick]);
-  const pageUrl = `${SITE_URL}/event/${encodeURIComponent(id)}`;
+  const pageUrl = absUrl(`/event/${encodeURIComponent(id)}`, getLocale());
 
   async function share() {
     const title = e?.name ?? 'Near & GO';
@@ -117,27 +91,27 @@ export default function EventPage() {
 
   function back() {
     if (router.canGoBack()) router.back();
-    else router.replace('/');
+    else router.replace(L('/') as never);
   }
 
   // ชื่อแท็บเบราว์เซอร์ตอนเปลี่ยนหน้าในเว็บ (ข้อมูลแชร์อยู่ใน generateMetadata)
   const head = (
     <Head>
-      <title>{e ? `${e.name} · Near & GO` : 'รายละเอียดงาน · Near & GO'}</title>
+      <title>{e ? `${e.name} · Near & GO` : t('รายละเอียดงาน · Near & GO')}</title>
     </Head>
   );
 
   const topBar = (
     <View style={{ position: 'absolute', top: insets.top + 12, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="ย้อนกลับ">
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t('ย้อนกลับ')}>
         <Glass style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <BackIcon />
         </Glass>
       </Pressable>
       {state === 'ok' && (
-        <Pressable onPress={share} accessibilityRole="button" accessibilityLabel="แชร์งานนี้">
+        <Pressable onPress={share} accessibilityRole="button" accessibilityLabel={t('แชร์งานนี้')}>
           <Glass style={{ height: 44, minWidth: 44, paddingHorizontal: copied ? 14 : 0, alignItems: 'center', justifyContent: 'center' }}>
-            {copied ? <T w={600} size={14}>คัดลอกลิงก์แล้ว</T> : <ShareIcon />}
+            {copied ? <T w={600} size={14}>{t('คัดลอกลิงก์แล้ว')}</T> : <ShareIcon />}
           </Glass>
         </Pressable>
       )}
@@ -159,14 +133,14 @@ export default function EventPage() {
           </View>
         ) : (
           <View style={{ flex: 1, padding: 24, paddingTop: insets.top + 90, gap: 10 }}>
-            <T w={700} size={22}>ไม่พบงานนี้</T>
-            <T size={15} color={C.sub}>งานอาจถูกนำออกหรือลิงก์ไม่ถูกต้อง ลองดูงานอื่นที่อยู่ใกล้คุณแทน</T>
+            <T w={700} size={22}>{t('ไม่พบงานนี้')}</T>
+            <T size={15} color={C.sub}>{t('งานอาจถูกนำออกหรือลิงก์ไม่ถูกต้อง ลองดูงานอื่นที่อยู่ใกล้คุณแทน')}</T>
             <Pressable
-              onPress={() => router.replace('/')}
+              onPress={() => router.replace(L('/') as never)}
               accessibilityRole="button"
               style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 18, borderRadius: 999, backgroundColor: C.ink, justifyContent: 'center', marginTop: 6 }}
             >
-              <T w={600} size={15} color="#FFFFFF">ไปหน้าใกล้ฉัน</T>
+              <T w={600} size={15} color="#FFFFFF">{t('ไปหน้าใกล้ฉัน')}</T>
             </Pressable>
           </View>
         )}
@@ -192,7 +166,7 @@ export default function EventPage() {
     e.priceMin != null && e.priceMax != null && e.priceMax > e.priceMin
       ? { ...label, text: `฿${e.priceMin.toLocaleString('th-TH')} – ฿${e.priceMax.toLocaleString('th-TH')}` }
       : label;
-  const venue = VENUE_TH[e.venueId] ?? e.venue;
+  const venue = venueName(e.venueId, e.venue);
   const first = e.times[0];
   const last = e.times[e.times.length - 1];
   const today = now?.date ?? null;
@@ -336,7 +310,7 @@ export default function EventPage() {
                   return a.id ? (
                     <Pressable
                       key={a.name}
-                      onPress={() => router.push(`/artist/${encodeURIComponent(a.id!)}`)}
+                      onPress={() => router.push(L(`/artist/${encodeURIComponent(a.id!)}`) as never)}
                       accessibilityRole="link"
                       accessibilityLabel={`ดูตารางงานของ ${a.name}`}
                       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, backgroundColor: pressed ? '#F7F7FA' : C.card })}

@@ -1,6 +1,7 @@
 import { Linking, Platform } from 'react-native';
 import type { EventDetail } from './detail';
-import { VENUE_TH } from './events';
+import { getLocale, t } from '../i18n';
+import { venueName } from './events';
 import { norm } from './search';
 import { thaiDate } from './time';
 
@@ -38,9 +39,9 @@ export function mergeArtists(names: string[], linked: { id: string; name: string
 
 export function timeText(start: string | null, end: string | null) {
   if (start && end) return `${start} – ${end === '00:00' ? '24:00' : end}`;
-  if (start) return `เริ่ม ${start}`;
-  if (end) return `ถึง ${end}`;
-  return 'ต้นทางไม่ระบุเวลา';
+  if (start) return t('เริ่ม {t}', { t: start });
+  if (end) return t('ถึง {d}', { d: end });
+  return t('ต้นทางไม่ระบุเวลา');
 }
 
 /** ข้อความวันเวลาแบบสั้น ใช้ในคำอธิบายลิงก์แชร์ */
@@ -60,13 +61,14 @@ export function eventJsonLd(e: EventDetail, url: string) {
   const first = e.times[0];
   const last = e.times[e.times.length - 1];
   const at = (d: string, t: string | null) => (t ? `${d}T${t}:00+07:00` : d);
-  const place = VENUE_TH[e.venueId] ?? e.venue;
+  const place = venueName(e.venueId, e.venue);
   const offerUrl = e.ticketUrl || e.sourceUrl || url;
   return {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: e.name,
     description: e.description || undefined,
+    inLanguage: getLocale(),
     image: e.imageUrl ? [e.imageUrl] : undefined,
     url,
     startDate: at(first.start_date, first.start_time),
@@ -76,7 +78,7 @@ export function eventJsonLd(e: EventDetail, url: string) {
     location: {
       '@type': 'Place',
       name: [e.zone, place].filter(Boolean).join(', '),
-      address: { '@type': 'PostalAddress', addressLocality: 'กรุงเทพมหานคร', addressCountry: 'TH', streetAddress: place },
+      address: { '@type': 'PostalAddress', addressLocality: t('กรุงเทพมหานคร'), addressCountry: 'TH', streetAddress: place },
       geo: e.lat != null && e.lng != null ? { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lng } : undefined,
     },
     organizer: e.organizer ? { '@type': 'Organization', name: e.organizer } : undefined,
@@ -92,7 +94,7 @@ export function eventJsonLd(e: EventDetail, url: string) {
 }
 
 export function mapsUrl(e: EventDetail) {
-  const place = VENUE_TH[e.venueId] ?? e.venue;
+  const place = venueName(e.venueId, e.venue);
   if (e.lat != null && e.lng != null) {
     return `https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}`;
   }
