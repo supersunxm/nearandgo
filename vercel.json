@@ -30,5 +30,16 @@
       "source": "/en/artist/:id",
       "destination": "/en/artist/[id]"
     }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
   ]
 }
